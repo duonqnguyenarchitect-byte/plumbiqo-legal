@@ -1,0 +1,2862 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Plumbiqo" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>Plumbiqo</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f4f4f5;
+      --bg-tertiary: #e4e4e7;
+      --text: #18181b;
+      --text-muted: #71717a;
+      --border: #e4e4e7;
+      --accent: #18181b;
+      --accent-fg: #ffffff;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --success: #16a34a;
+      --radius: 16px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    [data-theme="dark"] {
+      --bg: #09090b;
+      --bg-secondary: #18181b;
+      --bg-tertiary: #27272a;
+      --text: #fafafa;
+      --text-muted: #a1a1aa;
+      --border: #27272a;
+      --accent: #fafafa;
+      --accent-fg: #09090b;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+    [data-accent="cobalt"] { --accent: #0057d9; --accent-fg: #ffffff; }
+    [data-theme="dark"][data-accent="cobalt"] { --accent: #4d94ff; --accent-fg: #09090b; }
+    [data-accent="forest"] { --accent: #1b5e3a; --accent-fg: #ffffff; }
+    [data-theme="dark"][data-accent="forest"] { --accent: #4cc28a; --accent-fg: #09090b; }
+    [data-accent="terracotta"] { --accent: #c75214; --accent-fg: #ffffff; }
+    [data-theme="dark"][data-accent="terracotta"] { --accent: #f58245; --accent-fg: #09090b; }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      transition: background 0.2s, color 0.2s;
+    }
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: calc(12px + var(--safe-top)) 16px calc(98px + var(--safe-bottom));
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: #ffffff; border: 1px solid var(--border);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.4px; }
+    .brand-sub { font-size: 11.5px; color: var(--text-muted); display: none; }
+    @media (min-width: 600px) { .brand-sub { display: inline; } }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      color: var(--accent);
+    }
+    .header-actions { display: flex; align-items: center; gap: 7px; }
+    button {
+      font-family: inherit; cursor: pointer; border: none; background: none; color: inherit;
+    }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--bg-secondary); color: var(--text);
+      border: 1px solid var(--border);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .pill-btn {
+      height: 36px; padding: 0 12px; border-radius: 999px;
+      background: var(--bg-secondary); color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 12px; font-weight: 600; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .primary-btn {
+      background: var(--accent); color: var(--accent-fg);
+      font-weight: 600; border-radius: 12px; padding: 11px 16px;
+      font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .secondary-btn {
+      background: var(--bg-secondary); color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600; border-radius: 12px; padding: 9px 13px;
+      font-size: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .danger-btn {
+      background: color-mix(in srgb, var(--danger) 12%, transparent);
+      color: var(--danger); font-weight: 600; border-radius: 12px; padding: 10px 14px; font-size: 13px;
+    }
+    .search-box {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg-secondary);
+      color: var(--text); font-size: 14px; outline: none; margin-bottom: 12px;
+    }
+    .chip-row {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 7px 13px; border-radius: 999px; font-size: 13px; white-space: nowrap;
+      background: var(--bg-secondary); color: var(--text); border: 1px solid var(--border);
+    }
+    .chip.active {
+      background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600;
+    }
+    .note-list {
+      display: grid; grid-template-columns: 1fr; gap: 12px;
+    }
+    @media (min-width: 720px) {
+      .note-list { grid-template-columns: 1fr 1fr; }
+    }
+    .card {
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 15px; transition: transform 0.12s; cursor: pointer;
+    }
+    .card:active { transform: scale(0.992); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { font-size: 16px; font-weight: 700; margin: 0 0 4px; }
+    .card-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+    .card-summary { font-size: 13.5px; color: var(--text-muted); margin: 0 0 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .pin-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-top: 6px; }
+    .progress-wrap { display: flex; align-items: center; gap: 10px; }
+    .progress-bar { flex: 1; height: 6px; background: var(--bg-tertiary); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.2s; }
+    .progress-text { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+    .sponsor-card {
+      margin-top: 14px; background: var(--bg-secondary); border: 1px dashed var(--border);
+      border-radius: var(--radius); padding: 14px;
+    }
+    .sponsor-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .sponsor-tag {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
+      padding: 3px 8px; border-radius: 6px;
+      background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--text-muted);
+    }
+
+    .fab-group {
+      position: fixed; right: 16px; bottom: calc(18px + var(--safe-bottom)); display: flex; gap: 8px; z-index: 40; flex-wrap: wrap; justify-content: flex-end;
+    }
+    .fab {
+      height: 46px; padding: 0 15px; border-radius: 999px;
+      font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px;
+      box-shadow: var(--shadow);
+    }
+    .fab-sec { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .fab-note { background: var(--accent); color: var(--accent-fg); }
+
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5);
+      display: none; align-items: flex-end; justify-content: center; z-index: 100;
+    }
+    .backdrop.open { display: flex; }
+    .sheet {
+      width: 100%; max-width: 740px; max-height: 92vh; overflow-y: auto;
+      background: var(--bg); border-top-left-radius: 22px; border-top-right-radius: 22px;
+      padding: 18px 18px 28px; box-shadow: var(--shadow);
+    }
+    @media (min-width: 680px) {
+      .backdrop { align-items: center; padding: 16px; }
+      .sheet { border-radius: 22px; max-height: 88vh; }
+    }
+    .sheet-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .sheet-title { font-size: 17px; font-weight: 700; margin: 0; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+    .input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--bg-secondary);
+      color: var(--text); font-family: inherit; font-size: 14px; outline: none;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .box {
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: 13px; padding: 12px; margin-bottom: 12px;
+    }
+    .box-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin: 0 0 8px; letter-spacing: 0.3px; }
+    .drop-zone {
+      border: 1.5px dashed var(--border); border-radius: 12px; padding: 12px;
+      text-align: center; font-size: 12.5px; color: var(--text-muted);
+      background: var(--bg-secondary); margin-bottom: 10px; transition: border-color 0.15s;
+    }
+    .drop-zone.dragover { border-color: var(--accent); color: var(--text); }
+    .tag-chot { display:inline-block; font-size:11px; font-weight:700; padding:2px 7px; border-radius:6px; background:color-mix(in srgb, var(--success) 16%, transparent); color:var(--success); margin-right:6px; }
+    .tag-vuong { display:inline-block; font-size:11px; font-weight:700; padding:2px 7px; border-radius:6px; background:color-mix(in srgb, var(--warn) 16%, transparent); color:var(--warn); margin-right:6px; }
+    .task-row {
+      display: flex; align-items: center; gap: 10px; padding: 9px 10px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px;
+    }
+    .task-row.done span { text-decoration: line-through; color: var(--text-muted); }
+    .thumb-row { display: flex; gap: 8px; overflow-x: auto; padding-top: 6px; }
+    .thumb-item { width: 82px; flex-shrink: 0; text-align: center; }
+    .thumb-img { width: 82px; height: 62px; object-fit: cover; border-radius: 10px; background: var(--bg-tertiary); display: block; }
+    .thumb-raw {
+      width: 82px; height: 62px; border-radius: 10px; background: var(--bg-tertiary);
+      display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+    }
+    .thumb-name { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
+    .chat-log { display: flex; flex-direction: column; gap: 8px; max-height: 40vh; overflow-y: auto; margin-bottom: 10px; }
+    .msg {
+      padding: 10px 13px; border-radius: 13px; font-size: 13.5px; white-space: pre-line; max-width: 90%;
+    }
+    .msg.bot { background: var(--bg-secondary); align-self: flex-start; border: 1px solid var(--border); }
+    .msg.user { background: color-mix(in srgb, var(--accent) 14%, transparent); align-self: flex-end; }
+    .disclaimer {
+      font-size: 11.5px; color: var(--text-muted); margin-top: 8px; line-height: 1.4;
+    }
+    .toast {
+      position: fixed; left: 50%; bottom: 82px; transform: translateX(-50%);
+      background: var(--text); color: var(--bg); padding: 9px 15px; border-radius: 999px;
+      font-size: 13px; font-weight: 500; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+
+    #printReportArea { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #printReportArea, #printReportArea * { visibility: visible; }
+      #printReportArea {
+        display: block !important; position: absolute; left: 0; top: 0; width: 100%;
+        background: #ffffff !important; color: #111827 !important; padding: 20px; font-size: 13px;
+      }
+      .print-header { border-bottom: 2px solid #111827; padding-bottom: 10px; margin-bottom: 14px; }
+      .print-section { margin-bottom: 14px; }
+      .print-section h3 { margin: 0 0 6px; font-size: 14px; text-transform: uppercase; border-bottom: 1px solid #d1d5db; padding-bottom: 4px; }
+      .print-photos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+      .print-photos img { width: 180px; height: 135px; object-fit: cover; border: 1px solid #d1d5db; border-radius: 6px; }
+    }
+
+    [hidden] { display: none !important; }
+    /* Màn hình hẹp (iPhone 13–16: 390px, SE/mini: 375px): thu gọn header để không bị cắt nút Cài đặt. */
+    @media (max-width: 420px) {
+      header { gap: 6px; }
+      .brand { gap: 7px; min-width: 0; }
+      .brand h1 { font-size: 19px; }
+      .header-actions { gap: 5px; }
+      header .pill-btn { padding: 0 10px; }
+    }
+    @media (max-width: 380px) {
+      #authHeaderLabel { display: none; }
+      header .pill-btn { width: 36px; padding: 0; justify-content: center; }
+    }
+    .ai-tag { display:inline-block; font-size:10px; font-weight:700; letter-spacing:0.4px; padding:1px 6px; border-radius:5px; margin-right:6px; vertical-align:1px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }
+    .confirm-box { border: 1px solid color-mix(in srgb, var(--danger) 40%, var(--border)); background: color-mix(in srgb, var(--danger) 6%, var(--bg)); border-radius: 13px; padding: 12px; }
+    .danger-solid { background: var(--danger); color: #ffffff; }
+    .version-line { text-align: center; font-size: 11.5px; color: var(--text-muted); margin-top: 14px; }
+    label.task-row { cursor: pointer; }
+    button:disabled { opacity: 0.6; cursor: default; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <span class="brand-logo" aria-label="Plumbiqo">
+          <svg width="20" height="20" viewBox="0 0 512 512" fill="none">
+            <path d="M156 356V156H276C324.601 156 364 195.399 364 244C364 292.601 324.601 332 276 332H212" stroke="#111111" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="276" cy="244" r="30" fill="#111111"/>
+          </svg>
+        </span>
+        <h1>Plumbiqo</h1>
+        <button class="badge" id="planBadge" data-i18n-title="plan.badgeTitle">FREE</button>
+      </div>
+      <div class="header-actions">
+        <button class="pill-btn" id="btnOpenAuth">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13"/><path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg>
+          <span id="authHeaderLabel"></span>
+        </button>
+        <button class="icon-btn" id="btnToggleTheme" data-i18n-title="hdr.theme" data-i18n-aria="hdr.theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></svg>
+        </button>
+        <button class="icon-btn" id="btnOpenSettings" data-i18n-title="hdr.settings" data-i18n-aria="hdr.settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <input type="search" class="search-box" id="searchInput" data-i18n-ph="search.ph" />
+    <div class="box" id="installHint" hidden style="display:flex; gap:10px; align-items:flex-start;">
+      <div style="flex:1; font-size:13px; line-height:1.5;"><b data-i18n="ins.title"></b><br /><span data-i18n="ins.body"></span></div>
+      <button class="pill-btn" id="btnInstallHintClose" data-i18n="common.close"></button>
+    </div>
+    <div class="chip-row" id="contextChips"></div>
+    <div class="note-list" id="noteList"></div>
+    <div id="sponsorContainer"></div>
+  </div>
+
+  <div class="fab-group">
+    <button class="fab fab-sec" id="btnOpenCalc">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg>
+      <span data-i18n="fab.calc"></span>
+    </button>
+    <button class="fab fab-sec" id="btnOpenAi">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+      <span data-i18n="fab.lookup"></span>
+    </button>
+    <button class="fab fab-note" id="btnOpenCreate">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      <span data-i18n="fab.note"></span>
+    </button>
+  </div>
+
+  <!-- Tạo Note & tóm tắt họp -->
+  <div class="backdrop" id="createModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 class="sheet-title" data-i18n="create.title"></h2>
+        <button class="pill-btn" data-close="createModal" data-i18n="common.close"></button>
+      </div>
+      <div class="card-meta" id="createQuotaInfo"></div>
+      <div id="dropZone" class="drop-zone" data-i18n-html="create.drop"></div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="noteDiscipline" data-i18n="create.discipline"></label>
+          <select id="noteDiscipline"></select>
+        </div>
+        <div class="field">
+          <label for="noteContext" data-i18n="create.context"></label>
+          <select id="noteContext"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="noteProject" data-i18n="create.project"></label>
+        <input class="input" id="noteProject" data-i18n-ph="create.projectPh" />
+      </div>
+      <div class="field">
+        <label for="noteRawText" data-i18n="create.raw"></label>
+        <textarea id="noteRawText" data-i18n-ph="create.rawPh"></textarea>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <button class="secondary-btn" id="btnVoice" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
+          <span id="voiceBtnLabel" data-i18n="create.voice"></span>
+        </button>
+        <label class="secondary-btn" style="cursor:pointer;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span data-i18n="create.fileBtn"></span>
+          <input type="file" id="mediaDocInput" accept=".m4a,.mp3,.wav,.aac,.ogg,.txt,.md,audio/*,text/plain,text/markdown" hidden />
+        </label>
+        <label class="secondary-btn" style="cursor:pointer;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+          <span id="photoBtnLabel"></span>
+          <input type="file" id="photoInput" accept="image/*,.raw,.cr2,.cr3,.nef,.arw,.dng,.orf,.raf" multiple hidden />
+        </label>
+      </div>
+      <div id="attachedAudioInfo" class="card-meta" style="display:none; color:var(--text);"></div>
+      <button class="secondary-btn" id="btnWhisper" type="button" style="margin-bottom:10px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v3"/></svg>
+        <span data-i18n="create.whisper"></span>
+      </button>
+      <div class="thumb-row" id="createThumbRow"></div>
+      <div style="margin-top:14px;">
+        <button class="primary-btn" style="width:100%;" id="btnSubmitNote" data-i18n="create.submit"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Máy tính hiện trường -->
+  <div class="backdrop" id="calcModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 class="sheet-title" data-i18n="calc.title"></h2>
+        <button class="pill-btn" data-close="calcModal" data-i18n="common.close"></button>
+      </div>
+      <div class="box">
+        <div class="box-title" data-i18n="calc.slopeTitle"></div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="calcPipeDia" data-i18n="calc.dia"></label>
+            <select id="calcPipeDia">
+              <option value="110">DN110 (i min 2.0%)</option>
+              <option value="150">DN150 (i min 1.2%)</option>
+              <option value="200">DN200 (i min 0.8%)</option>
+              <option value="300">DN300 (i min 0.5%)</option>
+              <option value="400">DN400 (i min 0.4%)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="calcPipeLen" data-i18n="calc.len"></label>
+            <input class="input" type="number" id="calcPipeLen" value="25" step="0.5" inputmode="decimal" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="calcPipeSlope" data-i18n="calc.slope"></label>
+            <input class="input" type="number" id="calcPipeSlope" value="2.0" step="0.1" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label for="calcStartElev" data-i18n="calc.startElev"></label>
+            <input class="input" type="number" id="calcStartElev" value="-0.45" step="0.01" />
+          </div>
+        </div>
+        <div id="calcSlopeResult" style="font-size:13.5px; margin-bottom:10px;"></div>
+        <button class="secondary-btn" id="btnSaveSlopeNote" style="width:100%;" data-i18n="calc.saveSlope"></button>
+      </div>
+
+      <div class="box" style="margin-bottom:0;">
+        <div class="box-title" data-i18n="calc.clrTitle"></div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="calcBeamBottom" data-i18n="calc.beam"></label>
+            <input class="input" type="number" id="calcBeamBottom" value="3.10" step="0.01" />
+          </div>
+          <div class="field">
+            <label for="calcMepHeight" data-i18n="calc.mep"></label>
+            <input class="input" type="number" id="calcMepHeight" value="0.32" step="0.01" inputmode="decimal" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="calcCeilingThick" data-i18n="calc.ceil"></label>
+            <input class="input" type="number" id="calcCeilingThick" value="0.08" step="0.01" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label for="calcMinClearance" data-i18n="calc.req"></label>
+            <input class="input" type="number" id="calcMinClearance" value="2.65" step="0.05" inputmode="decimal" />
+          </div>
+        </div>
+        <div id="calcClearanceResult" style="font-size:13.5px; margin-bottom:10px;"></div>
+        <button class="secondary-btn" id="btnSaveClearanceNote" style="width:100%;" data-i18n="calc.saveClr"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chi tiết Note & xuất biên bản -->
+  <div class="backdrop" id="detailModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="detailTitle"></h2>
+        <div style="display:flex; gap:6px;">
+          <button class="pill-btn" id="btnTogglePin"></button>
+          <button class="pill-btn" data-close="detailModal" data-i18n="common.close"></button>
+        </div>
+      </div>
+      <div class="card-meta" id="detailMeta"></div>
+
+      <div class="box">
+        <div class="box-title" data-i18n="detail.export"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="primary-btn" id="btnExportPdf" style="padding:8px 12px; font-size:12.5px;" data-i18n="detail.pdf"></button>
+          <button class="secondary-btn" id="btnExportMd" style="padding:8px 12px; font-size:12.5px;" data-i18n="detail.md"></button>
+          <button class="secondary-btn" id="btnShareNative" style="padding:8px 12px; font-size:12.5px;" data-i18n="detail.share"></button>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-title" data-i18n="detail.summary"></div>
+        <div id="detailSummary"></div>
+      </div>
+      <div class="box" id="detailDecisionsBox" style="display:none;">
+        <div class="box-title" data-i18n="detail.decisions"></div>
+        <div id="detailDecisions"></div>
+      </div>
+      <div class="box" id="detailBlockersBox" style="display:none;">
+        <div class="box-title" data-i18n="detail.blockers"></div>
+        <div id="detailBlockers"></div>
+      </div>
+      <div class="box">
+        <div class="box-title" data-i18n="detail.steps"></div>
+        <div id="detailSteps"></div>
+      </div>
+      <div class="box">
+        <div class="box-title" data-i18n="detail.tasks"></div>
+        <div id="detailTasks"></div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <input class="input" id="newTaskInput" data-i18n-ph="detail.newTaskPh" />
+          <button class="primary-btn" id="btnAddTask" data-i18n-aria="detail.addTask">+</button>
+        </div>
+      </div>
+      <div class="box" id="detailRefsBox">
+        <div class="box-title" data-i18n="detail.refs"></div>
+        <div id="detailRefs"></div>
+      </div>
+      <div class="box" id="detailPhotosBox" style="display:none;">
+        <div class="box-title" data-i18n="detail.photos"></div>
+        <div class="thumb-row" id="detailPhotos"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px;">
+        <button class="secondary-btn" id="btnExpandDetail"></button>
+        <button class="danger-btn" id="btnDeleteNote"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tra cứu pháp luật & quy chuẩn VN -->
+  <div class="backdrop" id="aiModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 class="sheet-title" data-i18n="ai.title"></h2>
+        <button class="pill-btn" data-close="aiModal" data-i18n="common.close"></button>
+      </div>
+      <div class="chip-row" id="kbCategoryChips"></div>
+      <div class="chip-row">
+        <button class="chip" data-quick="open" data-i18n="ai.qOpen"></button>
+        <button class="chip" data-quick="checklist" data-i18n="ai.qChecklist"></button>
+        <button class="chip" data-quick="fire" data-i18n="ai.qFire"></button>
+      </div>
+      <div class="chat-log" id="aiChatLog"></div>
+      <div style="display:flex; gap:8px;">
+        <input class="input" id="aiQuestionInput" data-i18n-ph="ai.ph" />
+        <button class="primary-btn" id="btnSendAi" style="white-space:nowrap; flex-shrink:0;" data-i18n="ai.send"></button>
+      </div>
+      <div class="disclaimer" data-i18n="ai.disclaimer"></div>
+    </div>
+  </div>
+
+  <!-- Dữ liệu & xóa dữ liệu: app không có tài khoản; xóa toàn bộ dữ liệu trên máy luôn khả dụng. -->
+  <div class="backdrop" id="authModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 class="sheet-title" data-i18n="auth.title"></h2>
+        <button class="pill-btn" data-close="authModal" data-i18n="common.close"></button>
+      </div>
+      <div class="box">
+        <div class="box-title" data-i18n="auth.status"></div>
+        <div id="authStatusBox" style="font-size:13.5px;"></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="danger-btn" id="btnDeleteAccount" style="width:100%;" data-i18n="auth.delete"></button>
+        <!-- Xác nhận xóa ngay trong trang: WKWebView không hiển thị confirm() nếu native không cài đặt, nên không dùng confirm(). -->
+        <div class="confirm-box" id="deleteConfirmBox" hidden>
+          <div style="font-size:13.5px; margin-bottom:10px;" data-i18n="auth.deleteWarn"></div>
+          <div style="display:flex; gap:8px;">
+            <button class="secondary-btn" id="btnDeleteCancel" style="flex:1;" data-i18n="common.cancel"></button>
+            <button class="danger-btn danger-solid" id="btnDeleteConfirm" style="flex:1;" data-i18n="auth.deleteConfirm"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cài đặt -->
+  <div class="backdrop" id="settingsModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 class="sheet-title" data-i18n="set.title"></h2>
+        <button class="pill-btn" data-close="settingsModal" data-i18n="common.done"></button>
+      </div>
+
+      <div class="box">
+        <div class="box-title" data-i18n="set.appearance"></div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="setLang" data-i18n="set.lang"></label>
+            <select id="setLang">
+              <option value="vi">Tiếng Việt</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="setVoiceLang" data-i18n="set.voiceLang"></label>
+            <select id="setVoiceLang">
+              <option value="vi">Tiếng Việt</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field" style="margin-bottom:0;">
+            <label for="setAccent" data-i18n="set.accent"></label>
+            <select id="setAccent">
+              <option value="charcoal" data-i18n="accent.charcoal"></option>
+              <option value="cobalt" data-i18n="accent.cobalt"></option>
+              <option value="forest" data-i18n="accent.forest"></option>
+              <option value="terracotta" data-i18n="accent.terracotta"></option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="setDefaultDisc" data-i18n="set.defaultDisc"></label>
+            <select id="setDefaultDisc"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-title" data-i18n="set.plan"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div style="font-size:13px;" id="planDescText"></div>
+          <button class="primary-btn" id="btnOpenPaywall">Plumbiqo Pro</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-title" data-i18n="set.legal"></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:13px;">
+          <a class="legal-privacy" href="./privacy.html" target="_blank" style="color:var(--text); font-weight:600;" data-i18n="legal.privacy"></a>
+          <span>•</span>
+          <a class="legal-terms" href="./terms.html" target="_blank" style="color:var(--text); font-weight:600;" data-i18n="legal.terms"></a>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-title" data-i18n="set.ai"></div>
+        <div class="field">
+          <label for="setApiKey" data-i18n="set.apiKey"></label>
+          <input class="input" type="password" id="setApiKey" placeholder="sk-..." autocomplete="off" spellcheck="false" />
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label for="setProxyUrl" data-i18n="set.proxy"></label>
+          <input class="input" type="url" id="setProxyUrl" placeholder="https://your-proxy.example.com/v1" autocomplete="off" spellcheck="false" />
+        </div>
+        <div class="disclaimer" style="margin-top:0;" data-i18n="set.aiNote"></div>
+      </div>
+
+      <!-- Chỉ có ở bản Web/PWA — ẩn trên bản iOS (applyThemeAndAccent). -->
+      <div class="box" id="webDevSettingsBox">
+        <div class="box-title" data-i18n="set.webTitle"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+          <div style="font-size:13px;" data-i18n="set.webToggleDesc"></div>
+          <button class="secondary-btn" id="btnTogglePro"></button>
+        </div>
+        <div class="box-title" data-i18n="set.sponsorAdmin"></div>
+        <button class="secondary-btn" id="btnToggleSponsorAdmin" style="margin-bottom:10px;"></button>
+        <div id="sponsorAdminPanel" style="display:none;">
+          <div class="field">
+            <label for="sponsorSectorSelect" data-i18n="set.sector"></label>
+            <select id="sponsorSectorSelect"></select>
+          </div>
+          <div class="field">
+            <label for="sponsorNameInput" data-i18n="set.partner"></label>
+            <input class="input" id="sponsorNameInput" />
+          </div>
+          <div class="field">
+            <label for="sponsorDescInput" data-i18n="set.desc"></label>
+            <input class="input" id="sponsorDescInput" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="sponsorUrlInput">URL</label>
+            <input class="input" id="sponsorUrlInput" />
+          </div>
+          <div class="card-meta" id="sponsorClickStat" style="margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-title" data-i18n="set.storage"></div>
+        <div class="card-meta" id="storageStatsText" style="margin-bottom:8px;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="secondary-btn" id="btnBackupAll" data-i18n="set.backup"></button>
+          <label class="secondary-btn" style="cursor:pointer;">
+            <span data-i18n="set.restore"></span>
+            <input type="file" id="restoreFileInput" accept=".json,application/json" hidden />
+          </label>
+        </div>
+      </div>
+
+      <div class="box" style="margin-bottom:0;">
+        <div class="box-title" data-i18n="set.kb"></div>
+        <div style="font-size:13px;" id="kbSummaryCount"></div>
+      </div>
+      <div class="version-line" id="versionLine"></div>
+    </div>
+  </div>
+
+  <!-- Gói Pro (Guideline 3.1.1 / 3.1.2) -->
+  <div class="backdrop" id="paywallModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 class="sheet-title" data-i18n="pw.title"></h2>
+        <button class="pill-btn" data-close="paywallModal" data-i18n="common.close"></button>
+      </div>
+      <div class="box">
+        <div style="font-size:14px; font-weight:700; margin-bottom:6px;" data-i18n="pw.lead"></div>
+        <ul style="margin:0; padding-left:18px; font-size:13.5px; line-height:1.6;">
+          <li data-i18n="pw.b1"></li>
+          <li data-i18n="pw.b2"></li>
+          <li data-i18n="pw.b3"></li>
+        </ul>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:12px;">
+        <button class="primary-btn" id="btnBuyYearly" style="width:100%; min-height:48px; justify-content:space-between; padding:8px 16px; text-align:left;">
+          <span id="labelYearly"></span>
+          <span id="priceYearly" style="white-space:nowrap;"></span>
+        </button>
+        <button class="secondary-btn" id="btnBuyMonthly" style="width:100%; min-height:46px; justify-content:space-between; padding:8px 16px; text-align:left;">
+          <span data-i18n="pw.monthly"></span>
+          <span id="priceMonthly" style="white-space:nowrap;"></span>
+        </button>
+        <button class="secondary-btn" id="btnRestorePurchases" style="width:100%;" data-i18n="pw.restore"></button>
+      </div>
+      <div class="disclaimer" id="paywallLegal"></div>
+    </div>
+  </div>
+  <div id="printReportArea"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ===================== ĐA NGÔN NGỮ (VI / EN) =====================
+       - Mọi chữ hiển thị nằm trong I18N. HTML tĩnh dùng data-i18n / data-i18n-html /
+         data-i18n-ph / data-i18n-title / data-i18n-aria; chuỗi động dùng t("khóa", {biến}).
+       - Dữ liệu đã lưu (bộ môn, ngữ cảnh, nhóm văn bản) giữ GIÁ TRỊ GỐC tiếng Việt làm mã ổn định;
+         chỉ phần hiển thị được dịch. Nhờ vậy dữ liệu cũ và tệp sao lưu cũ vẫn đúng ở cả 2 ngôn ngữ.
+       - Lần mở đầu tiên: theo ngôn ngữ của máy (vi → Tiếng Việt, còn lại → English). */
+    const SUPPORTED_LANGS = ["vi", "en"];
+    const APP_VERSION = "6.4.0";
+    const I18N = {
+      vi: {
+        "doc.title": "Plumbiqo — Trợ lý Kỹ thuật & Dự án Xây dựng",
+        "common.close": "Đóng",
+        "common.done": "Xong",
+        "common.cancel": "Hủy",
+        "common.all": "Tất cả",
+        "plan.badgeTitle": "Gói dịch vụ",
+        "auth.account": "Dữ liệu",
+        "hdr.theme": "Giao diện Sáng / Tối",
+        "hdr.settings": "Cài đặt",
+        "search.ph": "Tìm dự án, bộ môn, biên bản họp, quy chuẩn...",
+        "fab.calc": "Tính toán",
+        "fab.lookup": "Tra cứu VN",
+        "fab.note": "Note",
+
+        "disc.general": "Tổng hợp dự án",
+        "disc.arch": "Kiến trúc (KTS)",
+        "disc.struct": "Kết cấu",
+        "disc.infra": "Hạ tầng",
+        "disc.mep": "MEP (Cơ điện)",
+        "ctx.meeting": "Cuộc họp",
+        "ctx.survey": "Khảo sát hiện trường",
+        "ctx.voice": "Ghi âm nhanh",
+        "ctx.workshop": "Hội thảo",
+        "ctx.press": "Họp báo",
+        "ctx.photo": "Ảnh",
+
+        "list.empty": "Chưa có Note phù hợp. Bấm <strong>+ Note</strong> để tạo biên bản mới.",
+        "list.photos.one": "{n} ảnh",
+        "list.photos.other": "{n} ảnh",
+        "list.pinned": "Đã ghim",
+
+        "sp.tag": "Đối tác tài trợ",
+        "sp.removePro": "Tắt với Pro",
+        "sp.cta": "Xem thông số kỹ thuật",
+
+        "create.title": "Tạo Note & Tóm tắt Họp / Hiện trường",
+        "create.drop": "Chọn hoặc tải lên file ghi âm (<strong>.m4a, .mp3, .wav</strong>), văn bản (<strong>.txt, .md</strong>) hoặc ảnh hiện trường",
+        "create.discipline": "Bộ môn",
+        "create.context": "Ngữ cảnh đầu vào",
+        "create.project": "Tên dự án / Hạng mục",
+        "create.projectPh": "VD: Tòa nhà Văn phòng Quận 1...",
+        "create.raw": "Nội dung cuộc họp, băng ghi âm hoặc văn bản dài",
+        "create.rawPh": "Dán nội dung họp, dùng từ khóa 'Chốt:', 'Vướng mắc:', 'Hạn:' hoặc tải file ghi âm / văn bản (.txt, .md)...",
+        "create.voice": "Nói trực tiếp",
+        "create.listening": "Đang nghe...",
+        "create.fileBtn": "File Ghi âm / Văn bản",
+        "create.photos": "Ảnh ({n}/{max})",
+        "create.whisper": "Bóc băng (Whisper)",
+        "create.transcribing": "Đang bóc băng...",
+        "create.submit": "Tóm tắt & Lập kế hoạch (Đối chiếu QCVN/TCVN)",
+        "create.analyzing": "Đang phân tích bằng AI...",
+        "create.quotaPro": "Gói PRO • Không giới hạn Note • Tối đa 6 ảnh/Note",
+        "create.quotaFree": "Gói FREE ({n}/10 Note) • Tối đa 2 ảnh/Note",
+        "create.limit": "Gói Free tối đa 10 Note.",
+        "create.photoLimit": "Đã đạt tối đa {max} ảnh cho Note này.",
+        "create.textLoaded": "Đã nạp văn bản từ {f}",
+        "create.audioInfo": "Tệp ghi âm đính kèm: {f} ({mb} MB)",
+        "create.audioReceived": "Đã nhận tệp ghi âm {f}",
+        "create.needAudio": "Hãy chọn hoặc kéo thả tệp ghi âm (.m4a, .mp3, .wav) trước.",
+        "create.needKey": "Nhập OpenAI API Key (hoặc Proxy URL) trong Cài đặt để bóc băng tự động.",
+        "create.transcribed": "Đã bóc băng xong.",
+        "create.whisperErr": "Bóc băng không thành công. Kiểm tra lại API Key hoặc dung lượng tệp.",
+        "create.whisperNet": "Không kết nối được máy chủ bóc băng.",
+        "create.noSpeech": "Thiết bị này chưa hỗ trợ đọc chính tả trực tiếp.",
+        "create.empty": "Vui lòng nhập nội dung, chọn tệp ghi âm/văn bản hoặc ảnh.",
+        "create.saved": "Đã tóm tắt và lưu Note.",
+
+        "parse.audioNote": "Bản ghi âm cuộc họp: {f}",
+        "parse.step1": "Triển khai xử lý ({d})",
+        "parse.step2": "Đối chiếu quy chuẩn & pháp luật VN ({date})",
+        "parse.checkStd": "Đối chiếu {code}",
+
+        "calc.title": "Tính toán Hiện trường (MEP & Kết cấu)",
+        "calc.slopeTitle": "1. Độ dốc & Chênh cao tuyến ống thoát nước (QCVN 07:2023/BXD)",
+        "calc.dia": "Đường kính ống (mm)",
+        "calc.len": "Chiều dài tuyến ống L (m)",
+        "calc.slope": "Độ dốc thiết kế i (%)",
+        "calc.startElev": "Cao độ đáy đầu tuyến (m)",
+        "calc.saveSlope": "Lưu kết quả độ dốc thành Note",
+        "calc.clrTitle": "2. Kiểm tra cao độ thông thủy dầm – trần – MEP",
+        "calc.beam": "Cao độ đáy dầm / sàn trên (m)",
+        "calc.mep": "Chiều cao ống MEP + bảo ôn (m)",
+        "calc.ceil": "Hệ khung & tấm trần (m)",
+        "calc.req": "Thông thủy yêu cầu (m)",
+        "calc.saveClr": "Lưu kiểm tra thông thủy thành Note",
+        "calc.errSlope": "Chiều dài tuyến ống và độ dốc phải là số ≥ 0.",
+        "calc.drop": "Chênh cao tuyến ống (ΔH)",
+        "calc.endElev": "Cao độ đáy cuối tuyến",
+        "calc.slopeOk": "Đạt độ dốc tối thiểu QCVN 07:2023/BXD (≥ {min}%)",
+        "calc.slopeWarn": "Cảnh báo: Độ dốc nhỏ hơn mức khuyến nghị QCVN 07:2023/BXD (≥ {min}%)",
+        "calc.errClr": "Chiều cao MEP, hệ trần và thông thủy yêu cầu phải là số ≥ 0.",
+        "calc.clear": "Cao độ thông thủy hoàn thiện",
+        "calc.clrOk": "Đạt yêu cầu thông thủy (dư +{mm} mm)",
+        "calc.clrFail": "Thiếu {mm} mm so với cao độ yêu cầu ({req} m)",
+        "calc.n.slopeTitle": "Tính độ dốc ống thoát nước DN{dia} (L={len}m, i={slope}%)",
+        "calc.n.slopeProject": "Tính toán tuyến ống",
+        "calc.n.slopeSum1": "Ống DN{dia}, dài {len}m, độ dốc i={slope}%, chênh cao ΔH = {drop}m.",
+        "calc.n.slopeSum2": "Cao độ đầu tuyến {start}m → Cao độ cuối tuyến {end}m.",
+        "calc.n.slopeOk": "Đạt chuẩn độ dốc tối thiểu QCVN 07:2023/BXD (≥ {min}%).",
+        "calc.n.slopeFail": "Cần tăng độ dốc đạt tối thiểu {min}% theo QCVN 07:2023/BXD.",
+        "calc.n.slopeStep": "Kiểm tra cao độ hố ga đấu nối",
+        "calc.n.slopeStepDetail": "Đảm bảo đáy hố ga thấp hơn cao độ cuối tuyến {end}m.",
+        "calc.n.slopeTask": "Xác nhận cao độ hố ga đấu nối ({end}m)",
+        "calc.n.slopeSaved": "Đã lưu kết quả tính độ dốc thành Note.",
+        "calc.n.clrTitle": "Kiểm tra thông thủy trần ({clear}m / yêu cầu {req}m)",
+        "calc.n.clrProject": "Phối hợp trần – MEP",
+        "calc.n.clrSum": "Đáy dầm {beam}m, không gian MEP {mep}m, trần {ceil}m → Thông thủy {clear}m.",
+        "calc.n.clrOk": "Thông thủy đạt yêu cầu thiết kế.",
+        "calc.n.clrFail": "Cần điều chỉnh tuyến ống MEP hoặc cao độ trần.",
+        "calc.n.clrBlocker": "Thiếu cao độ thông thủy so với mức {req}m.",
+        "calc.n.clrStep": "Chốt cao độ trần hoàn thiện",
+        "calc.n.clrStepDetail": "Cập nhật mặt cắt phối hợp MEP – Kết cấu.",
+        "calc.n.clrTask": "Đối chiếu mặt cắt trần – dầm với bộ môn MEP",
+        "calc.n.clrSaved": "Đã lưu kiểm tra thông thủy thành Note.",
+
+        "detail.pin": "Ghim",
+        "detail.unpin": "Bỏ ghim",
+        "detail.export": "Xuất biên bản & Chia sẻ",
+        "detail.pdf": "Xuất PDF / In",
+        "detail.md": "Xuất Markdown (.md)",
+        "detail.share": "Chia sẻ nhanh",
+        "detail.summary": "Tóm tắt trọng tâm",
+        "detail.decisions": "Quyết định chốt (CHỐT)",
+        "detail.blockers": "Vướng mắc cần xử lý (VƯỚNG MẮC)",
+        "detail.steps": "Kế hoạch triển khai",
+        "detail.tasks": "Danh sách công việc & Hạn chót",
+        "detail.newTaskPh": "Thêm đầu việc mới...",
+        "detail.addTask": "Thêm đầu việc",
+        "detail.refs": "Quy chuẩn, Tiêu chuẩn & Pháp luật VN ({date})",
+        "detail.photos": "Ảnh hiện trường",
+        "detail.expand": "Xem đầy đủ",
+        "detail.collapse": "Thu gọn",
+        "detail.delete": "Xóa Note",
+        "detail.deleteConfirm": "Bấm lần nữa để xóa",
+        "detail.deleted": "Đã xóa Note.",
+        "detail.mdSaved": "Đã tải biên bản Markdown (.md).",
+        "detail.copied": "Đã sao chép biên bản vào bộ nhớ tạm.",
+        "tag.decision": "CHỐT",
+        "tag.issue": "VƯỚNG MẮC",
+
+        "rep.header": "BIÊN BẢN HỌP & HIỆN TRƯỜNG — PLUMBIQO",
+        "rep.project": "Dự án",
+        "rep.discipline": "Bộ môn",
+        "rep.context": "Ngữ cảnh",
+        "rep.time": "Thời gian",
+        "rep.summary": "Tóm tắt trọng tâm",
+        "rep.decisions": "Quyết định chốt",
+        "rep.blockers": "Vướng mắc",
+        "rep.steps": "Kế hoạch triển khai",
+        "rep.tasks": "Danh sách công việc",
+        "rep.refs": "Quy chuẩn & Pháp luật VN đối chiếu (rà soát {date} — ✓ = đã kiểm chứng số hiệu, ⚠️ = cần tự kiểm tra lại)",
+        "rep.photos": "Ảnh hiện trường",
+
+        "ai.title": "Hỏi đáp kỹ thuật & Quy chuẩn VN ({date})",
+        "ai.qOpen": "Việc tồn đọng",
+        "ai.qChecklist": "Checklist cao độ",
+        "ai.qFire": "PCCC QCVN 06",
+        "ai.qOpenText": "Tóm tắt các đầu việc còn tồn đọng",
+        "ai.qChecklistText": "Checklist cao độ thông thủy, sleeve và thoát nước",
+        "ai.qFireText": "Quy chuẩn PCCC QCVN 06 và ngăn cháy lan",
+        "ai.ph": "Hỏi kỹ thuật hoặc nhập tên QCVN, TCVN, Luật...",
+        "ai.send": "Tra cứu",
+        "ai.disclaimer": "Cơ sở dữ liệu Luật, Nghị định, Thông tư, Quyết định, QCVN & TCVN Việt Nam được rà soát đến {date}, chỉ mang tính tham chiếu kỹ thuật. Vui lòng kiểm tra toàn văn văn bản gốc khi lập hồ sơ. Câu trả lời gắn nhãn AI do trí tuệ nhân tạo tạo ra, có thể sai số hiệu hoặc số liệu — chỉ để tham khảo, luôn đối chiếu văn bản gốc và ý kiến chuyên môn trước khi áp dụng.",
+        "ai.greeting": "Hỏi bất kỳ câu hỏi kỹ thuật xây dựng nào (kiến trúc, kết cấu, MEP, PCCC, thi công, pháp lý). Có thể chọn nhóm văn bản bên trên để xem nhanh Luật, Nghị định, QCVN, TCVN.",
+        "ai.openTasks": "Các đầu việc chưa hoàn thành:",
+        "ai.allDone": "Tất cả đầu việc hiện tại đã hoàn thành.",
+        "ai.noAi": "AI chưa được kích hoạt. Đang hiển thị văn bản khớp trong cơ sở dữ liệu:",
+        "ai.offline": "Không kết nối được AI lúc này. Hiển thị văn bản khớp trong cơ sở dữ liệu:",
+        "ai.noMatch": "Chưa tìm thấy văn bản khớp chính xác với câu hỏi. Gợi ý gần nhất theo bộ môn của bạn:",
+        "ai.checklist": "Checklist phối hợp hiện trường:\n1. Cao độ thông thủy & dầm (TCVN 5574 / QCVN 06)\n2. Vị trí, kích thước sleeve & chèn ngăn cháy lan (QCVN 06:2022/BXD)\n3. Độ dốc thoát nước & cao độ đấu nối hố ga (QCVN 07:2023/BXD)",
+        "ai.tag": "AI",
+
+        "kb.verified": "✓",
+        "kb.unverified": "⚠️ chưa xác minh",
+        "kb.ctxVerified": "đã kiểm chứng",
+        "kb.ctxUnverified": "CHƯA kiểm chứng số hiệu — nhắc người dùng tự rà lại",
+        "kb.reviewed": "Rà soát {date} — kiểm tra lại số hiệu/lần sửa đổi mới nhất",
+        "kbcat.Luật": "Luật",
+        "kbcat.Nghị định": "Nghị định",
+        "kbcat.Thông tư": "Thông tư",
+        "kbcat.Quyết định": "Quyết định",
+        "kbcat.QCVN": "QCVN",
+        "kbcat.TCVN": "TCVN",
+
+        "auth.title": "Dữ liệu & Quyền riêng tư",
+        "auth.status": "Lưu trữ",
+        "auth.delete": "Xóa vĩnh viễn toàn bộ dữ liệu",
+        "auth.deleteWarn": "Thao tác này xóa vĩnh viễn mọi ghi chú, cài đặt và khóa API lưu trên thiết bị này. Không thể hoàn tác.",
+        "auth.deleteConfirm": "Xóa vĩnh viễn",
+        "auth.localData": "Dữ liệu được lưu cục bộ trên thiết bị này.",
+        "auth.offline": "Ứng dụng không cần tài khoản hay đăng nhập.",
+        "auth.deleted": "Đã xóa vĩnh viễn toàn bộ dữ liệu.",
+
+        "set.title": "Cài đặt",
+        "set.appearance": "Ngôn ngữ & Giao diện",
+        "set.lang": "Ngôn ngữ ứng dụng",
+        "set.voiceLang": "Ngôn ngữ ghi âm & bóc băng",
+        "set.accent": "Màu chủ đạo",
+        "set.defaultDisc": "Bộ môn mặc định",
+        "accent.charcoal": "Đen tối giản",
+        "accent.cobalt": "Xanh kỹ thuật",
+        "accent.forest": "Xanh rừng",
+        "accent.terracotta": "Cam đất",
+        "set.plan": "Gói Plumbiqo Pro",
+        "set.planPro": "Đang dùng Plumbiqo PRO (không giới hạn Note, 6 ảnh/Note)",
+        "set.planFree": "Đang dùng bản FREE (tối đa 10 Note, 2 ảnh/Note)",
+        "set.planWeb": "Bản dùng thử trên web: mở sẵn đầy đủ tính năng Pro, miễn phí (không giới hạn Note, 6 ảnh/Note).",
+        "ins.title": "Cài Plumbiqo lên iPhone",
+        "ins.body": "Trong Safari, bấm nút Chia sẻ (ô vuông có mũi tên lên), chọn \"Thêm vào MH chính\" rồi bấm Thêm. App sẽ mở toàn màn hình và dùng được khi không có mạng.",
+        "set.legal": "Pháp lý & Quyền riêng tư",
+        "legal.privacy": "Chính sách Quyền riêng tư",
+        "legal.terms": "Điều khoản Sử dụng (EULA)",
+        "set.ai": "Trợ lý AI (tùy chọn — dùng API key của bạn)",
+        "set.apiKey": "OpenAI API Key (hoặc mã truy cập proxy nếu đã điền Proxy URL)",
+        "set.proxy": "Proxy URL (tùy chọn)",
+        "set.aiNote": "Không có Proxy URL: API Key được gửi thẳng từ ứng dụng tới OpenAI mỗi lần dùng (chỉ nên dùng key cá nhân của chính bạn). Có Proxy URL: ứng dụng gửi yêu cầu tới máy chủ proxy đó thay vì OpenAI; khi đó không cần key OpenAI, ô trên chỉ dùng cho mã truy cập (nếu proxy yêu cầu).",
+        "set.webTitle": "Công cụ bản Web",
+        "set.webToggleDesc": "Chuyển Free/Pro thủ công để thử nghiệm (không phải giao dịch thật)",
+        "set.toPro": "Nâng cấp Pro",
+        "set.toFree": "Về gói Free",
+        "set.sponsorAdmin": "Quản trị nội dung tài trợ",
+        "set.unlockAdmin": "Mở khóa Admin",
+        "set.lockAdmin": "Khóa Admin",
+        "set.sector": "Nhóm ngành",
+        "set.partner": "Tên đối tác",
+        "set.desc": "Mô tả",
+        "set.clicks": "Lượt nhấp đối tác: {n}",
+        "set.adminPrompt": "Nhập mã truy cập quản trị nội dung tài trợ:",
+        "set.adminWrong": "Sai mã truy cập.",
+        "set.storage": "Lưu trữ ngoại tuyến & Sao lưu",
+        "set.storageStats.one": "Đang lưu {n} Note trên thiết bị.",
+        "set.storageStats.other": "Đang lưu {n} Note trên thiết bị.",
+        "set.backup": "Xuất sao lưu (.json)",
+        "set.restore": "Khôi phục (.json)",
+        "set.backupDone": "Đã xuất tệp sao lưu (.json).",
+        "set.restored.one": "Đã khôi phục {n} Note.",
+        "set.restored.other": "Đã khôi phục {n} Note.",
+        "set.restoreInvalid": "Tệp sao lưu không hợp lệ.",
+        "set.restoreUnreadable": "Không đọc được tệp JSON.",
+        "set.kb": "Cơ sở dữ liệu Pháp luật & Quy chuẩn VN ({date})",
+        "set.kbCount": "{n} nguồn Luật, Nghị định, Thông tư, Quyết định, QCVN & TCVN Việt Nam (rà soát {date}).",
+        "set.version": "Plumbiqo {v}",
+        "set.proOn": "Đã chuyển sang chế độ PRO (thử nghiệm).",
+        "set.proOff": "Đã chuyển về chế độ FREE.",
+
+        "pw.title": "Nâng cấp Plumbiqo Pro",
+        "pw.lead": "Plumbiqo Pro gồm:",
+        "pw.b1": "Không giới hạn số lượng Note & biên bản cuộc họp",
+        "pw.b2": "Đính kèm tối đa 6 ảnh hiện trường mỗi Note (gói Free: 2 ảnh)",
+        "pw.b3": "Hỗ trợ phát triển Plumbiqo",
+        "pw.yearly": "Plumbiqo Pro Năm",
+        "pw.yearlySave": "Plumbiqo Pro Năm (Tiết kiệm {p}%)",
+        "pw.monthly": "Plumbiqo Pro Tháng",
+        "pw.perMonth": "{price} / tháng",
+        "pw.perYear": "{price} / năm",
+        "pw.yearlyTrial": "Pro Năm · Miễn phí {d} ngày",
+        "pw.trialTerms": "Gói năm: dùng thử miễn phí {d} ngày, sau đó tự động tính {price}/năm (tiết kiệm {p}% so với trả theo tháng). Hủy trong Cài đặt → Apple ID → Đăng ký ít nhất 24 giờ trước khi hết thời gian dùng thử thì không bị tính phí.",
+        "pw.fallbackMonthly": "39.000 đ",
+        "pw.fallbackYearly": "249.000 đ",
+        "pw.restore": "Khôi phục giao dịch",
+        "pw.legal": "Thuê bao tự động gia hạn qua Apple ID trừ khi hủy ít nhất 24 giờ trước khi kết thúc chu kỳ. Xem <a class=\"legal-terms\" href=\"./terms.html\" target=\"_blank\">Điều khoản Sử dụng (EULA)</a> và <a class=\"legal-privacy\" href=\"./privacy.html\" target=\"_blank\">Chính sách Quyền riêng tư</a>.",
+        "pw.processing": "Đang xử lý giao dịch qua App Store...",
+        "pw.iosOnly": "Mua gói chỉ khả dụng trong ứng dụng iOS.",
+        "pw.restoring": "Đang kiểm tra giao dịch đã mua...",
+        "pw.restoreIosOnly": "Khôi phục giao dịch chỉ khả dụng trong ứng dụng iOS.",
+        "pw.activated": "Đã kích hoạt Plumbiqo Pro.",
+        "pw.failed": "Giao dịch không thành công hoặc đã hủy.",
+        "pw.restored": "Đã khôi phục giao dịch mua trước đó.",
+        "pw.restoreNone": "Không tìm thấy giao dịch nào để khôi phục.",
+
+        "native.invalid_product": "Sản phẩm không hợp lệ.",
+        "native.product_unavailable": "Không tải được thông tin gói từ App Store. Vui lòng thử lại sau.",
+        "native.not_active": "Giao dịch không còn hiệu lực.",
+        "native.unverified": "Không xác minh được giao dịch với App Store.",
+        "native.purchase_cancelled": "Đã hủy giao dịch.",
+        "native.pending": "Giao dịch đang chờ phê duyệt. Pro sẽ tự kích hoạt khi được duyệt.",
+        "native.purchase_failed": "Giao dịch không thành công.",
+        "native.restore_none": "Không tìm thấy gói đang hiệu lực để khôi phục.",
+        "native.restore_failed": "Không khôi phục được giao dịch. Vui lòng thử lại.",
+        "native.share_failed": "Không tạo được tệp để chia sẻ. Vui lòng thử lại.",
+        "pw.priceLoading": "Đang tải giá…",
+        "pw.priceUnavailable": "Không tải được giá từ App Store. Kiểm tra kết nối mạng rồi mở lại màn hình này.",
+
+        "sector.mep": "Vật liệu & Thiết bị MEP",
+        "sector.architecture": "Vật liệu hoàn thiện & Kiến trúc",
+        "sector.structural": "Kết cấu, Cốt thép & Bê tông",
+        "sector.infrastructure": "Hạ tầng, Cấp thoát nước & Cống",
+        "sector.bim_cad": "Phần mềm BIM / CAD & Khảo sát",
+        "sector.testing_fire": "Thí nghiệm, Kiểm định & PCCC",
+        "sector.finance_legal": "Tài chính, Bảo hiểm & Pháp lý dự án"
+      },
+
+      en: {
+        "doc.title": "Plumbiqo — Construction Notes & Codes",
+        "common.close": "Close",
+        "common.done": "Done",
+        "common.cancel": "Cancel",
+        "common.all": "All",
+        "plan.badgeTitle": "Plan",
+        "auth.account": "Data",
+        "hdr.theme": "Light / Dark mode",
+        "hdr.settings": "Settings",
+        "search.ph": "Search projects, disciplines, meeting notes, codes...",
+        "fab.calc": "Calculator",
+        "fab.lookup": "VN Codes",
+        "fab.note": "Note",
+
+        "disc.general": "General",
+        "disc.arch": "Architecture",
+        "disc.struct": "Structure",
+        "disc.infra": "Infrastructure",
+        "disc.mep": "MEP",
+        "ctx.meeting": "Meeting",
+        "ctx.survey": "Site survey",
+        "ctx.voice": "Quick recording",
+        "ctx.workshop": "Workshop",
+        "ctx.press": "Press briefing",
+        "ctx.photo": "Photos",
+
+        "list.empty": "No matching notes. Tap <strong>+ Note</strong> to create one.",
+        "list.photos.one": "{n} photo",
+        "list.photos.other": "{n} photos",
+        "list.pinned": "Pinned",
+
+        "sp.tag": "Sponsored",
+        "sp.removePro": "Remove with Pro",
+        "sp.cta": "View specifications",
+
+        "create.title": "New Note: Meeting / Site Summary",
+        "create.drop": "Choose or drop an audio file (<strong>.m4a, .mp3, .wav</strong>), a text file (<strong>.txt, .md</strong>) or site photos",
+        "create.discipline": "Discipline",
+        "create.context": "Input type",
+        "create.project": "Project / Work package",
+        "create.projectPh": "e.g. District 1 Office Tower...",
+        "create.raw": "Meeting content, transcript or long text",
+        "create.rawPh": "Paste your meeting notes; use the keywords 'Decision:', 'Issue:', 'Due:' or upload an audio / text file (.txt, .md)...",
+        "create.voice": "Dictate",
+        "create.listening": "Listening...",
+        "create.fileBtn": "Audio / Text file",
+        "create.photos": "Photos ({n}/{max})",
+        "create.whisper": "Transcribe (Whisper)",
+        "create.transcribing": "Transcribing...",
+        "create.submit": "Summarise & Plan (check against QCVN/TCVN)",
+        "create.analyzing": "Analysing with AI...",
+        "create.quotaPro": "PRO plan • Unlimited notes • Up to 6 photos per note",
+        "create.quotaFree": "FREE plan ({n}/10 notes) • Up to 2 photos per note",
+        "create.limit": "The Free plan allows up to 10 notes.",
+        "create.photoLimit": "You've reached the {max}-photo limit for this note.",
+        "create.textLoaded": "Text loaded from {f}",
+        "create.audioInfo": "Attached audio: {f} ({mb} MB)",
+        "create.audioReceived": "Audio file received: {f}",
+        "create.needAudio": "Choose or drop an audio file (.m4a, .mp3, .wav) first.",
+        "create.needKey": "Add an OpenAI API key (or a Proxy URL) in Settings to transcribe automatically.",
+        "create.transcribed": "Transcription complete.",
+        "create.whisperErr": "Transcription failed. Check your API key or the file size.",
+        "create.whisperNet": "Couldn't reach the transcription server.",
+        "create.noSpeech": "Live dictation isn't supported on this device.",
+        "create.empty": "Add some text, an audio/text file or a photo first.",
+        "create.saved": "Note summarised and saved.",
+
+        "parse.audioNote": "Meeting recording: {f}",
+        "parse.step1": "Follow-up actions ({d})",
+        "parse.step2": "Check against Vietnamese codes & law ({date})",
+        "parse.checkStd": "Check against {code}",
+
+        "calc.title": "Site Calculators (MEP & Structure)",
+        "calc.slopeTitle": "1. Drainage pipe slope & level drop (QCVN 07:2023/BXD)",
+        "calc.dia": "Pipe diameter (mm)",
+        "calc.len": "Pipe run length L (m)",
+        "calc.slope": "Design slope i (%)",
+        "calc.startElev": "Upstream invert level (m)",
+        "calc.saveSlope": "Save slope result as a Note",
+        "calc.clrTitle": "2. Clear height check: beam – ceiling – MEP",
+        "calc.beam": "Beam soffit / slab above (m)",
+        "calc.mep": "MEP depth incl. insulation (m)",
+        "calc.ceil": "Ceiling grid & board (m)",
+        "calc.req": "Required clear height (m)",
+        "calc.saveClr": "Save clear height check as a Note",
+        "calc.errSlope": "Pipe length and slope must be numbers ≥ 0.",
+        "calc.drop": "Level drop (ΔH)",
+        "calc.endElev": "Downstream invert level",
+        "calc.slopeOk": "Meets the QCVN 07:2023/BXD minimum slope (≥ {min}%)",
+        "calc.slopeWarn": "Warning: slope is below the QCVN 07:2023/BXD recommendation (≥ {min}%)",
+        "calc.errClr": "MEP depth, ceiling depth and required clear height must be numbers ≥ 0.",
+        "calc.clear": "Finished clear height",
+        "calc.clrOk": "Meets the required clear height (+{mm} mm spare)",
+        "calc.clrFail": "{mm} mm short of the required height ({req} m)",
+        "calc.n.slopeTitle": "Drainage pipe slope DN{dia} (L={len} m, i={slope}%)",
+        "calc.n.slopeProject": "Pipe run calculation",
+        "calc.n.slopeSum1": "DN{dia} pipe, {len} m long, slope i={slope}%, level drop ΔH = {drop} m.",
+        "calc.n.slopeSum2": "Upstream invert {start} m → downstream invert {end} m.",
+        "calc.n.slopeOk": "Meets the QCVN 07:2023/BXD minimum slope (≥ {min}%).",
+        "calc.n.slopeFail": "Increase the slope to at least {min}% per QCVN 07:2023/BXD.",
+        "calc.n.slopeStep": "Check the connecting manhole level",
+        "calc.n.slopeStepDetail": "Make sure the manhole invert is below the downstream invert of {end} m.",
+        "calc.n.slopeTask": "Confirm the connecting manhole level ({end} m)",
+        "calc.n.slopeSaved": "Slope result saved as a Note.",
+        "calc.n.clrTitle": "Ceiling clear height check ({clear} m / required {req} m)",
+        "calc.n.clrProject": "Ceiling – MEP coordination",
+        "calc.n.clrSum": "Beam soffit {beam} m, MEP zone {mep} m, ceiling {ceil} m → clear height {clear} m.",
+        "calc.n.clrOk": "Clear height meets the design requirement.",
+        "calc.n.clrFail": "Adjust the MEP routing or the ceiling level.",
+        "calc.n.clrBlocker": "Clear height is below the required {req} m.",
+        "calc.n.clrStep": "Confirm the finished ceiling level",
+        "calc.n.clrStepDetail": "Update the MEP – structure coordination section.",
+        "calc.n.clrTask": "Review the ceiling – beam section with the MEP team",
+        "calc.n.clrSaved": "Clear height check saved as a Note.",
+
+        "detail.pin": "Pin",
+        "detail.unpin": "Unpin",
+        "detail.export": "Export & share",
+        "detail.pdf": "PDF / Print",
+        "detail.md": "Markdown (.md)",
+        "detail.share": "Quick share",
+        "detail.summary": "Key points",
+        "detail.decisions": "Decisions",
+        "detail.blockers": "Open issues",
+        "detail.steps": "Action plan",
+        "detail.tasks": "Tasks & deadlines",
+        "detail.newTaskPh": "Add a new task...",
+        "detail.addTask": "Add task",
+        "detail.refs": "Vietnamese codes, standards & law ({date})",
+        "detail.photos": "Site photos",
+        "detail.expand": "Show all",
+        "detail.collapse": "Show less",
+        "detail.delete": "Delete note",
+        "detail.deleteConfirm": "Tap again to delete",
+        "detail.deleted": "Note deleted.",
+        "detail.mdSaved": "Markdown file downloaded.",
+        "detail.copied": "Notes copied to the clipboard.",
+        "tag.decision": "DECIDED",
+        "tag.issue": "ISSUE",
+
+        "rep.header": "MEETING & SITE REPORT — PLUMBIQO",
+        "rep.project": "Project",
+        "rep.discipline": "Discipline",
+        "rep.context": "Type",
+        "rep.time": "Date",
+        "rep.summary": "Key points",
+        "rep.decisions": "Decisions",
+        "rep.blockers": "Open issues",
+        "rep.steps": "Action plan",
+        "rep.tasks": "Tasks",
+        "rep.refs": "Vietnamese codes & law referenced (reviewed {date} — ✓ = number verified, ⚠️ = please double-check)",
+        "rep.photos": "Site photos",
+
+        "ai.title": "Technical Q&A & VN Codes ({date})",
+        "ai.qOpen": "Open tasks",
+        "ai.qChecklist": "Level checklist",
+        "ai.qFire": "Fire safety QCVN 06",
+        "ai.qOpenText": "Summarise my open tasks",
+        "ai.qChecklistText": "Checklist for clear heights, sleeves and drainage",
+        "ai.qFireText": "Fire safety QCVN 06 and fire spread",
+        "ai.ph": "Ask a technical question or type QCVN, TCVN, law...",
+        "ai.send": "Search",
+        "ai.disclaimer": "Reference database of Vietnamese laws, decrees, circulars, decisions, QCVN and TCVN, reviewed on {date}. For technical reference only: always check the full official text before using it in submissions. Answers tagged AI are generated by artificial intelligence and may contain wrong document numbers or figures — for reference only; always verify against the original documents and professional judgment before applying.",
+        "ai.greeting": "Ask any construction technical question (architecture, structure, MEP, fire safety, site works, legal). You can also pick a document type above to browse Laws, Decrees, QCVN and TCVN.",
+        "ai.openTasks": "Open tasks:",
+        "ai.allDone": "All current tasks are done.",
+        "ai.noAi": "AI is not enabled yet. Showing matching documents from the database:",
+        "ai.offline": "Cannot reach the AI right now. Showing matching documents from the database:",
+        "ai.noMatch": "No document matches your question exactly. Closest suggestions for your discipline:",
+        "ai.checklist": "Site coordination checklist:\n1. Clear height & beams (TCVN 5574 / QCVN 06)\n2. Sleeve position, size & fire-stopping (QCVN 06:2022/BXD)\n3. Drainage slope & manhole connection levels (QCVN 07:2023/BXD)",
+        "ai.tag": "AI",
+
+        "kb.verified": "✓",
+        "kb.unverified": "⚠️ unverified",
+        "kb.ctxVerified": "verified",
+        "kb.ctxUnverified": "number NOT verified — remind the user to double-check",
+        "kb.reviewed": "Reviewed {date} — check the latest number/amendments",
+        "kbcat.Luật": "Law",
+        "kbcat.Nghị định": "Decree",
+        "kbcat.Thông tư": "Circular",
+        "kbcat.Quyết định": "Decision",
+        "kbcat.QCVN": "QCVN",
+        "kbcat.TCVN": "TCVN",
+
+        "auth.title": "Data & Privacy",
+        "auth.status": "Storage",
+        "auth.delete": "Delete all data permanently",
+        "auth.deleteWarn": "This permanently deletes all notes, settings and API keys stored on this device. This can't be undone.",
+        "auth.deleteConfirm": "Delete permanently",
+        "auth.localData": "Your data is stored locally on this device.",
+        "auth.offline": "No account or sign-in needed.",
+        "auth.deleted": "All data permanently deleted.",
+
+        "set.title": "Settings",
+        "set.appearance": "Language & Appearance",
+        "set.lang": "App language",
+        "set.voiceLang": "Dictation & transcription language",
+        "set.accent": "Accent colour",
+        "set.defaultDisc": "Default discipline",
+        "accent.charcoal": "Minimal black",
+        "accent.cobalt": "Technical blue",
+        "accent.forest": "Forest green",
+        "accent.terracotta": "Terracotta",
+        "set.plan": "Plumbiqo Pro plan",
+        "set.planPro": "You're on Plumbiqo PRO (unlimited notes, 6 photos per note)",
+        "set.planFree": "You're on the FREE plan (up to 10 notes, 2 photos per note)",
+        "set.planWeb": "Web trial: every Pro feature is unlocked for free (unlimited notes, 6 photos per note).",
+        "ins.title": "Install Plumbiqo on your iPhone",
+        "ins.body": "In Safari, tap the Share button (square with an up arrow), choose \"Add to Home Screen\", then tap Add. The app opens full screen and works offline.",
+        "set.legal": "Legal & Privacy",
+        "legal.privacy": "Privacy Policy",
+        "legal.terms": "Terms of Use (EULA)",
+        "set.ai": "AI assistant (optional — uses your own API key)",
+        "set.apiKey": "OpenAI API key (or proxy access code if a Proxy URL is set)",
+        "set.proxy": "Proxy URL (optional)",
+        "set.aiNote": "Without a Proxy URL, your API key is sent directly from the app to OpenAI on each request (use only your own personal key). With a Proxy URL, requests go to that proxy server instead; no OpenAI key is needed and the field above is only for an access code (if the proxy requires one).",
+        "set.webTitle": "Web version tools",
+        "set.webToggleDesc": "Switch Free/Pro manually for testing (not a real purchase)",
+        "set.toPro": "Switch to Pro",
+        "set.toFree": "Switch to Free",
+        "set.sponsorAdmin": "Sponsored content admin",
+        "set.unlockAdmin": "Unlock admin",
+        "set.lockAdmin": "Lock admin",
+        "set.sector": "Sector",
+        "set.partner": "Partner name",
+        "set.desc": "Description",
+        "set.clicks": "Partner clicks: {n}",
+        "set.adminPrompt": "Enter the sponsored content admin passcode:",
+        "set.adminWrong": "Incorrect passcode.",
+        "set.storage": "Offline storage & backup",
+        "set.storageStats.one": "{n} note stored on this device.",
+        "set.storageStats.other": "{n} notes stored on this device.",
+        "set.backup": "Export backup (.json)",
+        "set.restore": "Restore (.json)",
+        "set.backupDone": "Backup exported (.json).",
+        "set.restored.one": "Restored {n} note.",
+        "set.restored.other": "Restored {n} notes.",
+        "set.restoreInvalid": "This backup file isn't valid.",
+        "set.restoreUnreadable": "Couldn't read the JSON file.",
+        "set.kb": "Vietnamese codes & law database ({date})",
+        "set.kbCount": "{n} Vietnamese laws, decrees, circulars, decisions, QCVN and TCVN entries (reviewed {date}).",
+        "set.version": "Plumbiqo {v}",
+        "set.proOn": "Switched to PRO (test mode).",
+        "set.proOff": "Switched to FREE.",
+
+        "pw.title": "Upgrade to Plumbiqo Pro",
+        "pw.lead": "Plumbiqo Pro includes:",
+        "pw.b1": "Unlimited notes and meeting minutes",
+        "pw.b2": "Up to 6 site photos per note (Free plan: 2)",
+        "pw.b3": "Support the development of Plumbiqo",
+        "pw.yearly": "Plumbiqo Pro Yearly",
+        "pw.yearlySave": "Plumbiqo Pro Yearly (save {p}%)",
+        "pw.monthly": "Plumbiqo Pro Monthly",
+        "pw.perMonth": "{price} / month",
+        "pw.perYear": "{price} / year",
+        "pw.yearlyTrial": "Pro Yearly · {d}-day free trial",
+        "pw.trialTerms": "Yearly plan: free for {d} days, then {price}/year charged automatically (save {p}% versus paying monthly). Cancel in Settings → your name → Subscriptions at least 24 hours before the trial ends and you won't be charged.",
+        "pw.fallbackMonthly": "₫39,000",
+        "pw.fallbackYearly": "₫249,000",
+        "pw.restore": "Restore Purchases",
+        "pw.legal": "Subscriptions renew automatically through your Apple ID unless cancelled at least 24 hours before the end of the current period. See the <a class=\"legal-terms\" href=\"./terms-en.html\" target=\"_blank\">Terms of Use (EULA)</a> and <a class=\"legal-privacy\" href=\"./privacy-en.html\" target=\"_blank\">Privacy Policy</a>.",
+        "pw.processing": "Processing your purchase with the App Store...",
+        "pw.iosOnly": "Purchases are only available in the iOS app.",
+        "pw.restoring": "Checking your previous purchases...",
+        "pw.restoreIosOnly": "Restore is only available in the iOS app.",
+        "pw.activated": "Plumbiqo Pro is now active.",
+        "pw.failed": "The purchase didn't complete or was cancelled.",
+        "pw.restored": "Your previous purchase has been restored.",
+        "pw.restoreNone": "No purchases found to restore.",
+
+        "native.invalid_product": "Invalid product.",
+        "native.product_unavailable": "Couldn't load the plan from the App Store. Please try again later.",
+        "native.not_active": "This transaction is no longer active.",
+        "native.unverified": "Couldn't verify the transaction with the App Store.",
+        "native.purchase_cancelled": "Purchase cancelled.",
+        "native.pending": "Your purchase is awaiting approval. Pro will activate automatically once it's approved.",
+        "native.purchase_failed": "The purchase didn't go through.",
+        "native.restore_none": "No active subscription found to restore.",
+        "native.restore_failed": "Couldn't restore purchases. Please try again.",
+        "native.share_failed": "Couldn't create the file to share. Please try again.",
+        "pw.priceLoading": "Loading price…",
+        "pw.priceUnavailable": "Couldn't load prices from the App Store. Check your connection and open this screen again.",
+
+        "sector.mep": "MEP materials & equipment",
+        "sector.architecture": "Finishes & architectural materials",
+        "sector.structural": "Structure, rebar & concrete",
+        "sector.infrastructure": "Infrastructure, water & drainage",
+        "sector.bim_cad": "BIM / CAD software & surveying",
+        "sector.testing_fire": "Testing, inspection & fire safety",
+        "sector.finance_legal": "Project finance, insurance & legal"
+      }
+    };
+
+    function detectDeviceLang() {
+      const list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || "vi"];
+      return /^vi\b/i.test(list[0] || "") ? "vi" : "en";
+    }
+    function curLang() { return (state && SUPPORTED_LANGS.includes(state.lang)) ? state.lang : "vi"; }
+    function locale() { return curLang() === "vi" ? "vi-VN" : "en-GB"; }
+    function t(key, vars) {
+      const dict = I18N[curLang()];
+      let s = (dict && key in dict) ? dict[key] : (key in I18N.vi ? I18N.vi[key] : key);
+      if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined && vars[k] !== null) ? String(vars[k]) : m);
+      return s;
+    }
+    function tn(key, n, vars) { return t(`${key}.${n === 1 ? "one" : "other"}`, { n, ...(vars || {}) }); }
+    function fmtDateTime(iso) {
+      const d = new Date(iso);
+      return isNaN(d) ? "" : d.toLocaleString(locale(), { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+    function legalHref(kind) { return curLang() === "en" ? `./${kind}-en.html` : `./${kind}.html`; }
+    function applyI18n(root = document) {
+      root.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n, { date: KB_LAST_REVIEWED }); });
+      root.querySelectorAll("[data-i18n-html]").forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml, { date: KB_LAST_REVIEWED }); });
+      root.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+      root.querySelectorAll("[data-i18n-title]").forEach((el) => { el.title = t(el.dataset.i18nTitle); });
+      root.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+      root.querySelectorAll("a.legal-privacy").forEach((a) => { a.href = legalHref("privacy"); });
+      root.querySelectorAll("a.legal-terms").forEach((a) => { a.href = legalHref("terms"); });
+      document.documentElement.lang = curLang();
+      document.title = t("doc.title");
+    }
+
+    /* IS_IOS_APP: nhận diện qua cầu nối WKWebView (message handler "plumbiqoBridge" do Swift đăng ký). */
+    const IS_IOS_APP = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.plumbiqoBridge);
+    function nativeBridge() { return (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.plumbiqoBridge) || null; }
+    const KB_LAST_REVIEWED = "01/12/2026"; // cập nhật mỗi khi rà soát lại VN_STANDARDS_KB bên dưới
+    /* Điền địa chỉ Cloudflare Worker (vd. "https://plumbiqo-ai.ten-ban.workers.dev/v1") và mã truy cập sau khi triển khai proxy/,
+       để mọi người dùng có AI mà không phải nhập gì. Để trống = AI tắt trừ khi người dùng tự nhập trong Cài đặt (bản web). */
+    const DEFAULT_PROXY_URL = "";
+    const DEFAULT_PROXY_ACCESS = "";
+    const AI_MODEL = "gpt-4o-mini";       // kiểm tra model id này còn hợp lệ với gói OpenAI của bạn
+
+    /* Giá trị LƯU TRONG DỮ LIỆU là chuỗi tiếng Việt gốc (mã ổn định, tương thích dữ liệu cũ);
+       phần hiển thị lấy từ I18N theo khóa tương ứng. */
+    const DISCIPLINES = ["Tổng hợp dự án", "Kiến trúc (KTS)", "Kết cấu", "Hạ tầng", "MEP (Cơ điện)"];
+    const DISCIPLINE_KEYS = ["general", "arch", "struct", "infra", "mep"];
+    const CONTEXTS = ["Cuộc họp", "Khảo sát hiện trường", "Ghi âm nhanh", "Hội thảo", "Họp báo", "Ảnh"];
+    const CONTEXT_KEYS = ["meeting", "survey", "voice", "workshop", "press", "photo"];
+    const KB_CATEGORIES = ["Luật", "Nghị định", "Thông tư", "Quyết định", "QCVN", "TCVN"];
+    const ALL = "__all__";
+    function discLabel(v) { const i = DISCIPLINES.indexOf(v); return i >= 0 ? t("disc." + DISCIPLINE_KEYS[i]) : (v || ""); }
+    function ctxLabel(v) { const i = CONTEXTS.indexOf(v); return i >= 0 ? t("ctx." + CONTEXT_KEYS[i]) : (v || ""); }
+    function kbCatLabel(c) { return KB_CATEGORIES.includes(c) ? t("kbcat." + c) : c; }
+
+    /* Nội dung tài trợ: CHỈ ở bản web (ẩn trong ứng dụng iOS). */
+    const SPONSOR_SECTORS = [
+      { id: "mep", url: "https://example.com/mep-catalogue",
+        vi: { name: "Thư viện Vật liệu & Thiết bị MEP", desc: "Catalogue ống cấp thoát nước, van công nghiệp & HVAC đạt chuẩn QCVN." },
+        en: { name: "MEP Materials & Equipment Library", desc: "Catalogue of water supply and drainage pipes, industrial valves and HVAC to QCVN." } },
+      { id: "architecture", url: "https://example.com/arch-materials",
+        vi: { name: "Giải pháp Kính & Vật liệu Xanh QCVN 09", desc: "Thông số cách nhiệt vỏ công trình & kính tiết kiệm năng lượng." },
+        en: { name: "Glazing & Green Materials for QCVN 09", desc: "Envelope insulation data and energy-efficient glazing." } },
+      { id: "structural", url: "https://example.com/structural-steel",
+        vi: { name: "Bê tông Thương phẩm & Thép Hình TCVN", desc: "Bảng tra mác bê tông, thép cường độ cao & chống thấm nền móng." },
+        en: { name: "Ready-mix Concrete & TCVN Steel Sections", desc: "Concrete grade tables, high-strength steel and foundation waterproofing." } },
+      { id: "infrastructure", url: "https://example.com/infra-drainage",
+        vi: { name: "Hệ thống Cống Bê tông & Hố ga Đô thị", desc: "Giải pháp thoát nước mưa, nước thải đồng bộ theo QCVN 07:2023/BXD." },
+        en: { name: "Concrete Culverts & Urban Manholes", desc: "Integrated storm and foul drainage solutions to QCVN 07:2023/BXD." } },
+      { id: "bim_cad", url: "https://example.com/bim-platform",
+        vi: { name: "Nền tảng Phối hợp Mô hình BIM & Scan-to-BIM", desc: "Kiểm tra xung đột MEP - Kết cấu (Clash Detection) & hoàn công." },
+        en: { name: "BIM Coordination & Scan-to-BIM Platform", desc: "MEP–structure clash detection and as-built models." } },
+      { id: "testing_fire", url: "https://example.com/fire-safety",
+        vi: { name: "Giải pháp Ngăn cháy Lan & Kiểm định Vật liệu", desc: "Vật liệu chống cháy lan xuyên sàn/tường theo QCVN 06:2022/BXD." },
+        en: { name: "Fire-stopping & Material Testing", desc: "Fire-stopping for floor and wall penetrations to QCVN 06:2022/BXD." } },
+      { id: "finance_legal", url: "https://example.com/construction-legal",
+        vi: { name: "Bảo hiểm Công trình & Tư vấn Hợp đồng FIDIC", desc: "Bảo hiểm trách nhiệm nghề nghiệp tư vấn thiết kế & quản lý rủi ro." },
+        en: { name: "Construction Insurance & FIDIC Contract Advice", desc: "Professional indemnity insurance for design consultants and risk management." } }
+    ];
+
+    /* Cơ sở dữ liệu văn bản (song ngữ). verified:true = số hiệu/ngày hiệu lực đã đối chiếu nguồn ghi trong
+       `source` tại ngày KB_LAST_REVIEWED; verified:false = diễn đạt chung, KHÔNG tự thêm số hiệu chưa xác minh.
+       Lưu ý đã phát hiện: "Thông tư 46/2026/TT-BXD" là thông tư ban hành QCVN 01:2026/BXD (quy hoạch),
+       không phải thông tư định mức/chi phí. */
+    const VN_STANDARDS_KB = [
+      { category: "Luật", verified: false,
+        code: { vi: "Luật Xây dựng (hệ thống pháp luật hiện hành)", en: "Law on Construction (current legal framework)" },
+        effective: null,
+        domains: ["Tổng hợp dự án", "Kiến trúc (KTS)", "Kết cấu", "Hạ tầng", "MEP (Cơ điện)"],
+        keywords: ["giấy phép", "thiết kế", "thi công", "nghiệm thu", "giám sát", "dự án", "permit", "design", "construction", "acceptance", "supervision", "project"],
+        check: { vi: "Đối chiếu điều kiện khởi công, giấy phép xây dựng, thẩm định thiết kế và nghiệm thu hạng mục.", en: "Check commencement conditions, the construction permit, design appraisal and acceptance of works." } },
+      { category: "Luật", verified: true, source: "thuvienphapluat.vn, luatvietnam.vn, wiki.batdongsan.com.vn — tra cứu khi rà soát",
+        code: { vi: "Luật Quy hoạch đô thị và nông thôn số 47/2024/QH15 (hiệu lực 01/7/2025), sửa đổi bởi Luật số 144/2025/QH15 (hiệu lực 01/01/2026)", en: "Law on Urban and Rural Planning No. 47/2024/QH15 (effective 01/07/2025), amended by Law No. 144/2025/QH15 (effective 01/01/2026)" },
+        effective: { vi: "01/01/2026", en: "01/01/2026" },
+        domains: ["Tổng hợp dự án", "Kiến trúc (KTS)", "Hạ tầng"],
+        keywords: ["quy hoạch", "mật độ", "hệ số sử dụng đất", "chỉ giới", "đô thị", "planning", "zoning", "density", "plot ratio", "setback", "urban"],
+        check: { vi: "Kiểm tra mật độ xây dựng, tầng cao, chỉ giới đường đỏ và chỉ giới xây dựng.", en: "Check building density, number of storeys, the red-line boundary and the building setback line." } },
+      { category: "Luật", verified: false,
+        code: { vi: "Luật Đất đai & hệ thống văn bản hướng dẫn thi hành", en: "Land Law and its implementing documents" },
+        effective: null,
+        domains: ["Tổng hợp dự án", "Hạ tầng", "Kiến trúc (KTS)"],
+        keywords: ["đất", "ranh", "mục đích sử dụng", "giao đất", "land", "plot boundary", "land use"],
+        check: { vi: "Rà soát ranh giới thửa đất, mục đích sử dụng đất và hồ sơ pháp lý mặt bằng.", en: "Review plot boundaries, land-use purpose and the site's legal documents." } },
+      { category: "Luật", verified: false,
+        code: { vi: "Luật Nhà ở & Luật Kinh doanh bất động sản", en: "Law on Housing and Law on Real Estate Business" },
+        effective: null,
+        domains: ["Tổng hợp dự án", "Kiến trúc (KTS)", "MEP (Cơ điện)"],
+        keywords: ["nhà ở", "chung cư", "căn hộ", "bàn giao", "diện tích", "housing", "apartment", "condominium", "handover", "floor area"],
+        check: { vi: "Đối chiếu quy định công năng nhà ở, phần sở hữu chung/riêng và điều kiện bàn giao.", en: "Check housing functional requirements, common/private ownership areas and handover conditions." } },
+      { category: "Luật", verified: false,
+        code: { vi: "Luật Đấu thầu & quản lý hợp đồng xây dựng", en: "Law on Bidding and construction contract management" },
+        effective: null,
+        domains: ["Tổng hợp dự án", "Kết cấu", "Hạ tầng", "MEP (Cơ điện)"],
+        keywords: ["đấu thầu", "hợp đồng", "khối lượng", "phát sinh", "dự toán", "bidding", "tender", "contract", "variation", "quantities", "estimate"],
+        check: { vi: "Kiểm soát phạm vi hợp đồng, khối lượng phát sinh và hồ sơ nghiệm thu thanh toán.", en: "Control the contract scope, variation quantities and acceptance/payment records." } },
+      { category: "Luật", verified: false,
+        code: { vi: "Luật Bảo vệ môi trường (ĐTM & Giấy phép môi trường)", en: "Law on Environmental Protection (EIA and environmental permit)" },
+        effective: null,
+        domains: ["Tổng hợp dự án", "Hạ tầng", "MEP (Cơ điện)"],
+        keywords: ["môi trường", "nước thải", "khí thải", "chất thải", "đtm", "environment", "wastewater", "emission", "waste", "eia"],
+        check: { vi: "Kiểm tra giấy phép môi trường, xử lý nước thải và kiểm soát bụi/tiếng ồn thi công.", en: "Check the environmental permit, wastewater treatment and dust/noise control during construction." } },
+      { category: "Luật", verified: false,
+        code: { vi: "Luật Phòng cháy, chữa cháy và cứu nạn, cứu hộ (PCCC & CNCH)", en: "Law on Fire Prevention, Firefighting and Rescue" },
+        effective: null,
+        domains: ["Tổng hợp dự án", "Kiến trúc (KTS)", "MEP (Cơ điện)"],
+        keywords: ["pccc", "chữa cháy", "báo cháy", "thoát nạn", "ngăn cháy", "fire", "firefighting", "fire alarm", "escape", "evacuation", "cầu thang", "thoát hiểm", "hỏa hoạn", "cháy", "lối thoát", "stair", "staircase", "exit", "fire safety"],
+        check: { vi: "Đối chiếu thẩm duyệt PCCC, lối thoát nạn và hệ thống báo cháy/chữa cháy tự động.", en: "Check fire-safety design approval, escape routes and automatic fire alarm/suppression systems." } },
+      { category: "QCVN", verified: true, source: "thuvienphapluat.vn + datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd.signed.pdf — tra cứu khi rà soát",
+        code: { vi: "QCVN 01:2021/BXD — Quy hoạch xây dựng (Thông tư 01/2021/TT-BXD). LƯU Ý: QCVN 01:2026/BXD (Thông tư 46/2026/TT-BXD, đổi tên thành \"Quy hoạch đô thị và nông thôn\") sẽ thay thế, có hiệu lực từ 01/01/2027", en: "QCVN 01:2021/BXD — Construction Planning (Circular 01/2021/TT-BXD). NOTE: QCVN 01:2026/BXD (Circular 46/2026/TT-BXD, renamed \"Urban and Rural Planning\") will replace it from 01/01/2027" },
+        effective: { vi: "Hiện hành đến 31/12/2026; bản thay thế hiệu lực 01/01/2027", en: "In force until 31/12/2026; replacement effective 01/01/2027" },
+        domains: ["Kiến trúc (KTS)", "Hạ tầng", "Tổng hợp dự án"],
+        keywords: ["qcvn 01", "khoảng lùi", "cây xanh", "đỗ xe", "cao độ nền", "setback", "green space", "parking", "ground level"],
+        check: { vi: "Kiểm tra chỉ tiêu quy hoạch, khoảng lùi công trình, diện tích đỗ xe và cây xanh.", en: "Check planning indicators, building setbacks, parking area and green space." } },
+      { category: "QCVN", verified: true, source: "thuvienphapluat.vn — tra cứu khi rà soát",
+        code: { vi: "QCVN 06:2022/BXD — An toàn cháy cho nhà và công trình (Thông tư 06/2022/TT-BXD) + Sửa đổi 1:2023 (Thông tư 09/2023/TT-BXD)", en: "QCVN 06:2022/BXD — Fire Safety of Buildings and Structures (Circular 06/2022/TT-BXD) + Amendment 1:2023 (Circular 09/2023/TT-BXD)" },
+        effective: { vi: "Hiện hành", en: "In force" },
+        domains: ["Kiến trúc (KTS)", "Kết cấu", "MEP (Cơ điện)"],
+        keywords: ["qcvn 06", "chịu lửa", "khoang cháy", "chống cháy lan", "sleeve", "firestop", "thoát nạn", "fire resistance", "fire compartment", "fire spread", "fire-stopping", "escape", "cầu thang", "thoát hiểm", "hành lang", "stair", "staircase", "corridor", "exit", "fire rating"],
+        check: { vi: "Rà soát bậc chịu lửa kết cấu, giải pháp ngăn cháy lan xuyên sàn/vách (firestop) và hành lang thoát nạn.", en: "Review structural fire-resistance ratings, fire-stopping at floor/wall penetrations and escape corridors." } },
+      { category: "QCVN", verified: true, source: "thuvienphapluat.vn — tra cứu khi rà soát",
+        code: { vi: "QCVN 07:2023/BXD — Hệ thống công trình hạ tầng kỹ thuật (Thông tư 15/2023/TT-BXD)", en: "QCVN 07:2023/BXD — Technical Infrastructure Systems (Circular 15/2023/TT-BXD)" },
+        effective: { vi: "Hiện hành", en: "In force" },
+        domains: ["Hạ tầng", "MEP (Cơ điện)"],
+        keywords: ["qcvn 07", "thoát nước", "cấp nước", "hố ga", "cống", "độ dốc", "drainage", "water supply", "manhole", "sewer", "culvert", "slope", "pipe", "mái", "ống", "bể", "roof", "tank", "plumbing"],
+        check: { vi: "Kiểm tra cao độ đấu nối, độ dốc tuyến cống thoát nước mưa/nước thải và khoảng cách hố ga.", en: "Check connection invert levels, the slope of storm/foul drainage lines and manhole spacing." } },
+      { category: "QCVN", verified: true, source: "thuvienphapluat.vn + datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/61-bxd.signed.pdf — tra cứu khi rà soát",
+        code: { vi: "QCVN 09:2017/BXD — Công trình xây dựng sử dụng năng lượng hiệu quả (Thông tư 15/2017/TT-BXD). LƯU Ý: sẽ bị thay bởi QCVN 04-3:2026/BXD (Thông tư 61/2026/TT-BXD), hiệu lực từ 01/02/2027", en: "QCVN 09:2017/BXD — Energy Efficiency in Buildings (Circular 15/2017/TT-BXD). NOTE: to be replaced by QCVN 04-3:2026/BXD (Circular 61/2026/TT-BXD) from 01/02/2027" },
+        effective: { vi: "Hiện hành đến 31/01/2027; bản thay thế hiệu lực 01/02/2027", en: "In force until 31/01/2027; replacement effective 01/02/2027" },
+        domains: ["Kiến trúc (KTS)", "MEP (Cơ điện)"],
+        keywords: ["qcvn 09", "năng lượng", "cách nhiệt", "kính", "hvac", "chiếu sáng", "energy", "insulation", "glazing", "glass", "lighting", "điện", "điều hòa", "thông gió", "electrical", "air conditioning", "ventilation"],
+        check: { vi: "Rà soát thông số truyền nhiệt vỏ công trình, hệ số kính và hiệu suất hệ thống HVAC/chiếu sáng.", en: "Review envelope thermal transmittance, the glazing ratio and HVAC/lighting efficiency." } },
+      { category: "QCVN", verified: true, source: "thuvienphapluat.vn, luatvietnam.vn — tra cứu khi rà soát",
+        code: { vi: "QCVN 10:2024/BXD — Xây dựng công trình đảm bảo tiếp cận sử dụng (Thông tư 06/2024/TT-BXD, hiệu lực từ 01/02/2025 — đã thay thế QCVN 10:2014/BXD)", en: "QCVN 10:2024/BXD — Accessible Buildings (Circular 06/2024/TT-BXD, effective 01/02/2025 — replaced QCVN 10:2014/BXD)" },
+        effective: { vi: "Hiện hành từ 01/02/2025", en: "In force since 01/02/2025" },
+        domains: ["Kiến trúc (KTS)", "Hạ tầng"],
+        keywords: ["qcvn 10", "khuyết tật", "tiếp cận", "ram dốc", "tay vịn", "accessibility", "accessible", "disabled", "ramp", "handrail", "wheelchair", "thang máy", "elevator", "lift"],
+        check: { vi: "Kiểm tra độ dốc ram dốc, bề rộng lối đi, tay vịn và khu vệ sinh tiếp cận.", en: "Check ramp gradients, walkway widths, handrails and accessible toilets." } },
+      { category: "QCVN", verified: true, source: "congbaocdn.chinhphu.vn — tra cứu khi rà soát",
+        code: { vi: "QCVN 18:2021/BXD — An toàn trong thi công xây dựng (Thông tư 16/2021/TT-BXD)", en: "QCVN 18:2021/BXD — Safety in Construction (Circular 16/2021/TT-BXD)" },
+        effective: { vi: "Hiện hành", en: "In force" },
+        domains: ["Tổng hợp dự án", "Kết cấu", "Hạ tầng", "MEP (Cơ điện)"],
+        keywords: ["qcvn 18", "an toàn thi công", "giàn giáo", "hố đào", "văng chống", "site safety", "scaffold", "excavation", "shoring", "strut"],
+        check: { vi: "Kiểm tra biện pháp thi công hố đào sâu, hệ văng chống, giàn giáo và an toàn điện công trường.", en: "Check methods for deep excavations, strutting systems, scaffolding and site electrical safety." } },
+      { category: "TCVN", verified: false,
+        code: { vi: "Hệ thống TCVN (TCVN 5574 BTCT, TCVN 5575 Thép, TCVN 2737 Tải trọng, TCVN 9386 Kháng chấn)", en: "TCVN standards (TCVN 5574 reinforced concrete, TCVN 5575 steel, TCVN 2737 loads, TCVN 9386 seismic design)" },
+        effective: { vi: () => `Rà soát ${KB_LAST_REVIEWED} — kiểm tra lại phiên bản/năm ban hành của từng TCVN`, en: () => `Reviewed ${KB_LAST_REVIEWED} — check the edition/year of each TCVN` },
+        domains: ["Kết cấu", "Kiến trúc (KTS)", "Hạ tầng", "MEP (Cơ điện)"],
+        keywords: ["tcvn", "btct", "thép", "tải trọng", "động đất", "bê tông", "cốt thép", "thông thủy", "cao độ", "concrete", "steel", "load", "seismic", "earthquake", "rebar", "clear height", "ceiling height", "móng", "cột", "dầm", "sàn", "foundation", "column", "beam", "slab", "structure", "kết cấu"],
+        check: { vi: "Đối chiếu tính toán kết cấu BTCT/thép, tải trọng, kháng chấn và tiêu chuẩn nghiệm thu vật liệu.", en: "Check RC/steel structural design, loads, seismic design and material acceptance standards." } },
+      { category: "Nghị định", verified: false,
+        code: { vi: "Nghị định hướng dẫn Luật Xây dựng & quản lý chất lượng, bảo trì công trình", en: "Decrees implementing the Law on Construction (quality management and maintenance of works)" },
+        effective: null,
+        domains: ["Tổng hợp dự án", "Kiến trúc (KTS)", "Kết cấu", "Hạ tầng", "MEP (Cơ điện)"],
+        keywords: ["nghị định", "thẩm định", "phân cấp", "nhật ký thi công", "hoàn công", "decree", "appraisal", "classification", "site diary", "as-built"],
+        check: { vi: "Rà soát phân cấp công trình, nhật ký thi công, bản vẽ hoàn công và quy trình nghiệm thu.", en: "Review the classification of works, site diaries, as-built drawings and acceptance procedures." } },
+      { category: "Thông tư", verified: false,
+        code: { vi: "Thông tư hướng dẫn định mức, chi phí xây dựng (số hiệu cần xác minh lại — KHÔNG phải 46/2026/TT-BXD, vì đó là thông tư ban hành QCVN 01:2026/BXD về quy hoạch)", en: "Circular on construction norms and costs (number to be re-verified — NOT 46/2026/TT-BXD, which issues QCVN 01:2026/BXD on planning)" },
+        effective: { vi: () => `Rà soát ${KB_LAST_REVIEWED} — kiểm tra lại số hiệu chính xác`, en: () => `Reviewed ${KB_LAST_REVIEWED} — check the exact number` },
+        domains: ["Tổng hợp dự án", "Kiến trúc (KTS)", "Hạ tầng", "MEP (Cơ điện)"],
+        keywords: ["thông tư", "định mức", "đơn giá", "circular", "norm", "unit price", "cost estimate"],
+        check: { vi: "Đối chiếu định mức dự toán, phương pháp xác định giá xây dựng và quy chuẩn ban hành kèm Thông tư.", en: "Check estimating norms, construction pricing methods and the regulations issued with the Circular." } },
+      { category: "Quyết định", verified: false,
+        code: { vi: "Quyết định công bố suất vốn đầu tư & giá xây dựng tổng hợp bộ phận kết cấu", en: "Decision publishing investment unit costs and aggregated prices of structural elements" },
+        effective: { vi: () => `Rà soát ${KB_LAST_REVIEWED} — kiểm tra lại số hiệu/năm công bố mới nhất`, en: () => `Reviewed ${KB_LAST_REVIEWED} — check the latest number/year of publication` },
+        domains: ["Tổng hợp dự án", "Kết cấu", "Hạ tầng", "MEP (Cơ điện)"],
+        keywords: ["quyết định", "suất vốn", "tổng mức đầu tư", "decision", "unit cost", "investment"],
+        check: { vi: "Tham chiếu suất vốn đầu tư và chỉ số giá xây dựng công bố áp dụng năm hiện hành.", en: "Refer to the published investment unit costs and construction price indices for the current year." } }
+    ];
+    function kbField(r, field) {
+      const v = r[field];
+      if (field === "effective" && !v) return t("kb.reviewed", { date: KB_LAST_REVIEWED });
+      const x = v[curLang()] !== undefined ? v[curLang()] : v.vi;
+      return typeof x === "function" ? x() : x;
+    }
+    function kbMark(r) { return r.verified ? t("kb.verified") : t("kb.unverified"); }
+    function kbLine(r) { return `• ${kbMark(r)} [${kbCatLabel(r.category)}] ${kbField(r, "code")} (${kbField(r, "effective")}): ${kbField(r, "check")}`; }
+    function kbRef(r) { return `${kbMark(r)} ${kbField(r, "code")} (${kbField(r, "effective")})`; }
+
+    const PlumbiqoDB = {
+      dbName: "plumbiqo_db_v6",
+      storeName: "kv_store",
+      db: null,
+      async init() {
+        return new Promise((resolve) => {
+          if (!window.indexedDB) return resolve(null);
+          let req;
+          try { req = indexedDB.open(this.dbName, 1); } catch { return resolve(null); }
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(this.storeName)) db.createObjectStore(this.storeName);
+          };
+          req.onsuccess = (e) => { this.db = e.target.result; resolve(this.db); };
+          req.onerror = () => resolve(null);
+        });
+      },
+      async get(key) {
+        if (!this.db) { try { return JSON.parse(localStorage.getItem(key) || "null"); } catch { return null; } }
+        return new Promise((resolve) => {
+          const tx = this.db.transaction(this.storeName, "readonly");
+          const req = tx.objectStore(this.storeName).get(key);
+          req.onsuccess = () => resolve(req.result ?? null);
+          req.onerror = () => resolve(null);
+        });
+      },
+      async set(key, val) {
+        if (!this.db) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} return; }
+        return new Promise((resolve) => {
+          const tx = this.db.transaction(this.storeName, "readwrite");
+          tx.objectStore(this.storeName).put(val, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      },
+      async clearAll() {
+        try { localStorage.clear(); } catch {}
+        if (!this.db) return;
+        return new Promise((resolve) => {
+          const tx = this.db.transaction(this.storeName, "readwrite");
+          tx.objectStore(this.storeName).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      }
+    };
+
+    /* Ghi chú mẫu cho lần mở đầu tiên, theo ngôn ngữ của máy. */
+    function sampleNote(lang) {
+      const base = { id: "note-init-1", discipline: "MEP (Cơ điện)", context: "Cuộc họp", pinned: true, createdAt: "2026-12-01T08:30:00.000Z", photos: [] };
+      if (lang === "en") return { ...base,
+        title: "MEP – Structure coordination: ground-floor services riser",
+        project: "Thu Thiem Mixed-Use Complex",
+        summary: [
+          "Review the ground-floor ceiling clear height: keep at least 2.75 m after installing ductwork and drainage.",
+          "Agree sleeve positions through the beams on grid B–C and the fire-stopping materials."
+        ],
+        decisions: ["Use D160 steel sleeves on grid B–C, pipe centreline at −0.45 m."],
+        blockers: ["The storm-water pipe level clashes with secondary beam D4 on grid C."],
+        steps: [
+          { order: 1, title: "Update the MEP shop drawings", detail: "Adjust the storm-water branch levels per QCVN 07:2023/BXD." },
+          { order: 2, title: "Approve fire-stopping materials", detail: "Submit firestop samples for floor/beam penetrations per QCVN 06:2022/BXD." }
+        ],
+        references: [
+          "✓ QCVN 06:2022/BXD — Fire Safety of Buildings and Structures + Amendment 1:2023",
+          "✓ QCVN 07:2023/BXD — Technical Infrastructure Systems",
+          "⚠️ unverified TCVN standards (TCVN 5574 reinforced concrete, TCVN 5575 steel, TCVN 2737 loads, TCVN 9386 seismic design)"
+        ],
+        tasks: [
+          { id: "t1", title: "Send the grid B–C level proposal to the architect (due 03/12/2026)", done: true },
+          { id: "t2", title: "Check the drainage pipe invert level to the external manhole (due 05/12/2026)", done: false }
+        ] };
+      return { ...base,
+        title: "Họp phối hợp MEP – Kết cấu trục kỹ thuật tầng trệt",
+        project: "Khu phức hợp Thủ Thiêm",
+        summary: [
+          "Rà soát cao độ thông thủy trần trệt đảm bảo tối thiểu 2.75m sau khi lắp ống gió và thoát nước.",
+          "Thống nhất vị trí đặt sleeve xuyên dầm trục B-C và vật liệu ngăn cháy lan."
+        ],
+        decisions: ["Chốt dùng sleeve thép D160 tại trục B-C, cao độ tâm ống -0.45m."],
+        blockers: ["Vướng mắc cao độ ống thoát nước mưa giao cắt dầm phụ D4 tại trục C."],
+        steps: [
+          { order: 1, title: "Cập nhật bản vẽ Shopdrawing MEP", detail: "Điều chỉnh cao độ nhánh thoát nước mưa theo QCVN 07:2023/BXD." },
+          { order: 2, title: "Nghiệm thu vật liệu ngăn cháy lan", detail: "Trình mẫu vật liệu firestop xuyên sàn/dầm theo QCVN 06:2022/BXD." }
+        ],
+        references: [
+          "✓ QCVN 06:2022/BXD — An toàn cháy cho nhà và công trình + Sửa đổi 1:2023",
+          "✓ QCVN 07:2023/BXD — Hệ thống công trình hạ tầng kỹ thuật",
+          "⚠️ chưa xác minh Hệ thống TCVN (TCVN 5574 BTCT, TCVN 5575 Thép, TCVN 2737 Tải trọng, TCVN 9386 Kháng chấn)"
+        ],
+        tasks: [
+          { id: "t1", title: "Gửi phương án cao độ trục B-C cho KTS (Hạn: 03/12/2026)", done: true },
+          { id: "t2", title: "Kiểm tra cao độ đáy ống thoát nước ra hố ga ngoài nhà (Hạn: 05/12/2026)", done: false }
+        ] };
+    }
+    function sponsorDefaults(sectorId, lang) {
+      const s = SPONSOR_SECTORS.find((x) => x.id === sectorId) || SPONSOR_SECTORS[0];
+      return { sector: s.id, name: s[lang].name, desc: s[lang].desc, url: s.url, clicks: 0 };
+    }
+
+    const DEFAULT_STATE = {
+      isPro: false,
+      theme: "light",
+      accent: "charcoal",
+      lang: null,        // null = chưa chọn → theo ngôn ngữ máy ở lần mở đầu
+      voiceLang: null,   // ngôn ngữ đọc chính tả / bóc băng; null = theo ngôn ngữ ứng dụng
+      defaultDiscipline: "Tổng hợp dự án",
+      apiKey: "",
+      proxyUrl: "",
+      user: null,
+      sponsorAdminUnlocked: false,
+      sponsor: null,
+      notes: null,       // null = chưa khởi tạo → thêm ghi chú mẫu theo ngôn ngữ
+      aiMessages: []
+    };
+    const LEGACY_GREETING_VI = "Chọn nhóm văn bản bên trên (Luật, Nghị định, Thông tư, Quyết định, QCVN, TCVN) hoặc nhập từ khóa kỹ thuật để tra cứu.";
+
+    /* Chuẩn hóa state đọc từ bộ nhớ / tệp sao lưu (kể cả bản cũ trước khi có song ngữ). */
+    function normalizeState(raw) {
+      const s = { ...DEFAULT_STATE, ...(raw || {}) };
+      if (!SUPPORTED_LANGS.includes(s.lang)) s.lang = s.lang ? "en" : detectDeviceLang(); // es/zh/... cũ → en
+      if (!SUPPORTED_LANGS.includes(s.voiceLang)) s.voiceLang = s.lang;
+      if (!Array.isArray(s.notes)) s.notes = [sampleNote(s.lang)];
+      if (!s.sponsor || typeof s.sponsor !== "object") s.sponsor = sponsorDefaults("mep", s.lang);
+      if (!Array.isArray(s.aiMessages)) s.aiMessages = [];
+      s.user = null; // app không còn đăng nhập; bỏ phiên cũ nếu có
+      // Bản web (dùng thử qua trình duyệt / Thêm vào MH chính): không có StoreKit → mở Pro miễn phí, tắt công cụ quản trị.
+      if (!IS_IOS_APP) { s.isPro = true; s.sponsorAdminUnlocked = false; }
+      s.aiMessages = s.aiMessages.filter((m) => m && typeof m.text === "string" && m.text !== LEGACY_GREETING_VI);
+      if (!DISCIPLINES.includes(s.defaultDiscipline)) s.defaultDiscipline = DISCIPLINES[0];
+      if (!["charcoal", "cobalt", "forest", "terracotta"].includes(s.accent)) s.accent = "charcoal";
+      if (!["light", "dark"].includes(s.theme)) s.theme = "light";
+      s.notes = s.notes.filter((n) => n && typeof n === "object").map((n) => ({
+        ...n,
+        title: String(n.title || ""),
+        summary: Array.isArray(n.summary) ? n.summary : [],
+        decisions: Array.isArray(n.decisions) ? n.decisions : [],
+        blockers: Array.isArray(n.blockers) ? n.blockers : [],
+        steps: Array.isArray(n.steps) ? n.steps : [],
+        tasks: Array.isArray(n.tasks) ? n.tasks : [],
+        references: Array.isArray(n.references) ? n.references : [],
+        photos: Array.isArray(n.photos)
+          ? n.photos.filter((p) => p && typeof p === "object").map((p) => ({ ...p, name: String(p.name || ""), ext: String(p.ext || ""), dataUrl: safeImageDataUrl(p.dataUrl) }))
+          : []
+      }));
+      return s;
+    }
+
+    let state = null;
+    let activeContextFilter = ALL;
+    let activeKbCategory = ALL;
+    let activeDetailId = null;
+    let detailExpanded = false;
+    let deleteArmedUntil = 0;
+    let draftPhotos = [];
+    let attachedAudioFile = null;
+    let recognition = null;
+    let isRecording = false;
+    let isTranscribing = false;
+    let isAnalyzing = false;
+    let lastPrices = null; // { monthly, yearly, save, trialDays } từ StoreKit
+    let priceState = "loading"; // iOS: "loading" | "ready" | "failed" — chỉ cho mua khi đã có giá thật
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), Math.min(6000, 2400 + msg.length * 25));
+    }
+
+    async function saveState() { await PlumbiqoDB.set("plumbiqo_v63_state", state); }
+
+    /* Chỉ chấp nhận ảnh nhúng dạng data:image/... base64. Ảnh đến từ tệp sao lưu (có thể do người khác gửi)
+       nên không được tin: chuỗi lạ có thể chèn thuộc tính/script vào HTML. */
+    const SAFE_IMAGE_DATA_URL = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
+    function safeImageDataUrl(v) { return (typeof v === "string" && SAFE_IMAGE_DATA_URL.test(v)) ? v : null; }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    /* AI (tùy chọn). Không có Proxy URL: key người dùng gửi thẳng tới OpenAI (chỉ hợp khi đó là key của
+       chính họ). Có Proxy URL: gửi tới máy chủ proxy (proxy/worker.js) giữ key thật. Proxy URL là BASE URL,
+       vd "https://proxy.example.com/v1", proxy expose POST {base}/chat/completions và {base}/audio/transcriptions. */
+    function openAiEndpoint(path) {
+      const px = effProxy();
+      const base = px ? px.replace(/\/+$/, "") : "https://api.openai.com/v1";
+      return `${base}/${path}`;
+    }
+    function effProxy() { return ((state.proxyUrl || "").trim()) || DEFAULT_PROXY_URL; }
+    function aiConfigured() { return !!((state.apiKey && state.apiKey.trim()) || effProxy()); }
+    function aiAuthHeaders() {
+      const useProxy = !!effProxy();
+      const k = ((state.apiKey || "").trim()) || (((state.proxyUrl || "").trim() || !DEFAULT_PROXY_URL) ? "" : DEFAULT_PROXY_ACCESS);
+      if (useProxy) return k ? { "X-Plumbiqo-Access": k } : {};
+      return { "Authorization": "Bearer " + k };
+    }
+    async function callOpenAiChat(messages, { json = false } = {}) {
+      if (!aiConfigured()) throw new Error("NO_API_KEY");
+      const headers = { "Content-Type": "application/json", ...aiAuthHeaders() };
+      const body = { model: AI_MODEL, messages, temperature: 0.2 };
+      if (json) body.response_format = { type: "json_object" };
+      const res = await fetch(openAiEndpoint("chat/completions"), { method: "POST", headers, body: JSON.stringify(body) });
+      if (!res.ok) throw new Error("API_ERROR_" + res.status);
+      const data = await res.json();
+      const content = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+      if (!content) throw new Error("EMPTY_RESPONSE");
+      return content;
+    }
+
+    /* PIN admin (chỉ bản web): so SHA-256, không phải bảo mật thật — muốn bảo vệ thật cần backend. */
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+    // SHA-256 của mã quản trị — đổi mã thì tính lại hash. Không ghi mã gốc vào mã nguồn.
+    const SPONSOR_ADMIN_PIN_HASH = "8c2257583fe7078a7bb0d9dad8e66f7cd3899a6cbd6db40e995ea6ed8c48daaa";
+
+    function applyThemeAndAccent() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.documentElement.setAttribute("data-accent", state.accent);
+      document.getElementById("planBadge").textContent = state.isPro ? "PRO" : "FREE";
+      document.getElementById("authHeaderLabel").textContent = t("auth.account");
+      const webBox = document.getElementById("webDevSettingsBox");
+      // Bản web dùng thử: ẩn công cụ thử nghiệm Free/Pro và quản trị tài trợ.
+      if (webBox) webBox.style.display = "none";
+      if (!IS_IOS_APP) document.getElementById("btnOpenPaywall").style.display = "none";
+    }
+
+    /* Bộ môn chỉ cộng điểm "đúng lĩnh vực" (+1); từ khóa chỉ so với nội dung người dùng nhập
+       (không ghép tên bộ môn vào, tránh "Tổng hợp dự án" tự khớp từ khóa "dự án"). */
+    function foldText(x) {
+      return String(x || "").toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+    let _kbIndex = null;
+    function kbIndex() {
+      if (!_kbIndex) _kbIndex = new Map(VN_STANDARDS_KB.map((r) => [r, {
+        kws: r.keywords.map(foldText),
+        text: foldText([r.category, (r.code || {}).vi, (r.code || {}).en, (r.check || {}).vi, (r.check || {}).en].join(" "))
+      }]));
+      return _kbIndex;
+    }
+    /* So khớp không phân biệt dấu/hoa thường: từ khóa (+3), từng từ của câu hỏi trong nội dung văn bản (+1),
+       bộ môn đúng lĩnh vực (+1). Trả về { rules, matched } — matched=false nghĩa là chỉ gợi ý theo bộ môn. */
+    function searchVNStandards(text, discipline, categoryFilter = ALL) {
+      const q = foldText(text);
+      const words = q.split(/[^a-z0-9]+/).filter((w) => w.length >= 3 || /^\d+$/.test(w));
+      let pool = VN_STANDARDS_KB;
+      if (categoryFilter !== ALL) pool = pool.filter((r) => r.category === categoryFilter);
+      const idx = kbIndex();
+      const scored = pool.map((rule) => {
+        const ix = idx.get(rule);
+        let hit = 0;
+        ix.kws.forEach((kw) => { if (kw && q.includes(kw)) hit += 3; });
+        words.forEach((w) => { if (ix.text.includes(w)) hit += 1; });
+        return { rule, hit, score: hit + (rule.domains.includes(discipline) ? 1 : 0) };
+      }).sort((a, b) => b.score - a.score);
+      const hits = scored.filter((x) => x.hit >= 1).map((x) => x.rule);
+      return { rules: (hits.length ? hits : scored.map((x) => x.rule)).slice(0, 3), matched: hits.length > 0 };
+    }
+    function matchVNStandards(text, discipline, categoryFilter = ALL) {
+      return searchVNStandards(text, discipline, categoryFilter).rules;
+    }
+
+    function renderContextChips() {
+      const row = document.getElementById("contextChips");
+      const items = [ALL, ...CONTEXTS];
+      row.innerHTML = items.map((c) =>
+        `<button class="chip ${activeContextFilter === c ? "active" : ""}" data-ctx="${escapeHtml(c)}">${escapeHtml(c === ALL ? t("common.all") : ctxLabel(c))}</button>`
+      ).join("");
+      row.querySelectorAll(".chip").forEach((btn) => {
+        btn.onclick = () => { activeContextFilter = btn.dataset.ctx; renderNotes(); renderContextChips(); };
+      });
+    }
+
+    function renderNotes() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = state.notes.filter((n) => {
+        const okCtx = activeContextFilter === ALL || n.context === activeContextFilter;
+        const hay = [n.title, n.discipline, discLabel(n.discipline), ctxLabel(n.context), n.project || "", ...(n.summary || [])].join(" ").toLowerCase();
+        return okCtx && (!q || hay.includes(q));
+      }).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+      const list = document.getElementById("noteList");
+      if (!filtered.length) {
+        list.innerHTML = `<div class="card" style="cursor:default;"><div class="card-meta" style="margin:0;">${t("list.empty")}</div></div>`;
+      } else {
+        list.innerHTML = filtered.map((n) => {
+          const done = n.tasks.filter((tk) => tk.done).length;
+          const total = n.tasks.length;
+          const pct = total ? Math.round((done / total) * 100) : 0;
+          const photoCount = (n.photos || []).length;
+          return `
+            <div class="card" data-note-id="${escapeHtml(n.id)}" role="button" tabindex="0">
+              <div class="card-top">
+                <div>
+                  <h3 class="card-title">${escapeHtml(n.title)}</h3>
+                  <div class="card-meta">${escapeHtml(discLabel(n.discipline))} • ${escapeHtml(ctxLabel(n.context))}${n.project ? " • " + escapeHtml(n.project) : ""}${photoCount ? " • " + escapeHtml(tn("list.photos", photoCount)) : ""}</div>
+                </div>
+                ${n.pinned ? `<span class="pin-dot" title="${escapeHtml(t("list.pinned"))}"></span>` : ""}
+              </div>
+              <p class="card-summary">${escapeHtml((n.summary && n.summary[0]) || "")}</p>
+              <div class="progress-wrap">
+                <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+                <span class="progress-text">${done}/${total}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+        list.querySelectorAll(".card[data-note-id]").forEach((el) => {
+          el.onclick = () => openDetailModal(el.dataset.noteId);
+          el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetailModal(el.dataset.noteId); } };
+        });
+      }
+      renderSponsorCard();
+    }
+
+    function renderSponsorCard() {
+      const box = document.getElementById("sponsorContainer");
+      if (!box) return;
+      if (IS_IOS_APP || state.isPro) { box.innerHTML = ""; return; }
+      const sec = SPONSOR_SECTORS.find((s) => s.id === state.sponsor.sector) || SPONSOR_SECTORS[0];
+      const baseUrl = state.sponsor.url || "https://example.com";
+      const sep = baseUrl.includes("?") ? "&" : "?";
+      const utmUrl = `${baseUrl}${sep}utm_source=plumbiqo_web&utm_medium=free_sponsor_card&utm_campaign=${encodeURIComponent(state.sponsor.sector)}`;
+      box.innerHTML = `
+        <div class="sponsor-card">
+          <div class="sponsor-top">
+            <span class="sponsor-tag">${escapeHtml(t("sp.tag"))} • ${escapeHtml(t("sector." + sec.id))}</span>
+            <button style="font-size:12px; font-weight:700;" id="btnBannerPro">${escapeHtml(t("sp.removePro"))}</button>
+          </div>
+          <div style="font-size:14px; font-weight:700; margin-bottom:4px;">${escapeHtml(state.sponsor.name)}</div>
+          <div style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">${escapeHtml(state.sponsor.desc)}</div>
+          <a href="${escapeHtml(utmUrl)}" target="_blank" rel="noopener noreferrer sponsored" id="btnSponsorLink" class="primary-btn" style="padding:7px 12px; font-size:12px; text-decoration:none;">${escapeHtml(t("sp.cta"))}</a>
+        </div>
+      `;
+      document.getElementById("btnBannerPro").onclick = () => openSettingsModal();
+      document.getElementById("btnSponsorLink").onclick = async () => {
+        state.sponsor.clicks = (state.sponsor.clicks || 0) + 1;
+        await saveState();
+      };
+    }
+
+    function openModal(id) { const el = document.getElementById(id); if (el) el.classList.add("open"); }
+    function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.remove("open"); }
+    function isOpen(id) { const el = document.getElementById(id); return !!(el && el.classList.contains("open")); }
+    document.querySelectorAll("[data-close]").forEach((btn) => { btn.onclick = () => closeModal(btn.dataset.close); });
+    // Chạm ra vùng tối bên ngoài để đóng
+    document.querySelectorAll(".backdrop").forEach((bd) => { bd.addEventListener("click", (e) => { if (e.target === bd) closeModal(bd.id); }); });
+
+    function fillSelectOptions() {
+      const discOpts = DISCIPLINES.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(discLabel(d))}</option>`).join("");
+      ["noteDiscipline", "setDefaultDisc"].forEach((id) => {
+        const el = document.getElementById(id); const v = el.value; el.innerHTML = discOpts; if (v) el.value = v;
+      });
+      const ctxEl = document.getElementById("noteContext"); const cv = ctxEl.value;
+      ctxEl.innerHTML = CONTEXTS.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(ctxLabel(c))}</option>`).join("");
+      if (cv) ctxEl.value = cv;
+      const secSel = document.getElementById("sponsorSectorSelect");
+      if (secSel) { const sv = secSel.value; secSel.innerHTML = SPONSOR_SECTORS.map((s) => `<option value="${s.id}">${escapeHtml(t("sector." + s.id))}</option>`).join(""); if (sv) secSel.value = sv; }
+    }
+
+    /* ---------- Tạo Note ---------- */
+    function openCreateModal() {
+      if (!state.isPro && state.notes.length >= 10) {
+        showToast(t("create.limit"));
+        if (IS_IOS_APP) openPaywall(); else openSettingsModal();
+        return;
+      }
+      draftPhotos = [];
+      attachedAudioFile = null;
+      document.getElementById("attachedAudioInfo").style.display = "none";
+      document.getElementById("noteProject").value = "";
+      document.getElementById("noteRawText").value = "";
+      document.getElementById("noteDiscipline").value = state.defaultDiscipline;
+      document.getElementById("noteContext").value = CONTEXTS[0];
+      updatePhotoQuotaLabel();
+      renderCreateThumbs();
+      openModal("createModal");
+    }
+
+    function updatePhotoQuotaLabel() {
+      const maxP = state.isPro ? 6 : 2;
+      document.getElementById("createQuotaInfo").textContent = state.isPro ? t("create.quotaPro") : t("create.quotaFree", { n: state.notes.length });
+      document.getElementById("photoBtnLabel").textContent = t("create.photos", { n: draftPhotos.length, max: maxP });
+      if (attachedAudioFile) {
+        document.getElementById("attachedAudioInfo").textContent = t("create.audioInfo", { f: attachedAudioFile.name, mb: (attachedAudioFile.size / 1024 / 1024).toFixed(2) });
+      }
+    }
+
+    function renderCreateThumbs() {
+      document.getElementById("createThumbRow").innerHTML = draftPhotos.map((p) => `
+        <div class="thumb-item">
+          ${safeImageDataUrl(p.dataUrl) ? `<img class="thumb-img" src="${escapeHtml(p.dataUrl)}" alt="" />` : `<div class="thumb-raw">${escapeHtml(p.ext)}</div>`}
+          <div class="thumb-name">${escapeHtml(p.name)}</div>
+        </div>
+      `).join("");
+    }
+
+    function compressImageToDataUrl(file, maxDim, quality) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w; canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = () => resolve(null);
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleIncomingFiles(fileList) {
+      const files = Array.from(fileList || []);
+      const maxP = state.isPro ? 6 : 2;
+      let skippedPhotos = 0;
+      for (const f of files) {
+        const ext = (f.name.split(".").pop() || "").toLowerCase();
+        if (["txt", "md"].includes(ext)) {
+          const txt = await f.text();
+          const box = document.getElementById("noteRawText");
+          box.value = box.value ? box.value + "\n" + txt : txt;
+          showToast(t("create.textLoaded", { f: f.name }));
+        } else if (["m4a", "mp3", "wav", "aac", "ogg"].includes(ext) || (f.type || "").startsWith("audio/")) {
+          attachedAudioFile = f;
+          document.getElementById("attachedAudioInfo").style.display = "block";
+          document.getElementById("noteContext").value = "Ghi âm nhanh";
+          showToast(t("create.audioReceived", { f: f.name }));
+        } else if (draftPhotos.length < maxP) {
+          const upExt = ext.toUpperCase() || "IMG";
+          const isRaw = ["RAW", "CR2", "CR3", "NEF", "ARW", "DNG", "ORF", "RAF"].includes(upExt);
+          let dataUrl = null;
+          if (!isRaw && (f.type || "").startsWith("image/")) dataUrl = await compressImageToDataUrl(f, 1024, 0.78);
+          draftPhotos.push({ name: f.name, ext: upExt, isRaw, dataUrl });
+        } else {
+          skippedPhotos++;
+        }
+      }
+      if (skippedPhotos) showToast(t("create.photoLimit", { max: maxP }));
+      updatePhotoQuotaLabel();
+      renderCreateThumbs();
+    }
+
+    document.getElementById("mediaDocInput").onchange = (e) => { handleIncomingFiles(e.target.files); e.target.value = ""; };
+    document.getElementById("photoInput").onchange = (e) => { handleIncomingFiles(e.target.files); e.target.value = ""; };
+
+    const dropZone = document.getElementById("dropZone");
+    if (dropZone) {
+      dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add("dragover"); };
+      dropZone.ondragleave = () => dropZone.classList.remove("dragover");
+      dropZone.ondrop = (e) => { e.preventDefault(); dropZone.classList.remove("dragover"); handleIncomingFiles(e.dataTransfer.files); };
+    }
+
+    /* Bóc băng Whisper */
+    const btnWhisper = document.getElementById("btnWhisper");
+    function setWhisperLabel() { btnWhisper.querySelector("span").textContent = isTranscribing ? t("create.transcribing") : t("create.whisper"); }
+    btnWhisper.onclick = async () => {
+      if (!attachedAudioFile) { showToast(t("create.needAudio")); return; }
+      if (!aiConfigured()) { showToast(t("create.needKey")); return; }
+      isTranscribing = true; btnWhisper.disabled = true; setWhisperLabel();
+      try {
+        const fd = new FormData();
+        fd.append("file", attachedAudioFile);
+        fd.append("model", "whisper-1");
+        fd.append("language", state.voiceLang === "en" ? "en" : "vi");
+        const res = await fetch(openAiEndpoint("audio/transcriptions"), { method: "POST", headers: aiAuthHeaders(), body: fd });
+        if (res.ok) {
+          const data = await res.json();
+          const box = document.getElementById("noteRawText");
+          box.value = box.value ? box.value + "\n" + (data.text || "") : (data.text || "");
+          showToast(t("create.transcribed"));
+        } else {
+          showToast(t("create.whisperErr"));
+        }
+      } catch {
+        showToast(t("create.whisperNet"));
+      }
+      isTranscribing = false; btnWhisper.disabled = false; setWhisperLabel();
+    };
+
+    /* Đọc chính tả trực tiếp (Web Speech API). Ẩn nút khi thiết bị không hỗ trợ (vd WKWebView). */
+    const btnVoice = document.getElementById("btnVoice");
+    if (!SpeechRec) btnVoice.hidden = true;
+    function setVoiceLabel() { document.getElementById("voiceBtnLabel").textContent = isRecording ? t("create.listening") : t("create.voice"); }
+    btnVoice.onclick = () => {
+      if (!SpeechRec) { showToast(t("create.noSpeech")); return; }
+      if (isRecording && recognition) { recognition.stop(); return; }
+      try {
+        recognition = new SpeechRec();
+        recognition.lang = state.voiceLang === "en" ? "en-US" : "vi-VN";
+        recognition.onstart = () => { isRecording = true; setVoiceLabel(); };
+        recognition.onresult = (ev) => {
+          const said = ev.results[0][0].transcript;
+          const box = document.getElementById("noteRawText");
+          box.value = box.value ? box.value + "\n" + said : said;
+        };
+        recognition.onerror = () => { isRecording = false; setVoiceLabel(); };
+        recognition.onend = () => { isRecording = false; setVoiceLabel(); };
+        recognition.start();
+      } catch {
+        isRecording = false; setVoiceLabel(); showToast(t("create.noSpeech"));
+      }
+    };
+
+    /* Tách biên bản bằng từ khóa (không phải AI) — dùng khi không có AI hoặc AI lỗi.
+       Nhận từ khóa cả tiếng Việt lẫn tiếng Anh, không phụ thuộc ngôn ngữ giao diện. */
+    const KW_DECISION = ["chốt", "thống nhất", "quyết định", "duyệt", "decision", "decided", "agreed", "approved", "resolved"];
+    const KW_BLOCKER = ["vướng", "lỗi", "chậm", "va chạm", "thiếu", "issue", "problem", "blocked", "blocker", "delay", "clash", "missing", "risk"];
+    const KW_ACTION = ["hạn", "gửi", "kiểm tra", "triển khai", "hoàn thành", "due", "deadline", "send", "submit", "check", "complete", "follow up", "action"];
+    function parseMeetingAndNotesLocal(discipline, context, project, rawText, matchedRules) {
+      const effectiveText = rawText || (attachedAudioFile ? t("parse.audioNote", { f: attachedAudioFile.name }) : `${ctxLabel(context)} — ${discLabel(discipline)}`);
+      const lines = effectiveText.split(/\n+|[.;](?=\s|$)/).map((s) => s.trim()).filter((s) => s.length > 2);
+      const title = lines[0] ? lines[0].slice(0, 78) : `${ctxLabel(context)} — ${discLabel(discipline)}`;
+      const has = (low, list) => list.some((k) => low.includes(k));
+      const decisions = [], blockers = [], actionLines = [], generalSummary = [];
+      lines.forEach((line) => {
+        const low = line.toLowerCase();
+        if (has(low, KW_DECISION)) decisions.push(line);
+        else if (has(low, KW_BLOCKER)) blockers.push(line);
+        else if (has(low, KW_ACTION)) actionLines.push(line);
+        else generalSummary.push(line);
+      });
+      const summary = (generalSummary.length ? generalSummary : lines).slice(0, 3);
+      const steps = [
+        { order: 1, title: t("parse.step1", { d: discLabel(discipline) }), detail: decisions[0] || lines[0] || ctxLabel(context) },
+        { order: 2, title: t("parse.step2", { date: KB_LAST_REVIEWED }), detail: matchedRules.map((r) => kbField(r, "check")).join(" ") }
+      ];
+      const taskSource = actionLines.length ? actionLines : (lines.length ? lines.slice(0, 3) : [title]);
+      const tasks = taskSource.slice(0, 4).map((tk, idx) => ({ id: "task-" + Date.now() + "-" + idx, title: tk.charAt(0).toUpperCase() + tk.slice(1), done: false }));
+      if (matchedRules[0]) tasks.push({ id: "task-std-" + Date.now(), title: t("parse.checkStd", { code: kbField(matchedRules[0], "code") }), done: false });
+      return { title, summary: summary.length ? summary : [title], decisions, blockers, steps, tasks };
+    }
+
+    /* AI tóm tắt (chỉ khi có cấu hình AI); lỗi bất kỳ → dùng bản tách từ khóa. Bước "đối chiếu quy chuẩn"
+       luôn lấy từ cơ sở dữ liệu bằng code, không để AI tự nêu số hiệu văn bản. */
+    async function parseMeetingAndNotesSmart(discipline, context, project, rawText, matchedRules) {
+      const local = parseMeetingAndNotesLocal(discipline, context, project, rawText, matchedRules);
+      if (!aiConfigured() || !rawText) return local;
+      try {
+        const sys = "You are a construction engineering assistant. Read the meeting/site notes and return ONLY a JSON object (no other text) with these keys: title (short string, max 80 characters), summary (array of 2-4 key points), decisions (array of decisions that were agreed, may be empty), blockers (array of open issues, may be empty), tasks (array of concrete action items, including deadlines if mentioned). Write every value in the same language as the notes.";
+        const usr = `Discipline: ${discLabel(discipline)}\nType: ${ctxLabel(context)}\nProject: ${project || "N/A"}\nNotes:\n${rawText}`;
+        const content = await callOpenAiChat([{ role: "system", content: sys }, { role: "user", content: usr }], { json: true });
+        const parsed = JSON.parse(content);
+        const strArr = (a) => Array.isArray(a) ? a.map((x) => String(x)).filter((x) => x.trim()) : null;
+        const sum = strArr(parsed.summary), dec = strArr(parsed.decisions), blk = strArr(parsed.blockers), tks = strArr(parsed.tasks);
+        return {
+          title: (typeof parsed.title === "string" && parsed.title.trim() ? parsed.title.trim() : local.title).slice(0, 90),
+          summary: sum && sum.length ? sum.slice(0, 4) : local.summary,
+          decisions: dec || local.decisions,
+          blockers: blk || local.blockers,
+          steps: local.steps,
+          tasks: (tks && tks.length ? tks.slice(0, 6) : local.tasks.map((x) => x.title))
+            .map((x, idx) => ({ id: "task-" + Date.now() + "-" + idx, title: x.charAt(0).toUpperCase() + x.slice(1), done: false }))
+        };
+      } catch (err) {
+        console.warn("AI summary failed, using local keyword parsing:", err);
+        return local;
+      }
+    }
+
+    document.getElementById("btnSubmitNote").onclick = async () => {
+      if (isAnalyzing) return;
+      const discipline = document.getElementById("noteDiscipline").value;
+      const context = document.getElementById("noteContext").value;
+      const project = document.getElementById("noteProject").value.trim();
+      const rawText = document.getElementById("noteRawText").value.trim();
+      if (!rawText && !draftPhotos.length && !attachedAudioFile) { showToast(t("create.empty")); return; }
+      const matchedRules = matchVNStandards(rawText, discipline);
+      const btn = document.getElementById("btnSubmitNote");
+      const usingAi = !!(aiConfigured() && rawText);
+      if (usingAi) { isAnalyzing = true; btn.disabled = true; btn.textContent = t("create.analyzing"); }
+      const parsed = await parseMeetingAndNotesSmart(discipline, context, project, rawText, matchedRules);
+      if (usingAi) { isAnalyzing = false; btn.disabled = false; btn.textContent = t("create.submit"); }
+      state.notes.unshift({
+        id: "note-" + Date.now(),
+        title: parsed.title, discipline, context, project,
+        pinned: false,
+        createdAt: new Date().toISOString(),
+        summary: parsed.summary, decisions: parsed.decisions, blockers: parsed.blockers, steps: parsed.steps,
+        references: matchedRules.map(kbRef),
+        tasks: parsed.tasks,
+        photos: draftPhotos
+      });
+      await saveState();
+      closeModal("createModal");
+      renderNotes();
+      showToast(t("create.saved"));
+    };
+
+    /* ---------- Máy tính hiện trường ---------- */
+    // Chặn số âm cho đại lượng không thể âm; cao độ (startElev, beam) được phép âm vì phụ thuộc cao độ chuẩn.
+    // Dùng dấu chấm thập phân ở cả 2 ngôn ngữ cho khớp với ô nhập số (input type=number) và bản vẽ.
+    function num(v, d) { const x = Number(v); return Number.isFinite(x) ? x.toFixed(d) : "0"; }
+    function numTrim(v) { const x = Math.round(Number(v) * 100) / 100; return Number.isFinite(x) ? String(x) : "0"; }
+    function updateSlopeCalc() {
+      const dia = Number(document.getElementById("calcPipeDia").value);
+      const lenRaw = Number(document.getElementById("calcPipeLen").value);
+      const slopeRaw = Number(document.getElementById("calcPipeSlope").value);
+      const startElev = Number(document.getElementById("calcStartElev").value) || 0;
+      const minSlopeMap = { 110: 2.0, 150: 1.2, 200: 0.8, 300: 0.5, 400: 0.4 };
+      const minRec = minSlopeMap[dia] || 1.0;
+      const out = document.getElementById("calcSlopeResult");
+      if (!Number.isFinite(lenRaw) || lenRaw < 0 || !Number.isFinite(slopeRaw) || slopeRaw < 0) {
+        out.innerHTML = `<div style="color:var(--danger); font-weight:600;">${escapeHtml(t("calc.errSlope"))}</div>`;
+        return { dia, len: 0, slope: 0, startElev, drop: 0, endElev: startElev, ok: false, minRec, valid: false };
+      }
+      const len = lenRaw, slope = slopeRaw;
+      const drop = (len * slope) / 100.0;
+      const endElev = startElev - drop;
+      const ok = slope >= minRec;
+      out.innerHTML = `
+        <div>• ${escapeHtml(t("calc.drop"))}: <strong>${num(drop, 3)} m</strong> (${num(drop * 1000, 0)} mm)</div>
+        <div>• ${escapeHtml(t("calc.endElev"))}: <strong>${num(endElev, 3)} m</strong></div>
+        <div style="color:${ok ? "var(--success)" : "var(--danger)"}; font-weight:600; margin-top:4px;">
+          ${escapeHtml(ok ? t("calc.slopeOk", { min: numTrim(minRec) }) : t("calc.slopeWarn", { min: numTrim(minRec) }))}
+        </div>`;
+      return { dia, len, slope, startElev, drop, endElev, ok, minRec, valid: true };
+    }
+
+    function updateClearanceCalc() {
+      const beam = Number(document.getElementById("calcBeamBottom").value) || 0;
+      const mepRaw = Number(document.getElementById("calcMepHeight").value);
+      const ceilRaw = Number(document.getElementById("calcCeilingThick").value);
+      const reqRaw = Number(document.getElementById("calcMinClearance").value);
+      const out = document.getElementById("calcClearanceResult");
+      if ([mepRaw, ceilRaw, reqRaw].some((v) => !Number.isFinite(v) || v < 0)) {
+        out.innerHTML = `<div style="color:var(--danger); font-weight:600;">${escapeHtml(t("calc.errClr"))}</div>`;
+        return { beam, mep: 0, ceil: 0, req: 0, clear: beam, ok: false, valid: false };
+      }
+      const mep = mepRaw, ceil = ceilRaw, req = reqRaw;
+      const clear = beam - mep - ceil;
+      const diff = clear - req;
+      const ok = clear >= req;
+      out.innerHTML = `
+        <div>• ${escapeHtml(t("calc.clear"))}: <strong>${num(clear, 3)} m</strong></div>
+        <div style="color:${ok ? "var(--success)" : "var(--danger)"}; font-weight:600; margin-top:4px;">
+          ${escapeHtml(ok ? t("calc.clrOk", { mm: num(diff * 1000, 0) }) : t("calc.clrFail", { mm: num(Math.abs(diff) * 1000, 0), req: num(req, 2) }))}
+        </div>`;
+      return { beam, mep, ceil, req, clear, ok, valid: true };
+    }
+
+    ["calcPipeDia", "calcPipeLen", "calcPipeSlope", "calcStartElev"].forEach((id) => { document.getElementById(id).oninput = updateSlopeCalc; });
+    ["calcBeamBottom", "calcMepHeight", "calcCeilingThick", "calcMinClearance"].forEach((id) => { document.getElementById(id).oninput = updateClearanceCalc; });
+
+    document.getElementById("btnSaveSlopeNote").onclick = async () => {
+      const r = updateSlopeCalc();
+      if (!r.valid) { showToast(t("calc.errSlope")); return; }
+      if (!state.isPro && state.notes.length >= 10) { showToast(t("create.limit")); if (IS_IOS_APP) openPaywall(); return; }
+      const v = { dia: r.dia, len: numTrim(r.len), slope: numTrim(r.slope), drop: num(r.drop, 3), start: num(r.startElev, 3), end: num(r.endElev, 3), min: numTrim(r.minRec) };
+      const kb07 = VN_STANDARDS_KB.find((x) => x.code.vi.startsWith("QCVN 07"));
+      state.notes.unshift({
+        id: "note-calc-" + Date.now(),
+        title: t("calc.n.slopeTitle", v),
+        discipline: "MEP (Cơ điện)", context: "Khảo sát hiện trường", project: t("calc.n.slopeProject"),
+        pinned: false, createdAt: new Date().toISOString(),
+        summary: [t("calc.n.slopeSum1", v), t("calc.n.slopeSum2", v)],
+        decisions: [r.ok ? t("calc.n.slopeOk", v) : t("calc.n.slopeFail", v)],
+        blockers: [],
+        steps: [{ order: 1, title: t("calc.n.slopeStep"), detail: t("calc.n.slopeStepDetail", v) }],
+        references: kb07 ? [kbRef(kb07)] : [],
+        tasks: [{ id: "t-calc-" + Date.now(), title: t("calc.n.slopeTask", v), done: false }],
+        photos: []
+      });
+      await saveState();
+      closeModal("calcModal");
+      renderNotes();
+      showToast(t("calc.n.slopeSaved"));
+    };
+
+    document.getElementById("btnSaveClearanceNote").onclick = async () => {
+      const r = updateClearanceCalc();
+      if (!r.valid) { showToast(t("calc.errClr")); return; }
+      if (!state.isPro && state.notes.length >= 10) { showToast(t("create.limit")); if (IS_IOS_APP) openPaywall(); return; }
+      const v = { beam: num(r.beam, 2), mep: num(r.mep, 2), ceil: num(r.ceil, 2), clear: num(r.clear, 3), req: num(r.req, 2) };
+      const kbTcvn = VN_STANDARDS_KB.find((x) => x.category === "TCVN");
+      state.notes.unshift({
+        id: "note-clr-" + Date.now(),
+        title: t("calc.n.clrTitle", { ...v, clear: num(r.clear, 2) }),
+        discipline: "Kiến trúc (KTS)", context: "Khảo sát hiện trường", project: t("calc.n.clrProject"),
+        pinned: false, createdAt: new Date().toISOString(),
+        summary: [t("calc.n.clrSum", v)],
+        decisions: [r.ok ? t("calc.n.clrOk") : t("calc.n.clrFail")],
+        blockers: r.ok ? [] : [t("calc.n.clrBlocker", v)],
+        steps: [{ order: 1, title: t("calc.n.clrStep"), detail: t("calc.n.clrStepDetail") }],
+        references: kbTcvn ? [kbRef(kbTcvn)] : [],
+        tasks: [{ id: "t-clr-" + Date.now(), title: t("calc.n.clrTask"), done: false }],
+        photos: []
+      });
+      await saveState();
+      closeModal("calcModal");
+      renderNotes();
+      showToast(t("calc.n.clrSaved"));
+    };
+
+    /* ---------- Chi tiết Note & xuất biên bản ---------- */
+    function openDetailModal(noteId) {
+      activeDetailId = noteId;
+      detailExpanded = false;
+      deleteArmedUntil = 0;
+      renderDetailModal();
+      openModal("detailModal");
+    }
+
+    function renderDetailModal() {
+      const note = state.notes.find((n) => n.id === activeDetailId);
+      if (!note) return;
+      document.getElementById("detailTitle").textContent = note.title;
+      document.getElementById("detailMeta").textContent = `${discLabel(note.discipline)} • ${ctxLabel(note.context)}${note.project ? " • " + note.project : ""} • ${fmtDateTime(note.createdAt)}`;
+      document.getElementById("btnTogglePin").textContent = note.pinned ? t("detail.unpin") : t("detail.pin");
+
+      const sumList = detailExpanded ? note.summary : note.summary.slice(0, 2);
+      document.getElementById("detailSummary").innerHTML = sumList.map((s) => `<div style="margin-bottom:5px; font-size:14px;">• ${escapeHtml(s)}</div>`).join("");
+
+      const decBox = document.getElementById("detailDecisionsBox");
+      if (note.decisions.length) {
+        decBox.style.display = "block";
+        document.getElementById("detailDecisions").innerHTML = note.decisions.map((d) => `<div style="margin-bottom:5px; font-size:13.5px;"><span class="tag-chot">${escapeHtml(t("tag.decision"))}</span>${escapeHtml(d)}</div>`).join("");
+      } else decBox.style.display = "none";
+
+      const blkBox = document.getElementById("detailBlockersBox");
+      if (note.blockers.length) {
+        blkBox.style.display = "block";
+        document.getElementById("detailBlockers").innerHTML = note.blockers.map((b) => `<div style="margin-bottom:5px; font-size:13.5px;"><span class="tag-vuong">${escapeHtml(t("tag.issue"))}</span>${escapeHtml(b)}</div>`).join("");
+      } else blkBox.style.display = "none";
+
+      const stepList = detailExpanded ? note.steps : note.steps.slice(0, 1);
+      document.getElementById("detailSteps").innerHTML = stepList.map((st) => `<div style="margin-bottom:6px; font-size:14px;"><strong>${escapeHtml(st.order)}. ${escapeHtml(st.title)}:</strong> ${escapeHtml(st.detail)}</div>`).join("");
+
+      const taskList = detailExpanded ? note.tasks : note.tasks.slice(0, 3);
+      document.getElementById("detailTasks").innerHTML = taskList.map((tk) => `
+        <label class="task-row ${tk.done ? "done" : ""}">
+          <input type="checkbox" ${tk.done ? "checked" : ""} data-task-id="${escapeHtml(tk.id)}" />
+          <span style="flex:1; font-size:14px;">${escapeHtml(tk.title)}</span>
+        </label>
+      `).join("");
+      document.querySelectorAll("#detailTasks input[type='checkbox']").forEach((cb) => {
+        cb.onchange = async () => {
+          const tk = note.tasks.find((item) => item.id === cb.dataset.taskId);
+          if (tk) tk.done = cb.checked;
+          await saveState();
+          renderNotes();
+          renderDetailModal();
+        };
+      });
+
+      const refsBox = document.getElementById("detailRefsBox");
+      if (note.references.length) {
+        refsBox.style.display = "block";
+        document.getElementById("detailRefs").innerHTML = note.references.map((r) => `<div style="font-size:13px; margin-bottom:5px;">• ${escapeHtml(r)}</div>`).join("");
+      } else refsBox.style.display = "none";
+
+      const photosBox = document.getElementById("detailPhotosBox");
+      if (note.photos.length) {
+        photosBox.style.display = "block";
+        document.getElementById("detailPhotos").innerHTML = note.photos.map((p) => `
+          <div class="thumb-item">
+            ${safeImageDataUrl(p.dataUrl) ? `<img class="thumb-img" src="${escapeHtml(p.dataUrl)}" alt="" />` : `<div class="thumb-raw">${escapeHtml(p.ext)}</div>`}
+            <div class="thumb-name">${escapeHtml(p.name)}</div>
+          </div>
+        `).join("");
+      } else photosBox.style.display = "none";
+
+      const hasMore = note.summary.length > 2 || note.steps.length > 1 || note.tasks.length > 3;
+      const expandBtn = document.getElementById("btnExpandDetail");
+      expandBtn.textContent = detailExpanded ? t("detail.collapse") : t("detail.expand");
+      expandBtn.style.visibility = (hasMore || detailExpanded) ? "visible" : "hidden";
+      document.getElementById("btnDeleteNote").textContent = Date.now() < deleteArmedUntil ? t("detail.deleteConfirm") : t("detail.delete");
+    }
+
+    document.getElementById("btnExpandDetail").onclick = () => { detailExpanded = !detailExpanded; renderDetailModal(); };
+    document.getElementById("btnTogglePin").onclick = async () => {
+      const note = state.notes.find((n) => n.id === activeDetailId);
+      if (!note) return;
+      note.pinned = !note.pinned;
+      await saveState();
+      renderNotes();
+      renderDetailModal();
+    };
+    async function addTaskFromInput() {
+      const note = state.notes.find((n) => n.id === activeDetailId);
+      const inp = document.getElementById("newTaskInput");
+      const val = inp.value.trim();
+      if (!note || !val) return;
+      note.tasks.push({ id: "t-" + Date.now(), title: val, done: false });
+      inp.value = "";
+      detailExpanded = true;
+      await saveState();
+      renderNotes();
+      renderDetailModal();
+    }
+    document.getElementById("btnAddTask").onclick = addTaskFromInput;
+    document.getElementById("newTaskInput").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); addTaskFromInput(); } };
+    // Xóa Note: bấm 2 lần trong 4 giây (không dùng confirm() vì WKWebView không hiển thị hộp thoại đó).
+    document.getElementById("btnDeleteNote").onclick = async () => {
+      if (Date.now() > deleteArmedUntil) {
+        deleteArmedUntil = Date.now() + 4000;
+        renderDetailModal();
+        setTimeout(() => { if (isOpen("detailModal")) renderDetailModal(); }, 4100);
+        return;
+      }
+      deleteArmedUntil = 0;
+      state.notes = state.notes.filter((n) => n.id !== activeDetailId);
+      await saveState();
+      closeModal("detailModal");
+      renderNotes();
+      showToast(t("detail.deleted"));
+    };
+
+    function buildMarkdownText(note) {
+      const out = [
+        `# ${note.title}`,
+        `- **${t("rep.project")}:** ${note.project || "N/A"}`,
+        `- **${t("rep.discipline")}:** ${discLabel(note.discipline)}`,
+        `- **${t("rep.context")}:** ${ctxLabel(note.context)}`,
+        `- **${t("rep.time")}:** ${fmtDateTime(note.createdAt)}`
+      ];
+      let n = 0;
+      const section = (title, lines) => { if (!lines.length) return; n++; out.push("", `## ${n}. ${title}`, ...lines); };
+      section(t("rep.summary"), note.summary.map((s) => `- ${s}`));
+      section(t("rep.decisions"), note.decisions.map((d) => `- ${d}`));
+      section(t("rep.blockers"), note.blockers.map((b) => `- ${b}`));
+      section(t("rep.steps"), note.steps.map((st) => `${st.order}. **${st.title}:** ${st.detail}`));
+      section(t("rep.tasks"), note.tasks.map((tk) => `- [${tk.done ? "x" : " "}] ${tk.title}`));
+      section(t("rep.refs", { date: KB_LAST_REVIEWED }), note.references.map((r) => `- ${r}`));
+      return out.join("\n");
+    }
+
+    const REPORT_CSS = `body{font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#111827;background:#fff;margin:0;padding:24px;}
+      .print-header{border-bottom:2px solid #111827;padding-bottom:10px;margin-bottom:14px;}
+      .print-section{margin-bottom:14px;}
+      .print-section h3{margin:0 0 6px;font-size:14px;text-transform:uppercase;border-bottom:1px solid #d1d5db;padding-bottom:4px;}
+      .print-photos{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;}
+      .print-photos img{width:180px;height:135px;object-fit:cover;border:1px solid #d1d5db;border-radius:6px;}
+      ul{margin:0;padding-left:20px;}`;
+    function buildReportBody(note) {
+      const photosHtml = note.photos.filter((p) => safeImageDataUrl(p.dataUrl)).map((p) => `<img src="${escapeHtml(p.dataUrl)}" alt="" />`).join("");
+      let n = 0;
+      const sec = (title, inner) => { if (!inner) return ""; n++; return `<div class="print-section"><h3>${n}. ${escapeHtml(title)}</h3>${inner}</div>`; };
+      const ul = (arr) => arr.length ? `<ul>${arr.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>` : "";
+      return `
+        <div class="print-header">
+          <div style="font-size:11px; text-transform:uppercase; color:#4b5563;">${escapeHtml(t("rep.header"))}</div>
+          <h2 style="margin:4px 0 6px; font-size:18px;">${escapeHtml(note.title)}</h2>
+          <div><strong>${escapeHtml(t("rep.project"))}:</strong> ${escapeHtml(note.project || "N/A")} | <strong>${escapeHtml(t("rep.discipline"))}:</strong> ${escapeHtml(discLabel(note.discipline))} | <strong>${escapeHtml(t("rep.context"))}:</strong> ${escapeHtml(ctxLabel(note.context))} | <strong>${escapeHtml(t("rep.time"))}:</strong> ${escapeHtml(fmtDateTime(note.createdAt))}</div>
+        </div>
+        ${sec(t("rep.summary"), ul(note.summary))}
+        ${sec(t("rep.decisions"), ul(note.decisions))}
+        ${sec(t("rep.blockers"), ul(note.blockers))}
+        ${sec(t("rep.steps"), ul(note.steps.map((st) => `${st.order}. ${st.title}: ${st.detail}`)))}
+        ${sec(t("rep.tasks"), ul(note.tasks.map((tk) => `[${tk.done ? "✓" : " "}] ${tk.title}`)))}
+        ${sec(t("rep.refs", { date: KB_LAST_REVIEWED }), ul(note.references))}
+        ${photosHtml ? sec(t("rep.photos"), `<div class="print-photos">${photosHtml}</div>`) : ""}
+      `;
+    }
+
+    function downloadBlob(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    /* Lưu tệp: trong app iOS, WKWebView không tải được blob → nhờ native mở bảng Chia sẻ (Lưu vào Tệp...). */
+    function saveTextFile(filename, content, mimeType) {
+      const b = nativeBridge();
+      if (b) { b.postMessage({ action: "shareFile", filename, content, mimeType }); return "native"; }
+      downloadBlob(filename, content, mimeType);
+      return "web";
+    }
+
+    document.getElementById("btnExportPdf").onclick = () => {
+      const note = state.notes.find((n) => n.id === activeDetailId);
+      if (!note) return;
+      const body = buildReportBody(note);
+      const b = nativeBridge();
+      if (b) {
+        // window.print() không hoạt động trong WKWebView → native in/xuất PDF bằng UIPrintInteractionController.
+        const html = `<!doctype html><html lang="${curLang()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(note.title)}</title><style>${REPORT_CSS}</style></head><body>${body}</body></html>`;
+        b.postMessage({ action: "printHTML", title: note.title, html });
+        return;
+      }
+      document.getElementById("printReportArea").innerHTML = body;
+      window.print();
+    };
+
+    function safeFileStem(s) { return String(s || "note").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "note"; }
+    document.getElementById("btnExportMd").onclick = () => {
+      const note = state.notes.find((n) => n.id === activeDetailId);
+      if (!note) return;
+      const via = saveTextFile(`Plumbiqo-${safeFileStem(note.title)}.md`, buildMarkdownText(note), "text/markdown");
+      if (via === "web") showToast(t("detail.mdSaved"));
+    };
+
+    document.getElementById("btnShareNative").onclick = async () => {
+      const note = state.notes.find((n) => n.id === activeDetailId);
+      if (!note) return;
+      const text = buildMarkdownText(note);
+      const b = nativeBridge();
+      if (b) { b.postMessage({ action: "shareText", title: note.title, text }); return; }
+      if (navigator.share) { try { await navigator.share({ title: note.title, text }); return; } catch {} }
+      try { await navigator.clipboard.writeText(text); showToast(t("detail.copied")); } catch {}
+    };
+
+    /* ---------- Tra cứu pháp luật & quy chuẩn ---------- */
+    function renderAiModal() {
+      const cats = [ALL, ...KB_CATEGORIES];
+      const row = document.getElementById("kbCategoryChips");
+      row.innerHTML = cats.map((c) =>
+        `<button class="chip ${activeKbCategory === c ? "active" : ""}" data-kb-cat="${escapeHtml(c)}">${escapeHtml(c === ALL ? t("common.all") : kbCatLabel(c))}</button>`
+      ).join("");
+      row.querySelectorAll(".chip").forEach((btn) => {
+        btn.onclick = () => {
+          activeKbCategory = btn.dataset.kbCat;
+          renderAiModal();
+          if (activeKbCategory !== ALL) {
+            const list = VN_STANDARDS_KB.filter((r) => r.category === activeKbCategory);
+            appendAiMessage("bot", list.map(kbLine).join("\n"));
+          }
+        };
+      });
+      const log = document.getElementById("aiChatLog");
+      const msgs = [{ role: "bot", text: t("ai.greeting") }, ...state.aiMessages];
+      log.innerHTML = msgs.map((m) => `<div class="msg ${m.role === "user" ? "user" : "bot"}">${m.ai ? `<span class="ai-tag">${escapeHtml(t("ai.tag"))}</span>` : ""}${escapeHtml(m.text)}</div>`).join("");
+      log.scrollTop = log.scrollHeight;
+    }
+
+    async function appendAiMessage(role, text, extra = {}) {
+      state.aiMessages.push({ role, text, ...extra });
+      if (state.aiMessages.length > 40) state.aiMessages = state.aiMessages.slice(-40);
+      await saveState();
+      renderAiModal();
+    }
+
+    function openTasksAnswer() {
+      const open = [];
+      state.notes.forEach((n) => n.tasks.filter((tk) => !tk.done).forEach((tk) => open.push(`[${discLabel(n.discipline)}] ${tk.title}`)));
+      return open.length ? t("ai.openTasks") + "\n• " + open.slice(0, 8).join("\n• ") : t("ai.allDone");
+    }
+
+    async function handleAiAsk(question, intent) {
+      const q = String(question || "").trim();
+      if (!q) return;
+      await appendAiMessage("user", q);
+      const lower = q.toLowerCase();
+      if (intent === "open" || (!intent && ["tồn đọng", "việc cần", "việc chưa", "open task", "pending task", "outstanding", "to-do", "todo"].some((k) => lower.includes(k)))) {
+        await appendAiMessage("bot", openTasksAnswer());
+        return;
+      }
+      if (intent === "checklist" || (!intent && ["checklist", "sleeve"].some((k) => lower.includes(k)))) {
+        await appendAiMessage("bot", t("ai.checklist"));
+        return;
+      }
+      const found = searchVNStandards(q, state.defaultDiscipline, activeKbCategory);
+      const matched = found.rules;
+      const fallbackText = matched.map(kbLine).join("\n");
+      /* Chế độ hỏi đáp kỹ thuật tự do: AI trả lời mọi câu hỏi xây dựng/kiến trúc; các văn bản khớp trong CSDL
+         được đưa vào làm tài liệu tham chiếu ưu tiên. Số hiệu ngoài CSDL phải bị gắn cảnh báo "chưa kiểm chứng". */
+      if (aiConfigured()) {
+        try {
+          const context = matched.map((r) => `- [${kbCatLabel(r.category)}] ${kbField(r, "code")} (${kbField(r, "effective")}) [${r.verified ? t("kb.ctxVerified") : t("kb.ctxUnverified")}]: ${kbField(r, "check")}`).join("\n");
+          const sys = "You are a technical assistant for architects, engineers and site supervisors working in Vietnam (architecture, structure, MEP, fire safety, site works, Vietnamese construction law and QCVN/TCVN standards). Answer the user's technical question directly and practically. " +
+            "Reference documents from the app's verified database are given below: prefer them when relevant and cite their numbers exactly as written. " +
+            "You may also use general engineering knowledge, but: (1) never invent a document number, article, date or numeric limit; if you are not sure of an exact figure or clause, say so and give the typical range or the principle instead; (2) any document number or numeric requirement that does NOT come from the reference list must be marked with '(unverified)'; (3) for legal or code-compliance conclusions, end with one short line telling the user to check the current original text before using it in official submissions. " +
+            "Be concise, use short bullet points when helpful, and answer in the same language as the user's question.";
+          const history = state.aiMessages.slice(-7, -1).filter((m) => m.text).map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: String(m.text).slice(0, 1500) }));
+          const content = await callOpenAiChat([
+            { role: "system", content: sys + "\n\nReference documents from the database (may be loosely related):\n" + context },
+            ...history,
+            { role: "user", content: q }
+          ]);
+          await appendAiMessage("bot", content || fallbackText, content ? { ai: true } : {});
+          return;
+        } catch (err) {
+          console.warn("AI lookup failed, using keyword matches:", err);
+          await appendAiMessage("bot", t("ai.offline") + "\n" + fallbackText);
+          return;
+        }
+      }
+      await appendAiMessage("bot", t("ai.noAi") + "\n" + (found.matched ? "" : t("ai.noMatch") + "\n") + fallbackText);
+      return;
+    }
+
+    document.getElementById("btnSendAi").onclick = () => {
+      const inp = document.getElementById("aiQuestionInput");
+      const q = inp.value;
+      inp.value = "";
+      handleAiAsk(q);
+    };
+    document.getElementById("aiQuestionInput").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); document.getElementById("btnSendAi").click(); } };
+    document.querySelectorAll("[data-quick]").forEach((btn) => {
+      btn.onclick = () => {
+        const id = btn.dataset.quick;
+        const text = t(id === "open" ? "ai.qOpenText" : id === "checklist" ? "ai.qChecklistText" : "ai.qFireText");
+        handleAiAsk(text, id === "fire" ? null : id);
+      };
+    });
+
+    /* ---------- Dữ liệu & xóa dữ liệu (không có tài khoản) ---------- */
+    function renderAuthModal() {
+      document.getElementById("deleteConfirmBox").hidden = true;
+      document.getElementById("authStatusBox").innerHTML = `<div>${escapeHtml(t("auth.offline"))}</div><div style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">${escapeHtml(t("auth.localData"))}</div>`;
+    }
+
+    /* Mua hàng TRUNG THỰC: JS chỉ gửi yêu cầu sang native và chờ native gọi lại
+       window.plumbiqoCallback với kết quả thật. Native gửi MÃ lỗi (vd "purchase_cancelled"),
+       JS dịch theo ngôn ngữ đang dùng. */
+    function nativeMsg(code, fallbackKey) {
+      if (code && (("native." + code) in I18N.vi)) return t("native." + code);
+      return code ? String(code) : t(fallbackKey);
+    }
+    let purchaseInFlight = false;
+    function setBuyButtonsDisabled(dis) {
+      purchaseInFlight = dis;
+      const off = dis || (IS_IOS_APP && priceState !== "ready");
+      ["btnBuyYearly", "btnBuyMonthly"].forEach((id) => { const b = document.getElementById(id); if (b) b.disabled = off; });
+    }
+    window.plumbiqoCallback = {
+      onPurchaseResult: async (success, productId, errorCode) => {
+        setBuyButtonsDisabled(false);
+        if (success) {
+          state.isPro = true;
+          await saveState();
+          applyThemeAndAccent();
+          renderNotes();
+          closeModal("paywallModal");
+          showToast(t("pw.activated"));
+        } else {
+          showToast(nativeMsg(errorCode, "pw.failed"));
+        }
+      },
+      onShareFailed: (errorCode) => { showToast(nativeMsg(errorCode, "native.share_failed")); },
+      /* Giá THẬT theo storefront (StoreKit). Apple yêu cầu giá hiển thị khớp App Store (3.1.2). */
+      /* trialDays: số ngày dùng thử miễn phí của gói năm, chỉ có khi Apple ID còn đủ điều kiện; ngược lại null. */
+      onPricesLoaded: (monthlyPrice, yearlyPrice, savePercent, trialDays) => {
+        if (monthlyPrice && yearlyPrice) {
+          lastPrices = {
+            monthly: monthlyPrice, yearly: yearlyPrice,
+            save: (typeof savePercent === "number" ? savePercent : null),
+            trialDays: (Number.isInteger(trialDays) && trialDays > 0 ? trialDays : null)
+          };
+          priceState = "ready";
+        } else {
+          priceState = "failed";
+          if (isOpen("paywallModal")) showToast(t("pw.priceUnavailable"));
+        }
+        renderPaywall();
+      },
+      /* Trạng thái quyền lợi hiện tại (mở app, giao dịch mới, hết hạn/hoàn tiền). Đến trước khi state nạp xong → giữ lại. */
+      onEntitlementResult: async (isPro) => {
+        if (!window.__plumbiqoReady) { window.__plumbiqoPending = { ...(window.__plumbiqoPending || {}), isPro: !!isPro }; return; }
+        if (state.isPro === !!isPro) return;
+        state.isPro = !!isPro;
+        await saveState();
+        applyThemeAndAccent();
+        renderNotes();
+      },
+      onRestoreResult: async (success, errorCode) => {
+        if (success) {
+          state.isPro = true;
+          await saveState();
+          applyThemeAndAccent();
+          renderNotes();
+          closeModal("paywallModal");
+          showToast(t("pw.restored"));
+        } else {
+          showToast(nativeMsg(errorCode, "pw.restoreNone"));
+        }
+      }
+    };
+
+    // Xóa toàn bộ dữ liệu: xác nhận ngay trong trang (confirm() không hiển thị trong WKWebView).
+    document.getElementById("btnDeleteAccount").onclick = () => {
+      const box = document.getElementById("deleteConfirmBox");
+      box.hidden = false;
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+    document.getElementById("btnDeleteCancel").onclick = () => { document.getElementById("deleteConfirmBox").hidden = true; };
+    document.getElementById("btnDeleteConfirm").onclick = async () => {
+      const lang = curLang(), voiceLang = state.voiceLang, theme = state.theme, keepPro = state.isPro;
+      await PlumbiqoDB.clearAll();
+      state = normalizeState({ lang, voiceLang, theme, notes: [] });
+      // Trên iOS, quyền Pro do App Store quản lý (thuê bao vẫn còn hiệu lực dù xóa dữ liệu).
+      if (IS_IOS_APP) state.isPro = keepPro;
+      await saveState();
+      applyThemeAndAccent();
+      renderAuthModal();
+      renderNotes();
+      closeModal("authModal");
+      showToast(t("auth.deleted"));
+    };
+
+    /* ---------- Gói Pro (StoreKit, chỉ iOS) ---------- */
+    function renderPaywall() {
+      if (IS_IOS_APP && priceState !== "ready") {
+        // Chưa có giá thật từ App Store: không hiện giá đoán, khóa nút mua (3.1.2).
+        const placeholder = priceState === "failed" ? "—" : t("pw.priceLoading");
+        document.getElementById("priceMonthly").textContent = placeholder;
+        document.getElementById("priceYearly").textContent = placeholder;
+        document.getElementById("labelYearly").textContent = t("pw.yearly");
+        document.getElementById("paywallLegal").innerHTML = t("pw.legal");
+        setBuyButtonsDisabled(purchaseInFlight);
+        return;
+      }
+      const m = (lastPrices && lastPrices.monthly) || t("pw.fallbackMonthly");
+      const y = (lastPrices && lastPrices.yearly) || t("pw.fallbackYearly");
+      const save = lastPrices ? lastPrices.save : 47;
+      const trial = lastPrices ? lastPrices.trialDays : null;
+      document.getElementById("priceMonthly").textContent = t("pw.perMonth", { price: m });
+      document.getElementById("priceYearly").textContent = t("pw.perYear", { price: y });
+      document.getElementById("labelYearly").textContent = trial
+        ? t("pw.yearlyTrial", { d: trial })
+        : ((typeof save === "number" && save > 0) ? t("pw.yearlySave", { p: save }) : t("pw.yearly"));
+      // Có dùng thử: nói rõ sau bao lâu bị tính bao nhiêu và cách hủy, ngay trên nút mua (3.1.2).
+      const trialTerms = trial ? escapeHtml(t("pw.trialTerms", { d: trial, price: y, p: (typeof save === "number" ? save : 0) })) + "<br><br>" : "";
+      document.getElementById("paywallLegal").innerHTML = trialTerms + t("pw.legal");
+      setBuyButtonsDisabled(purchaseInFlight);
+    }
+    function openPaywall() {
+      // Lần trước không tải được giá → nhờ native thử lại khi người dùng mở màn hình gói.
+      const b = nativeBridge();
+      if (IS_IOS_APP && priceState === "failed" && b) { priceState = "loading"; b.postMessage({ action: "loadPrices" }); }
+      renderPaywall();
+      openModal("paywallModal");
+    }
+    if (IS_IOS_APP) {
+      document.getElementById("planBadge").onclick = openPaywall;
+      document.getElementById("btnOpenPaywall").onclick = () => { closeModal("settingsModal"); openPaywall(); };
+      const triggerIap = (productId) => {
+        const b = nativeBridge();
+        if (!b) { showToast(t("pw.iosOnly")); return; }
+        setBuyButtonsDisabled(true);
+        b.postMessage({ action: "purchaseProduct", productId });
+        showToast(t("pw.processing"));
+      };
+      document.getElementById("btnBuyYearly").onclick = () => triggerIap("com.plumbiqo.pro.yearly");
+      document.getElementById("btnBuyMonthly").onclick = () => triggerIap("com.plumbiqo.pro.monthly");
+      document.getElementById("btnRestorePurchases").onclick = () => {
+        const b = nativeBridge();
+        if (b) { b.postMessage({ action: "restorePurchases" }); showToast(t("pw.restoring")); }
+        else showToast(t("pw.restoreIosOnly"));
+      };
+    }
+
+    /* ---------- Cài đặt ---------- */
+    function openSettingsModal() {
+      refreshSettingsText();
+      document.getElementById("setLang").value = curLang();
+      document.getElementById("setVoiceLang").value = state.voiceLang;
+      document.getElementById("setAccent").value = state.accent;
+      document.getElementById("setDefaultDisc").value = state.defaultDiscipline;
+      document.getElementById("setApiKey").value = state.apiKey || "";
+      document.getElementById("setProxyUrl").value = state.proxyUrl || "";
+      if (!IS_IOS_APP) {
+        document.getElementById("sponsorSectorSelect").value = state.sponsor.sector;
+        document.getElementById("sponsorNameInput").value = state.sponsor.name;
+        document.getElementById("sponsorDescInput").value = state.sponsor.desc;
+        document.getElementById("sponsorUrlInput").value = state.sponsor.url;
+        document.getElementById("sponsorAdminPanel").style.display = state.sponsorAdminUnlocked ? "block" : "none";
+      }
+      openModal("settingsModal");
+    }
+    function refreshSettingsText() {
+      document.getElementById("planDescText").textContent = !IS_IOS_APP ? t("set.planWeb") : state.isPro ? t("set.planPro") : t("set.planFree");
+      document.getElementById("storageStatsText").textContent = tn("set.storageStats", state.notes.length);
+      document.getElementById("kbSummaryCount").textContent = t("set.kbCount", { n: VN_STANDARDS_KB.length, date: KB_LAST_REVIEWED });
+      document.getElementById("versionLine").textContent = t("set.version", { v: APP_VERSION });
+      if (!IS_IOS_APP) {
+        document.getElementById("btnTogglePro").textContent = state.isPro ? t("set.toFree") : t("set.toPro");
+        document.getElementById("sponsorClickStat").textContent = t("set.clicks", { n: state.sponsor.clicks || 0 });
+        document.getElementById("btnToggleSponsorAdmin").textContent = state.sponsorAdminUnlocked ? t("set.lockAdmin") : t("set.unlockAdmin");
+      }
+    }
+
+    document.getElementById("setApiKey").onchange = async (e) => { state.apiKey = e.target.value.trim(); await saveState(); };
+    document.getElementById("setProxyUrl").onchange = async (e) => { state.proxyUrl = e.target.value.trim(); await saveState(); };
+
+    if (!IS_IOS_APP) {
+      document.getElementById("planBadge").onclick = () => showToast(t("set.planWeb"));
+      // Bản web: không bán gói (chỉ có trong app iOS) → màn hình gói chỉ để xem, nút mua báo rõ.
+      document.getElementById("btnOpenPaywall").onclick = () => { closeModal("settingsModal"); openPaywall(); };
+      document.getElementById("btnBuyYearly").onclick = () => showToast(t("pw.iosOnly"));
+      document.getElementById("btnBuyMonthly").onclick = () => showToast(t("pw.iosOnly"));
+      document.getElementById("btnRestorePurchases").onclick = () => showToast(t("pw.restoreIosOnly"));
+      document.getElementById("btnTogglePro").onclick = async () => {
+        state.isPro = !state.isPro;
+        await saveState();
+        applyThemeAndAccent();
+        renderNotes();
+        refreshSettingsText();
+      };
+      document.getElementById("btnToggleSponsorAdmin").onclick = async () => {
+        if (state.sponsorAdminUnlocked) { state.sponsorAdminUnlocked = false; await saveState(); openSettingsModal(); return; }
+        const pin = window.prompt(t("set.adminPrompt"));
+        if (pin === null || pin === undefined) return;
+        const hash = await sha256Hex(String(pin).trim());
+        if (hash === SPONSOR_ADMIN_PIN_HASH) { state.sponsorAdminUnlocked = true; await saveState(); openSettingsModal(); }
+        else showToast(t("set.adminWrong"));
+      };
+      document.getElementById("sponsorSectorSelect").onchange = async (e) => {
+        if (!SPONSOR_SECTORS.some((s) => s.id === e.target.value)) return;
+        state.sponsor = { ...sponsorDefaults(e.target.value, curLang()), clicks: state.sponsor.clicks || 0 };
+        await saveState();
+        renderSponsorCard();
+        openSettingsModal();
+      };
+      ["sponsorNameInput", "sponsorDescInput", "sponsorUrlInput"].forEach((id) => {
+        document.getElementById(id).onchange = async () => {
+          state.sponsor.name = document.getElementById("sponsorNameInput").value;
+          state.sponsor.desc = document.getElementById("sponsorDescInput").value;
+          state.sponsor.url = document.getElementById("sponsorUrlInput").value;
+          await saveState();
+          renderSponsorCard();
+        };
+      });
+    }
+
+    /* Đổi ngôn ngữ: cập nhật toàn bộ giao diện ngay, không cần mở lại app. */
+    function refreshAllText() {
+      applyI18n();
+      fillSelectOptions();
+      applyThemeAndAccent();
+      renderContextChips();
+      renderNotes();
+      updateSlopeCalc();
+      updateClearanceCalc();
+      updatePhotoQuotaLabel();
+      setVoiceLabel();
+      setWhisperLabel();
+      if (!isAnalyzing) document.getElementById("btnSubmitNote").textContent = t("create.submit");
+      renderPaywall();
+      refreshSettingsText();
+      if (isOpen("detailModal")) renderDetailModal();
+      if (isOpen("aiModal")) renderAiModal();
+      if (isOpen("authModal")) renderAuthModal();
+    }
+    document.getElementById("setLang").onchange = async (e) => {
+      const v = e.target.value;
+      if (!SUPPORTED_LANGS.includes(v)) return;
+      const followVoice = state.voiceLang === state.lang;
+      state.lang = v;
+      if (followVoice) { state.voiceLang = v; document.getElementById("setVoiceLang").value = v; }
+      await saveState();
+      refreshAllText();
+    };
+    document.getElementById("setVoiceLang").onchange = async (e) => { if (SUPPORTED_LANGS.includes(e.target.value)) { state.voiceLang = e.target.value; await saveState(); } };
+    document.getElementById("setAccent").onchange = async (e) => { state.accent = e.target.value; applyThemeAndAccent(); await saveState(); };
+    document.getElementById("setDefaultDisc").onchange = async (e) => { state.defaultDiscipline = e.target.value; await saveState(); };
+
+    document.getElementById("btnBackupAll").onclick = () => {
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const via = saveTextFile(`plumbiqo-backup-${dateStr}.json`, JSON.stringify(state, null, 2), "application/json");
+      if (via === "web") showToast(t("set.backupDone"));
+    };
+
+    document.getElementById("restoreFileInput").onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (imported && Array.isArray(imported.notes)) {
+            // Giữ ngôn ngữ đang dùng; trạng thái Pro trên iOS do App Store quyết định, không lấy từ tệp.
+            const keepPro = state.isPro;
+            state = normalizeState({ ...imported, lang: curLang(), voiceLang: imported.voiceLang || state.voiceLang });
+            if (IS_IOS_APP) state.isPro = keepPro;
+            await saveState();
+            refreshAllText();
+            openSettingsModal();
+            showToast(tn("set.restored", state.notes.length));
+          } else showToast(t("set.restoreInvalid"));
+        } catch { showToast(t("set.restoreUnreadable")); }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    };
+
+    /* Bản web: xin lưu trữ bền vững và gợi ý "Thêm vào MH chính" trên iPhone/iPad (Safari, chưa cài). */
+    function setupWebInstall() {
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch {}
+      const ua = navigator.userAgent || "";
+      const isIOSDevice = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+      let dismissed = false;
+      try { dismissed = localStorage.getItem("plumbiqo_install_hint_closed") === "1"; } catch {}
+      const box = document.getElementById("installHint");
+      if (!box || !isIOSDevice || standalone || dismissed) return;
+      box.hidden = false;
+      document.getElementById("btnInstallHintClose").onclick = () => {
+        box.hidden = true;
+        try { localStorage.setItem("plumbiqo_install_hint_closed", "1"); } catch {}
+      };
+    }
+
+    /* ---------- Khởi động ---------- */
+    (async function initApp() {
+      await PlumbiqoDB.init();
+      const saved = await PlumbiqoDB.get("plumbiqo_v63_state");
+      state = normalizeState(saved);
+      await saveState();
+
+      refreshAllText();
+
+      document.getElementById("searchInput").oninput = renderNotes;
+      document.getElementById("btnOpenCreate").onclick = openCreateModal;
+      document.getElementById("btnOpenCalc").onclick = () => { updateSlopeCalc(); updateClearanceCalc(); openModal("calcModal"); };
+      document.getElementById("btnOpenAi").onclick = () => { renderAiModal(); openModal("aiModal"); };
+      document.getElementById("btnOpenAuth").onclick = () => { renderAuthModal(); openModal("authModal"); };
+      document.getElementById("btnOpenSettings").onclick = openSettingsModal;
+      document.getElementById("btnToggleTheme").onclick = async () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        applyThemeAndAccent();
+        await saveState();
+      };
+
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+      if (!IS_IOS_APP) setupWebInstall();
+
+      // Sẵn sàng → áp dụng các thông báo native đã đến sớm.
+      window.__plumbiqoReady = true;
+      const pending = window.__plumbiqoPending;
+      window.__plumbiqoPending = null;
+      if (pending) {
+        if (typeof pending.isPro === "boolean") await window.plumbiqoCallback.onEntitlementResult(pending.isPro);
+      }
+    })();
+
+  </script>
+</body>
+</html>
