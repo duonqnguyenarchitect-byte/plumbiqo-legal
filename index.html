@@ -676,8 +676,12 @@
             <label for="calcPipeDia" data-i18n="calc.dia"></label>
             <select id="calcPipeDia">
               <optgroup id="calcPipeGrpIn" label="Trong nhà">
-                <option value="110">DN110 · i ≥ 2%</option>
-                <option value="150">DN150 · i ≥ 1.2%</option>
+                <option value="in50">Ø50 · i ≥ 2.5% (chuẩn 3.5%)</option>
+                <option value="in75">Ø75 · i ≥ 2% (chuẩn 3%)</option>
+                <option value="in100" selected>Ø100 · i ≥ 1.2% (chuẩn 2%)</option>
+                <option value="in125">Ø125 · i ≥ 1% (chuẩn 1.5%)</option>
+                <option value="in150">Ø150 · i ≥ 0.7% (chuẩn 1%)</option>
+                <option value="in200">Ø200 · i ≥ 0.5% (chuẩn 0.8%)</option>
               </optgroup>
               <optgroup id="calcPipeGrpOut" label="Ngoài nhà">
                 <option value="200">DN200 · i ≥ 0.8%</option>
@@ -1175,8 +1179,9 @@
         "calc.title": "Tính toán Hiện trường (MEP & Kết cấu)",
         "calc.slopeTitle": "Độ dốc & chênh cao tuyến ống thoát nước",
         "calc.grpIn": "Trong nhà",
+        "calc.optStd": "chuẩn",
         "calc.grpOut": "Ngoài nhà",
-        "calc.slopeBasisIn": "Ống trong nhà: đối chiếu TCVN 4474:1987 (Thoát nước bên trong). Mức i ở đây là giá trị thông dụng để kiểm tra nhanh, cần kỹ sư MEP xác nhận.",
+        "calc.slopeBasisIn": "Ống trong nhà, nước thải sinh hoạt: độ dốc tiêu chuẩn và nhỏ nhất theo TCVN 4474:1987, Bảng 6 (Điều 6.6), đối chiếu bản gốc. Ống nhánh treo tối thiểu 0,5% (Điều 9.13). Độ dốc lớn nhất 15%, trừ ống nhánh dài đến 1,5 m nối từ dụng cụ vệ sinh (Bảng 7, chú thích 2). Bảng tra theo đường kính danh nghĩa; ống nhựa Ø110 thường dùng thay hàng Ø100, kiểm tra thêm khuyến cáo của nhà sản xuất ống.",
         "calc.slopeBasisOut": "Cống ngoài nhà: đối chiếu TCVN 7957:2023, độ dốc chọn theo vận tốc tối thiểu và độ đầy. Mức i ở đây là giá trị thông dụng để kiểm tra nhanh.",
         "calc.dia": "Đường kính ống (mm)",
         "calc.len": "Chiều dài tuyến ống L (m)",
@@ -1193,6 +1198,8 @@
         "calc.drop": "Chênh cao tuyến ống (ΔH)",
         "calc.endElev": "Cao độ đáy cuối tuyến",
         "calc.slopeOk": "Đạt mức khuyến nghị (i ≥ {min}%)",
+        "calc.slopeMinOnly": "Đạt độ dốc nhỏ nhất (i ≥ {min}%) nhưng thấp hơn độ dốc tiêu chuẩn {std}%. Chỉ nên dùng khi bị khống chế cao độ.",
+        "calc.slopeSteep": "Cảnh báo: độ dốc lớn hơn mức tối đa {max}% (trừ ống nhánh dài đến 1,5 m nối từ dụng cụ vệ sinh)",
         "calc.slopeWarn": "Cảnh báo: độ dốc thấp hơn mức khuyến nghị (i ≥ {min}%)",
         "calc.errClr": "Chiều cao MEP, hệ trần và thông thủy yêu cầu phải là số ≥ 0.",
         "calc.clear": "Cao độ thông thủy hoàn thiện",
@@ -1204,6 +1211,7 @@
         "calc.n.slopeSum2": "Cao độ đầu tuyến {start}m → Cao độ cuối tuyến {end}m.",
         "calc.n.slopeOk": "Đạt mức độ dốc khuyến nghị i ≥ {min}% (đối chiếu {basis}).",
         "calc.n.slopeFail": "Cần tăng độ dốc lên tối thiểu {min}% (mức khuyến nghị; đối chiếu {basis}).",
+        "calc.n.slopeSteep": "Độ dốc vượt mức tối đa {max}% (đối chiếu {basis}); chỉ ống nhánh dài đến 1,5 m nối từ dụng cụ vệ sinh được vượt.",
         "calc.n.slopeStep": "Kiểm tra cao độ hố ga đấu nối",
         "calc.n.slopeStepDetail": "Đảm bảo đáy hố ga thấp hơn cao độ cuối tuyến {end}m.",
         "calc.n.slopeTask": "Xác nhận cao độ hố ga đấu nối ({end}m)",
@@ -1519,8 +1527,9 @@
         "calc.title": "Site Calculators (MEP & Structure)",
         "calc.slopeTitle": "Drainage pipe slope & level drop",
         "calc.grpIn": "Inside buildings",
+        "calc.optStd": "std",
         "calc.grpOut": "External",
-        "calc.slopeBasisIn": "Pipes inside buildings: check TCVN 4474:1987 (internal drainage). The i value here is a common quick-check value; have an MEP engineer confirm it.",
+        "calc.slopeBasisIn": "Indoor domestic drain pipes: standard and minimum gradients per TCVN 4474:1987, Table 6 (cl. 6.6), checked against the original. Suspended branch pipes at least 0.5% (cl. 9.13). Maximum gradient 15%, except branches up to 1.5 m long from a fixture (Table 7, note 2). The table is by nominal diameter; Ø110 plastic pipe is commonly used in place of the Ø100 row, so also check the pipe manufacturer's guidance.",
         "calc.slopeBasisOut": "External sewers: check TCVN 7957:2023, where the gradient follows minimum velocity and fill ratio. The i value here is a common quick-check value.",
         "calc.dia": "Pipe diameter (mm)",
         "calc.len": "Pipe run length L (m)",
@@ -1537,6 +1546,8 @@
         "calc.drop": "Level drop (ΔH)",
         "calc.endElev": "Downstream invert level",
         "calc.slopeOk": "Meets the recommended slope (i ≥ {min}%)",
+        "calc.slopeMinOnly": "Meets the minimum gradient (i ≥ {min}%) but is below the standard gradient of {std}%. Use only where levels are constrained.",
+        "calc.slopeSteep": "Warning: gradient is above the {max}% maximum (except branches up to 1.5 m long from a fixture)",
         "calc.slopeWarn": "Warning: slope is below the recommended value (i ≥ {min}%)",
         "calc.errClr": "MEP depth, ceiling depth and required clear height must be numbers ≥ 0.",
         "calc.clear": "Finished clear height",
@@ -1548,6 +1559,7 @@
         "calc.n.slopeSum2": "Upstream invert {start} m → downstream invert {end} m.",
         "calc.n.slopeOk": "Meets the recommended slope i ≥ {min}% (check against {basis}).",
         "calc.n.slopeFail": "Increase the slope to at least {min}% (recommended; check against {basis}).",
+        "calc.n.slopeSteep": "Gradient is above the {max}% maximum (check against {basis}); only branches up to 1.5 m long from a fixture may exceed it.",
         "calc.n.slopeStep": "Check the connecting manhole level",
         "calc.n.slopeStepDetail": "Make sure the manhole invert is below the downstream invert of {end} m.",
         "calc.n.slopeTask": "Confirm the connecting manhole level ({end} m)",
@@ -1996,7 +2008,7 @@
         domains: ["Kết cấu"],
         keywords: ["tcvn 5574", "bê tông cốt thép", "btct", "lớp bê tông bảo vệ", "cốt thép", "nứt bê tông", "reinforced concrete", "concrete cover", "rebar"],
         check: { vi: "Đối chiếu thiết kế cấu kiện BTCT, lớp bảo vệ và kiểm tra nứt.", en: "Check RC member design, cover and crack control." } },
-      { category: "TCVN", verified: true, source: "thuvienphapluat.vn (TCVN 4474:1987, còn hiệu lực) — rà soát 03/12/2026",
+      { category: "TCVN", verified: true, source: "thuvienphapluat.vn (TCVN 4474:1987, còn hiệu lực); Bảng 1, 6, 7 và Điều 9.13 đối chiếu bản gốc PDF — rà soát 03/12/2026",
         code: { vi: "TCVN 4474:1987 Thoát nước bên trong — Tiêu chuẩn thiết kế", en: "TCVN 4474:1987 Internal drainage — Design standard" },
         effective: { vi: "Hiện hành", en: "Current" },
         domains: ["MEP (Cơ điện)"],
@@ -2990,36 +3002,50 @@
     function num(v, d) { const x = Number(v); return Number.isFinite(x) ? x.toFixed(d) : "0"; }
     function numTrim(v) { const x = Math.round(Number(v) * 100) / 100; return Number.isFinite(x) ? String(x) : "0"; }
     function updateSlopeCalc() {
-      const dia = Number(document.getElementById("calcPipeDia").value);
+      const diaVal = String(document.getElementById("calcPipeDia").value);
+      const indoor = diaVal.startsWith("in");
+      const dia = Number(diaVal.replace("in", ""));
       const lenRaw = Number(document.getElementById("calcPipeLen").value);
       const slopeRaw = Number(document.getElementById("calcPipeSlope").value);
       const startElev = Number(document.getElementById("calcStartElev").value) || 0;
-      /* Mức i "khuyến nghị" là giá trị thông dụng để kiểm tra nhanh, KHÔNG phải trích quy chuẩn (chưa đối chiếu được
-         bảng gốc TCVN 4474:1987 trong lần rà soát 03/12/2026). Căn cứ đúng: ống trong nhà → TCVN 4474:1987;
-         cống ngoài nhà → TCVN 7957:2023 (độ dốc chọn theo vận tốc tối thiểu). QCVN 07 là hạ tầng kỹ thuật đô thị. */
-      const minSlopeMap = { 110: 2.0, 150: 1.2, 200: 0.8, 300: 0.5, 400: 0.4 };
-      const minRec = minSlopeMap[dia] || 1.0;
-      const indoor = dia <= 150;
+      /* Ống TRONG nhà (nước thải sinh hoạt): độ dốc tiêu chuẩn / nhỏ nhất theo TCVN 4474:1987, Bảng 6 (Điều 6.6),
+         đối chiếu bản gốc PDF ngày 03/12/2026. Độ dốc lớn nhất 15% (Bảng 7, chú thích 2). Ống NGOÀI nhà: giá trị thông dụng
+         để kiểm tra nhanh (độ dốc cống thật chọn theo vận tốc tối thiểu và độ đầy, TCVN 7957:2023); QCVN 07 là hạ tầng kỹ thuật đô thị. */
+      const IN_SLOPE = { 50: [3.5, 2.5], 75: [3, 2], 100: [2, 1.2], 125: [1.5, 1], 150: [1, 0.7], 200: [0.8, 0.5] }; // [tiêu chuẩn, nhỏ nhất] %
+      const OUT_MIN = { 200: 0.8, 300: 0.5, 400: 0.4 };
+      const minRec = indoor ? (IN_SLOPE[dia] || [1, 1])[1] : (OUT_MIN[dia] || 1.0);
+      const stdSlope = indoor ? (IN_SLOPE[dia] || [1, 1])[0] : null;
+      const MAX_SLOPE = 15;
       const gIn = document.getElementById("calcPipeGrpIn"), gOut = document.getElementById("calcPipeGrpOut");
+      document.querySelectorAll("#calcPipeGrpIn option").forEach((o) => {
+        const d = Number(o.value.replace("in", "")), r = IN_SLOPE[d];
+        if (r) o.textContent = `Ø${d} · i ≥ ${numTrim(r[1])}% (${t("calc.optStd")} ${numTrim(r[0])}%)`;
+      });
       if (gIn) gIn.label = t("calc.grpIn");
       if (gOut) gOut.label = t("calc.grpOut");
       const out = document.getElementById("calcSlopeResult");
       if (!Number.isFinite(lenRaw) || lenRaw < 0 || !Number.isFinite(slopeRaw) || slopeRaw < 0) {
         out.innerHTML = `<div style="color:var(--danger); font-weight:600;">${escapeHtml(t("calc.errSlope"))}</div>`;
-        return { dia, len: 0, slope: 0, startElev, drop: 0, endElev: startElev, ok: false, minRec, valid: false };
+        return { dia, len: 0, slope: 0, startElev, drop: 0, endElev: startElev, ok: false, minRec, stdSlope, indoor, valid: false };
       }
       const len = lenRaw, slope = slopeRaw;
       const drop = (len * slope) / 100.0;
       const endElev = startElev - drop;
-      const ok = slope >= minRec;
+      const tooSteep = indoor && slope > MAX_SLOPE;
+      const ok = slope >= minRec && !tooSteep;
+      const belowStd = ok && indoor && stdSlope != null && slope < stdSlope;
+      const msg = tooSteep ? t("calc.slopeSteep", { max: MAX_SLOPE })
+        : !ok ? t("calc.slopeWarn", { min: numTrim(minRec) })
+        : belowStd ? t("calc.slopeMinOnly", { min: numTrim(minRec), std: numTrim(stdSlope) })
+        : t("calc.slopeOk", { min: numTrim(minRec) });
       out.innerHTML = `
         <div>• ${escapeHtml(t("calc.drop"))}: <strong>${num(drop, 3)} m</strong> (${num(drop * 1000, 0)} mm)</div>
         <div>• ${escapeHtml(t("calc.endElev"))}: <strong>${num(endElev, 3)} m</strong></div>
-        <div style="color:${ok ? "var(--success)" : "var(--danger)"}; font-weight:600; margin-top:4px;">
-          ${escapeHtml(ok ? t("calc.slopeOk", { min: numTrim(minRec) }) : t("calc.slopeWarn", { min: numTrim(minRec) }))}
+        <div style="color:${!ok ? "var(--danger)" : belowStd ? "var(--warn-ink)" : "var(--success)"}; font-weight:600; margin-top:4px;">
+          ${escapeHtml(msg)}
         </div>
         <div style="font-size:12.5px; color:var(--text-muted); margin-top:6px;">${escapeHtml(t(indoor ? "calc.slopeBasisIn" : "calc.slopeBasisOut"))}</div>`;
-      return { dia, len, slope, startElev, drop, endElev, ok, minRec, indoor, valid: true };
+      return { dia, len, slope, startElev, drop, endElev, ok, minRec, stdSlope, indoor, tooSteep, valid: true };
     }
 
     function updateClearanceCalc() {
@@ -3051,16 +3077,16 @@
       const r = updateSlopeCalc();
       if (!r.valid) { showToast(t("calc.errSlope")); return; }
       if (!state.isPro && state.notes.length >= 10) { showToast(t("create.limit")); if (IS_IOS_APP) openPaywall(); return; }
-      const basis = r.indoor ? "TCVN 4474:1987" : "TCVN 7957:2023";
-      const v = { dia: r.dia, len: numTrim(r.len), slope: numTrim(r.slope), drop: num(r.drop, 3), start: num(r.startElev, 3), end: num(r.endElev, 3), min: numTrim(r.minRec), basis };
-      const kbPipe = VN_STANDARDS_KB.find((x) => x.code.vi.startsWith(basis));
+      const basis = r.indoor ? "TCVN 4474:1987, Bảng 6" : "TCVN 7957:2023";
+      const v = { dia: r.dia, len: numTrim(r.len), slope: numTrim(r.slope), drop: num(r.drop, 3), start: num(r.startElev, 3), end: num(r.endElev, 3), min: numTrim(r.minRec), max: 15, basis };
+      const kbPipe = VN_STANDARDS_KB.find((x) => x.code.vi.startsWith(r.indoor ? "TCVN 4474:1987" : "TCVN 7957:2023"));
       state.notes.unshift({
         id: "note-calc-" + Date.now(),
         title: t("calc.n.slopeTitle", v),
         discipline: "MEP (Cơ điện)", context: "Khảo sát hiện trường", project: t("calc.n.slopeProject"),
         pinned: false, createdAt: new Date().toISOString(),
         summary: [t("calc.n.slopeSum1", v), t("calc.n.slopeSum2", v)],
-        decisions: [r.ok ? t("calc.n.slopeOk", v) : t("calc.n.slopeFail", v)],
+        decisions: [r.tooSteep ? t("calc.n.slopeSteep", v) : r.ok ? t("calc.n.slopeOk", v) : t("calc.n.slopeFail", v)],
         blockers: [],
         steps: [{ order: 1, title: t("calc.n.slopeStep"), detail: t("calc.n.slopeStepDetail", v) }],
         references: kbPipe ? [kbRef(kbPipe)] : [],
