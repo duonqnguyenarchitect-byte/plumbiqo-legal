@@ -3309,7 +3309,20 @@
       };
 
       if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        // Có bản mới thì tự tải lại một lần (khi không đang mở cửa sổ nào) để người dùng thấy ngay tính năng mới.
+        const hadController = !!navigator.serviceWorker.controller;
+        let swReloaded = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (!hadController || swReloaded) return;
+          if (document.querySelector(".backdrop.open")) return;
+          swReloaded = true;
+          location.reload();
+        });
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
+          document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") reg.update().catch(() => {});
+          });
+        }).catch(() => {});
       }
       if (!IS_IOS_APP) setupWebInstall();
 
