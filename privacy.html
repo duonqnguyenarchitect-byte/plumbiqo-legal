@@ -5,22 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Chính sách Quyền riêng tư — Plumbiqo</title>
   <style>
-    :root { --bg:#fff; --fg:#18181b; --muted:#52525b; --line:#e4e4e7; }
-    @media (prefers-color-scheme: dark) { :root { --bg:#09090b; --fg:#fafafa; --muted:#a1a1aa; --line:#27272a; } }
+    :root { --bg:#fff; --fg:#18181b; --muted:#52525b; --line:#e4e4e7; --warn:#fef3c7; --warnfg:#78350f; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#09090b; --fg:#fafafa; --muted:#a1a1aa; --line:#27272a; --warn:#3b2f0b; --warnfg:#fde68a; } }
     * { box-sizing: border-box; }
     body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     main { max-width: 720px; margin: 0 auto; padding: 24px 16px 64px; }
     h1 { font-size: 26px; line-height: 1.25; margin: 8px 0 4px; }
     h2 { font-size: 18px; margin: 32px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+    p, li { color: var(--fg); }
     .meta { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+    .todo { background: var(--warn); color: var(--warnfg); padding: 12px 14px; border-radius: 10px; font-size: 14px; margin: 16px 0; }
     ul { padding-left: 22px; }
     a { color: inherit; }
+    .lang-switch { float: right; font-size: 14px; margin-top: 4px; }
   </style>
 </head>
 <body>
 <main>
+  <a class="lang-switch" href="./privacy-en.html" hreflang="en">English</a>
   <h1>Chính sách Quyền riêng tư</h1>
-  <p class="meta">Có hiệu lực từ 02/12/2026</p>
+  <p class="meta">Có hiệu lực từ 03/12/2026</p>
+
 
   <h2>1. Ai chịu trách nhiệm</h2>
   <p>Plumbiqo ("ứng dụng") do <strong>Nguyễn Bình Dương (Binh Duong Nguyen)</strong> cung cấp. Liên hệ về quyền riêng tư: <strong><a href="mailto:duonqnguyen.architect@gmail.com">duonqnguyen.architect@gmail.com</a></strong>.</p>
@@ -31,7 +36,7 @@
   <h2>3. Dữ liệu rời khỏi thiết bị khi nào</h2>
   <p>Chỉ trong các trường hợp bạn chủ động bật hoặc dùng:</p>
   <ul>
-    <li><strong>Trợ lý AI và bóc băng giọng nói (tùy chọn).</strong> Nếu bạn nhập khóa API hoặc địa chỉ proxy trong Cài đặt, nội dung ghi chú họp, câu hỏi tra cứu hoặc tệp ghi âm bạn đưa vào tính năng đó sẽ được gửi tới OpenAI (trực tiếp, hoặc qua máy chủ proxy do bên vận hành ứng dụng cấu hình) để xử lý. Nếu bạn không nhập, không có dữ liệu nào được gửi. Việc xử lý bởi OpenAI tuân theo chính sách của OpenAI.</li>
+    <li><strong>Trợ lý AI và bóc băng giọng nói (tùy chọn, mặc định tắt).</strong> Các tính năng AI (hỏi đáp kỹ thuật, tóm tắt/phân tích ghi chú, bóc băng giọng nói) chỉ chạy khi bạn tự nhập khóa API OpenAI của chính bạn, hoặc địa chỉ một máy chủ proxy do chính bạn chọn, trong Cài đặt. Khi đó, mỗi lần bạn dùng một tính năng AI, ứng dụng gửi thẳng nội dung bạn đưa vào (câu hỏi, văn bản ghi chú, tệp ghi âm) cùng khóa của bạn tới OpenAI (hoặc tới proxy bạn đã nhập) để xử lý, rồi nhận kết quả về thiết bị. Chúng tôi không vận hành máy chủ trung gian nào cho các tính năng này và không nhận, không xem, không lưu nội dung đó. OpenAI xử lý nội dung theo điều khoản và chính sách quyền riêng tư giữa bạn và OpenAI; nếu dùng proxy, bên vận hành proxy đó cũng nhận được nội dung. Nếu bạn không nhập khóa hoặc proxy, không có nội dung nào được gửi đi. Không nhập thông tin nhạy cảm hoặc bí mật của khách hàng vào các tính năng này nếu bạn không được phép chia sẻ chúng.</li>
     <li><strong>Đăng nhập bằng ID Apple (tùy chọn, trên iOS).</strong> Ứng dụng không yêu cầu tên hay email. Thiết bị chỉ lưu mã định danh người dùng do Apple cấp để kiểm tra xem quyền đăng nhập có bị thu hồi hay không.</li>
     <li><strong>Mua gói Pro.</strong> Giao dịch và thanh toán do Apple xử lý qua App Store. Chúng tôi không nhận hay lưu số thẻ hoặc thông tin thanh toán của bạn.</li>
     <li><strong>Liên kết nhà tài trợ (chỉ ở bản web, không có trong ứng dụng iOS).</strong> Khi bạn bấm vào một nội dung tài trợ, trình duyệt sẽ mở trang của bên thứ ba đó; trang đó có chính sách riêng. Ứng dụng đếm số lượt bấm ngay trên thiết bị của bạn, không gửi đi.</li>
@@ -47,13 +52,14 @@
   <p>Bạn có thể xóa toàn bộ dữ liệu bất cứ lúc nào: khi đã đăng nhập, mở mục tài khoản rồi chọn <em>Xóa vĩnh viễn tài khoản &amp; dữ liệu</em>; nếu chưa đăng nhập, xóa ứng dụng (hoặc xóa dữ liệu trang web với bản web). Thao tác xóa trong ứng dụng xóa mọi ghi chú, cài đặt và khóa API lưu trên thiết bị. Đăng xuất chỉ gỡ phiên đăng nhập, không xóa ghi chú. Để thu hồi quyền đăng nhập ID Apple, vào Cài đặt iPhone → tên của bạn → Mật khẩu &amp; Bảo mật → Đăng nhập bằng Apple.</p>
 
   <h2>6. Khóa API và bảo mật</h2>
-  <p>Khóa API bạn nhập được lưu cục bộ trên thiết bị, <strong>không được mã hóa riêng</strong>, và nếu không dùng proxy thì được gửi trực tiếp tới OpenAI mỗi lần dùng. Chỉ nhập khóa của chính bạn, nên đặt hạn mức chi tiêu cho khóa đó, và thu hồi khóa nếu nghi ngờ bị lộ.</p>
+  <p>Khóa API bạn nhập được lưu cục bộ trên thiết bị, <strong>không được mã hóa riêng</strong>, chỉ được gửi tới OpenAI (hoặc tới proxy bạn nhập) mỗi lần bạn dùng tính năng AI, và không bao giờ được gửi cho chúng tôi. Chỉ nhập khóa của chính bạn, nên đặt hạn mức chi tiêu cho khóa đó, và thu hồi khóa nếu nghi ngờ bị lộ.</p>
 
   <h2>7. Trẻ em</h2>
   <p>Ứng dụng dành cho người làm trong ngành xây dựng và không nhắm tới trẻ em dưới 13 tuổi.</p>
 
   <h2>8. Thay đổi chính sách</h2>
   <p>Khi chính sách thay đổi, chúng tôi sẽ cập nhật ngày ở đầu trang này. Thay đổi quan trọng sẽ được thông báo trong ứng dụng.</p>
+
 </main>
 </body>
 </html>

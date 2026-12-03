@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy — Plumbiqo</title>
+  <style>
+    :root { --bg:#fff; --fg:#18181b; --muted:#52525b; --line:#e4e4e7; --warn:#fef3c7; --warnfg:#78350f; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#09090b; --fg:#fafafa; --muted:#a1a1aa; --line:#27272a; --warn:#3b2f0b; --warnfg:#fde68a; } }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 24px 16px 64px; }
+    h1 { font-size: 26px; line-height: 1.25; margin: 8px 0 4px; }
+    h2 { font-size: 18px; margin: 32px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+    p, li { color: var(--fg); }
+    .meta { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+    .todo { background: var(--warn); color: var(--warnfg); padding: 12px 14px; border-radius: 10px; font-size: 14px; margin: 16px 0; }
+    ul { padding-left: 22px; }
+    a { color: inherit; }
+    .lang-switch { float: right; font-size: 14px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+<main>
+  <a class="lang-switch" href="./privacy.html" hreflang="vi">Tiếng Việt</a>
+  <h1>Privacy Policy</h1>
+  <p class="meta">Effective 03/12/2026</p>
+
+  <h2>1. Who is responsible</h2>
+  <p>Plumbiqo (the "app") is provided by <strong>Nguyễn Bình Dương (Binh Duong Nguyen)</strong>. Privacy contact: <strong><a href="mailto:duonqnguyen.architect@gmail.com">duonqnguyen.architect@gmail.com</a></strong>.</p>
+
+  <h2>2. Where your data is stored</h2>
+  <p>Notes, projects, settings and assistant history are stored <strong>locally on your device</strong> (IndexedDB / browser storage). We do not run servers that store this data and there is no cloud account. This means we cannot recover your data if you delete the app or your browser data without a backup.</p>
+
+  <h2>3. When data leaves your device</h2>
+  <p>Only when you choose to turn on or use the following:</p>
+  <ul>
+    <li><strong>AI assistant and audio transcription (optional, off by default).</strong> AI features (technical Q&amp;A, note summarizing/analysis, voice transcription) only work after you enter your own OpenAI API key, or the address of a proxy server you choose yourself, in Settings. Each time you then use an AI feature, the app sends the content you submit (questions, note text, audio files) together with your key directly to OpenAI (or to the proxy you entered) for processing, and the result is returned to your device. We do not run any intermediary server for these features, and we never receive, see or store this content. OpenAI processes it under the terms and privacy policy between you and OpenAI; if you use a proxy, its operator also receives the content. If you do not enter a key or proxy, nothing is sent. Do not enter confidential client information into these features unless you are permitted to share it.</li>
+    <li><strong>Sign in with Apple (optional, on iOS).</strong> The app does not request your name or email. The device only stores the user identifier issued by Apple, to check whether your sign-in has been revoked.</li>
+    <li><strong>Plumbiqo Pro purchases.</strong> Transactions and payments are handled by Apple through the App Store. We never receive or store your card number or payment details.</li>
+    <li><strong>Sponsor links (web version only, not in the iOS app).</strong> When you tap sponsored content, your browser opens that third party's website, which has its own policy. The app counts taps on your device only and does not send them anywhere.</li>
+  </ul>
+
+  <h2>4. What we don't do</h2>
+  <ul>
+    <li>We don't use analytics, advertising trackers or third-party SDKs to collect usage data.</li>
+    <li>We don't sell or share your data with advertisers.</li>
+  </ul>
+
+  <h2>5. Your rights and deleting your data</h2>
+  <p>You can delete all of your data at any time: when signed in, open Account and choose <em>Delete account &amp; all data</em>; if you are not signed in, delete the app (or clear the website data for the web version). Deleting from within the app removes all notes, settings and API keys stored on the device. Signing out only ends your sign-in session; it does not delete your notes. To revoke Sign in with Apple, go to iPhone Settings → your name → Password &amp; Security (or Sign-In &amp; Security) → Sign in with Apple.</p>
+
+  <h2>6. API keys and security</h2>
+  <p>An API key you enter is stored locally on your device, <strong>without additional encryption</strong>, is sent only to OpenAI (or to the proxy you entered) each time you use an AI feature, and is never sent to us. Only enter your own key, set a spending limit on it, and revoke it if you suspect it has been exposed.</p>
+
+  <h2>7. Children</h2>
+  <p>The app is intended for construction professionals and is not directed at children under 13.</p>
+
+  <h2>8. Changes to this policy</h2>
+  <p>When this policy changes, we will update the date at the top of this page. Significant changes will be announced in the app.</p>
+
+  <p class="meta" style="margin-top:32px;">This English version is a translation. If it differs from the Vietnamese version, the Vietnamese version prevails.</p>
+</main>
+</body>
+</html>
