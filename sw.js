@@ -1,6 +1,6 @@
 /* Plumbiqo service worker — cache vỏ app để chạy ngoại tuyến.
    Đổi CACHE_VERSION mỗi lần phát hành để người dùng nhận bản mới. */
-const CACHE_VERSION = "plumbiqo-v6.4.0-web3";
+const CACHE_VERSION = "plumbiqo-v6.4.0-web4";
 const SHELL = [
   "./",
   "./index.html",
@@ -18,6 +18,7 @@ const SHELL = [
   "./lab/annotate.js",
   "./lab/library.js",
   "./lab/forms.js",
+  "./lab/quick.js",
   // web/lab/vendor/* (pdf.js, mammoth, SheetJS ~3 MB) được cache khi dùng lần đầu qua fetch bên dưới.
 ];
 

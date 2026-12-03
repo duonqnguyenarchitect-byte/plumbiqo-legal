@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Plumbiqo" />
@@ -18,13 +18,14 @@
       --bg-secondary: #f4f4f5;
       --bg-tertiary: #e4e4e7;
       --text: #18181b;
-      --text-muted: #71717a;
+      --text-muted: #5f5f68; /* ≥ 5.7:1 trên --bg-secondary (WCAG AA cho chữ nhỏ) */
       --border: #e4e4e7;
       --accent: #18181b;
       --accent-fg: #ffffff;
-      --danger: #dc2626;
-      --warn: #d97706;
-      --success: #16a34a;
+      --danger: #c81e1e;
+      --warn: #b45309;
+      --success: #15803d;
+      --success-ink: #166534; --warn-ink: #92400e; --danger-ink: #b91c1c; /* chữ trên nền pha màu nhạt */
       --radius: 16px;
       --shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
       --safe-top: env(safe-area-inset-top, 0px);
@@ -39,6 +40,10 @@
       --border: #27272a;
       --accent: #fafafa;
       --accent-fg: #09090b;
+      --danger: #f87171;
+      --warn: #f59e0b;
+      --success: #22c55e;
+      --success-ink: #4ade80; --warn-ink: #fbbf24; --danger-ink: #fca5a5;
       --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
     }
     [data-accent="cobalt"] { --accent: #0057d9; --accent-fg: #ffffff; }
@@ -118,7 +123,7 @@
     .search-box {
       width: 100%; padding: 12px 14px; border-radius: 12px;
       border: 1px solid var(--border); background: var(--bg-secondary);
-      color: var(--text); font-size: 14px; outline: none; margin-bottom: 12px;
+      color: var(--text); font-size: 16px; outline: none; margin-bottom: 12px;
     }
     .chip-row {
       display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
@@ -126,7 +131,7 @@
     }
     .chip-row::-webkit-scrollbar { display: none; }
     .chip {
-      padding: 7px 13px; border-radius: 999px; font-size: 13px; white-space: nowrap;
+      min-height: 40px; padding: 8px 14px; border-radius: 999px; font-size: 13.5px; white-space: nowrap;
       background: var(--bg-secondary); color: var(--text); border: 1px solid var(--border);
     }
     .chip.active {
@@ -199,10 +204,39 @@
     .input, select, textarea {
       width: 100%; padding: 10px 12px; border-radius: 11px;
       border: 1px solid var(--border); background: var(--bg-secondary);
-      color: var(--text); font-family: inherit; font-size: 14px; outline: none;
+      color: var(--text); font-family: inherit; font-size: 16px; outline: none;
     }
+    /* iOS tự phóng to khi chạm vào ô có chữ < 16 px → mọi ô nhập đều ≥ 16 px. */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea { font-size: max(16px, 1em); }
+    select { text-overflow: ellipsis; }
+    .sel-box { position: relative; }
+    .sel-box > select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .sel-face {
+      position: relative; min-height: 44px; padding: 10px 34px 10px 12px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--bg-secondary); color: var(--text);
+      font-size: max(16px, 1em); line-height: 1.35; overflow-wrap: anywhere; pointer-events: none;
+    }
+    .sel-face::after {
+      content: ""; position: absolute; right: 13px; top: 50%; width: 8px; height: 8px; margin-top: -6px;
+      border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg);
+    }
+    .tool .sel-face { background: var(--bg); }
+    .sel-box:focus-within .sel-face { outline: 2px solid var(--accent); outline-offset: 2px; }
+    [data-site="1"] .sel-face { min-height: 50px; border-width: 2px; padding-top: 12px; padding-bottom: 12px; }
+    /* Ô chọn trong lưới 2 cột: chiếm cả hàng để không bị cắt chữ (vd. "DN110 (i min 2.0%)"). */
+    .grid-2 > .field:has(> select) { grid-column: 1 / -1; }
+    .grid-2 > .field:has(> select):first-child:nth-last-child(2) + .field { grid-column: 1 / -1; }
+    .grid-2 > .field:first-child:nth-last-child(2):has(+ .field > select) { grid-column: 1 / -1; }
+    /* Ô số có nút ± (cao độ có thể âm: bàn phím thập phân iOS không có dấu trừ). */
+    .num-signed { display: flex; gap: 6px; align-items: stretch; }
+    .num-signed .input { flex: 1; min-width: 0; }
+    .sign-btn {
+      flex-shrink: 0; min-width: 44px; border-radius: 11px; font-size: 20px; font-weight: 700; line-height: 1;
+      background: var(--bg-secondary); color: var(--text); border: 1px solid var(--border);
+    }
+    .sign-btn:active { background: var(--bg-tertiary); }
     textarea { min-height: 110px; resize: vertical; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
     .box {
       background: var(--bg-secondary); border: 1px solid var(--border);
       border-radius: 13px; padding: 12px; margin-bottom: 12px;
@@ -214,8 +248,8 @@
       background: var(--bg-secondary); margin-bottom: 10px; transition: border-color 0.15s;
     }
     .drop-zone.dragover { border-color: var(--accent); color: var(--text); }
-    .tag-chot { display:inline-block; font-size:11px; font-weight:700; padding:2px 7px; border-radius:6px; background:color-mix(in srgb, var(--success) 16%, transparent); color:var(--success); margin-right:6px; }
-    .tag-vuong { display:inline-block; font-size:11px; font-weight:700; padding:2px 7px; border-radius:6px; background:color-mix(in srgb, var(--warn) 16%, transparent); color:var(--warn); margin-right:6px; }
+    .tag-chot { display:inline-block; font-size:11px; font-weight:700; padding:2px 7px; border-radius:6px; background:color-mix(in srgb, var(--success) 16%, transparent); color:var(--success-ink); margin-right:6px; }
+    .tag-vuong { display:inline-block; font-size:11px; font-weight:700; padding:2px 7px; border-radius:6px; background:color-mix(in srgb, var(--warn) 16%, transparent); color:var(--warn-ink); margin-right:6px; }
     .task-row {
       display: flex; align-items: center; gap: 10px; padding: 9px 10px;
       background: var(--bg); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px;
@@ -235,7 +269,7 @@
     .seg-btn { height: 36px; border-radius: 9px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
     .seg-btn.active { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
     .proj-edit { display: flex; align-items: center; gap: 8px; margin: -2px 0 12px; color: var(--text-muted); }
-    .proj-edit .input { padding: 7px 10px; font-size: 13px; }
+    .proj-edit .input { padding: 7px 10px; font-size: 16px; }
     .pu-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
     .pu-count { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
     .pu-bar { display: flex; height: 6px; background: var(--bg-tertiary); border-radius: 999px; overflow: hidden; margin-top: 8px; }
@@ -245,9 +279,9 @@
     .pu-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
     .pu-done { text-decoration: line-through; color: var(--text-muted); }
     .pu-st { flex-shrink: 0; min-width: 78px; padding: 5px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
-    .pu-st.open { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
-    .pu-st.fixed { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
-    .pu-st.verified { background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); }
+    .pu-st.open { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger-ink); }
+    .pu-st.fixed { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn-ink); }
+    .pu-st.verified { background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success-ink); }
     .pu-del { flex-shrink: 0; min-width: 28px; height: 28px; color: var(--text-muted); font-size: 14px; }
     .card-punch { font-size: 11.5px; font-weight: 700; color: var(--danger); margin-left: 8px; }
     .thumb-name { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
@@ -310,6 +344,8 @@
     .qc-key.eq { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-size: 25px; }
     .qc-hrow, .res-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; width: 100%; text-align: left; padding: 8px 2px; border-bottom: 1px dashed var(--border); font-size: 13.5px; }
     .qc-hrow:last-child, .res-row:last-child { border-bottom: none; }
+    .res-row > :first-child { flex: 1 1 auto; min-width: 0; }
+    .res-row > :last-child:not(:first-child) { flex-shrink: 0; max-width: 62%; text-align: right; }
     .qc-hrow span { color: var(--text-muted); word-break: break-all; }
     .qc-hrow strong, .res-row strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
     .res-row span { color: var(--text-muted); }
@@ -350,11 +386,123 @@
     }
     .ai-tag { display:inline-block; font-size:10px; font-weight:700; letter-spacing:0.4px; padding:1px 6px; border-radius:5px; margin-right:6px; vertical-align:1px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }
     .confirm-box { border: 1px solid color-mix(in srgb, var(--danger) 40%, var(--border)); background: color-mix(in srgb, var(--danger) 6%, var(--bg)); border-radius: 13px; padding: 12px; }
-    .danger-solid { background: var(--danger); color: #ffffff; }
+    .danger-solid { background: #c81e1e; color: #ffffff; }
     .version-line { text-align: center; font-size: 11.5px; color: var(--text-muted); margin-top: 14px; }
     label.task-row { cursor: pointer; }
     button:disabled { opacity: 0.6; cursor: default; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      /* Tra nhanh (web/lab/quick.js) */
+    .quick-box { margin: 0 0 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-secondary); }
+    .quick-box > summary { cursor: pointer; padding: 12px 14px; font-weight: 700; font-size: 14px; min-height: 44px; box-sizing: border-box; }
+    .quick-hint { padding: 0 14px 6px; font-size: 13px; color: var(--text-muted); }
+    .quick-list { display: flex; flex-direction: column; gap: 6px; padding: 0 10px 10px; max-height: 260px; overflow-y: auto; }
+    .quick-item { text-align: left; padding: 11px 12px; min-height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; }
+
+    /* ===== Chế độ công trường (state.siteMode → <html data-site="1">) =====
+       Dùng ngoài nắng, một tay, đeo găng: chữ to hơn ~2 px, tương phản cao, mọi vùng bấm ≥ 48 px. */
+    [data-site="1"] {
+      --bg: #ffffff; --bg-secondary: #ffffff; --bg-tertiary: #d4d4d8;
+      --text: #000000; --text-muted: #1f1f23; --border: #52525b;
+      --danger: #b91c1c; --warn: #92400e; --success: #166534;
+      --danger-ink: #991b1b; --warn-ink: #78350f; --success-ink: #14532d;
+      --shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    }
+    [data-site="1"][data-theme="dark"] {
+      --bg: #000000; --bg-secondary: #000000; --bg-tertiary: #3f3f46;
+      --text: #ffffff; --text-muted: #ececef; --border: #a1a1aa;
+      --danger: #fca5a5; --warn: #fcd34d; --success: #86efac;
+      --danger-ink: #fecaca; --warn-ink: #fde68a; --success-ink: #bbf7d0;
+    }
+    [data-site="1"] body { font-size: 18px; line-height: 1.5; }
+    /* Khung rõ ràng thay cho nền xám nhạt */
+    [data-site="1"] .card, [data-site="1"] .box, [data-site="1"] .tool, [data-site="1"] .tool-res, [data-site="1"] .res-table,
+    [data-site="1"] .task-row, [data-site="1"] .pu-row, [data-site="1"] .qc-display, [data-site="1"] .seg, [data-site="1"] .msg.bot,
+    [data-site="1"] .sponsor-card, [data-site="1"] .lib-row, [data-site="1"] .lib-pal, [data-site="1"] .lib-sw { border-width: 2px; }
+    [data-site="1"] .input, [data-site="1"] select, [data-site="1"] textarea, [data-site="1"] .search-box { border-width: 2px; min-height: 50px; }
+    [data-site="1"] textarea { min-height: 120px; }
+    [data-site="1"] .chip, [data-site="1"] .secondary-btn, [data-site="1"] .pill-btn, [data-site="1"] .icon-btn,
+    [data-site="1"] .qc-key, [data-site="1"] .fab-sec, [data-site="1"] .sign-btn { border-width: 2px; }
+    [data-site="1"] .sheet-head { border-bottom-width: 2px; }
+    [data-site="1"] .res-row, [data-site="1"] .qc-hrow { border-bottom: 1px solid var(--border); }
+    /* Cỡ chữ */
+    [data-site="1"] .brand h1 { font-size: 21px; }
+    [data-site="1"] .sheet-title { font-size: 21px; }
+    [data-site="1"] .card-title { font-size: 19px; }
+    [data-site="1"] .card-meta, [data-site="1"] .progress-text, [data-site="1"] .pu-count, [data-site="1"] .pu-meta { font-size: 15px; }
+    [data-site="1"] .card-summary, [data-site="1"] .msg, [data-site="1"] .qc-hrow, [data-site="1"] .res-row, [data-site="1"] .tool-res .res-row,
+    [data-site="1"] .pu-row, [data-site="1"] .raw-text, [data-site="1"] .lib-row-name { font-size: 16px; }
+    [data-site="1"] .field label { font-size: 15px; color: var(--text); }
+    [data-site="1"] .box-title, [data-site="1"] .pu-group, [data-site="1"] .lib-group { font-size: 14px; color: var(--text); }
+    [data-site="1"] .disclaimer, [data-site="1"] .tool-ref, [data-site="1"] .version-line, [data-site="1"] .thumb-name,
+    [data-site="1"] .tool > summary .tool-sub, [data-site="1"] .lib-row-sub, [data-site="1"] .lib-row-val, [data-site="1"] .lib-sw-txt { font-size: 14px; }
+    [data-site="1"] .tool > summary { font-size: 17px; min-height: 56px; }
+    [data-site="1"] .tool-status, [data-site="1"] .toast, [data-site="1"] .drop-zone { font-size: 15.5px; }
+    [data-site="1"] .tag-chot, [data-site="1"] .tag-vuong, [data-site="1"] .pu-st, [data-site="1"] .ai-tag, [data-site="1"] .lib-tag { font-size: 13px; }
+    [data-site="1"] .lib-pal-c span, [data-site="1"] .lib-pal-c b { font-size: 12px; }
+    [data-site="1"] .qc-expr { font-size: 20px; }
+    [data-site="1"] .qc-result { font-size: 42px; }
+    [data-site="1"] #calcSlopeResult, [data-site="1"] #calcClearanceResult, [data-site="1"] #authStatusBox,
+    [data-site="1"] #planDescText, [data-site="1"] #kbSummaryCount, [data-site="1"] #installHint > div,
+    [data-site="1"] #siteHint > div, [data-site="1"] #paywallModal li { font-size: 16px !important; }
+    /* Vùng bấm ≥ 48 px */
+    [data-site="1"] .chip { min-height: 48px; padding: 10px 16px; font-size: 15.5px; }
+    [data-site="1"] .primary-btn, [data-site="1"] .secondary-btn, [data-site="1"] .danger-btn { min-height: 50px; font-size: 16px !important; padding-left: 16px !important; padding-right: 16px !important; }
+    [data-site="1"] .pill-btn { height: 46px; min-height: 46px; font-size: 14.5px; padding: 0 14px; }
+    [data-site="1"] header .pill-btn { padding: 0 12px; }
+    [data-site="1"] .icon-btn { width: 46px; height: 46px; }
+    [data-site="1"] .icon-btn svg { width: 20px; height: 20px; }
+    [data-site="1"] .seg-btn { height: 48px; font-size: 16px; }
+    [data-site="1"] .seg-btn.active { background: var(--accent); color: var(--accent-fg); }
+    [data-site="1"] .fab { height: 54px; font-size: 16px; padding: 0 18px; }
+    [data-site="1"] .qc-key { height: 66px; font-size: 26px; }
+    [data-site="1"] .qc-key.op, [data-site="1"] .qc-key.eq { font-size: 29px; }
+    [data-site="1"] .qc-back { width: 52px; height: 48px; }
+    [data-site="1"] .qc-hrow, [data-site="1"] .res-row { min-height: 48px; align-items: center; }
+    [data-site="1"] .task-row, [data-site="1"] .pu-row { min-height: 52px; font-size: 16px; }
+    [data-site="1"] input[type="checkbox"] { width: 24px; height: 24px; flex-shrink: 0; }
+    [data-site="1"] .pu-st { min-height: 44px; min-width: 92px; }
+    [data-site="1"] .pu-del { min-width: 44px; height: 44px; font-size: 18px; }
+    [data-site="1"] .thumb-pen { width: 28px; height: 28px; }
+    [data-site="1"] .badge { font-size: 12px; padding: 5px 9px; }
+    [data-site="1"] .sign-btn { min-width: 52px; font-size: 24px; }
+    [data-site="1"] .lib-row { min-height: 52px; }
+    [data-site="1"] a.legal-privacy, [data-site="1"] a.legal-terms { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; }
+    [data-site="1"] .ann-pill, [data-site="1"] .ann-save, [data-site="1"] .ann-act { height: 48px; font-size: 16px; }
+    [data-site="1"] .ann-input input, [data-site="1"] .ann-input .ann-ok { height: 50px; }
+    [data-site="1"] .badge { position: relative; }
+    [data-site="1"] .badge::after { content: ""; position: absolute; inset: -10px -4px; } /* vùng bấm ≥ 44 px, giữ nguyên hình */
+    @media (max-width: 480px) {
+      [data-site="1"] #authHeaderLabel { display: none; }
+      [data-site="1"] header .pill-btn { width: 46px; padding: 0; justify-content: center; }
+      [data-site="1"] .brand { min-width: 0; }
+      [data-site="1"] .brand-logo { display: none; }
+    }
+    @media (max-width: 380px) { [data-site="1"] .qc-key { height: 58px; } }
+    @media (max-width: 420px) {
+      [data-site="1"] .fab { padding: 0 14px; gap: 6px; }
+      [data-site="1"] .app-shell { padding-bottom: calc(150px + var(--safe-bottom)); }
+    }
+
+    /* Công tắc bật/tắt (Cài đặt) */
+    .switch-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 0 12px; }
+    .switch-row .sw-text { flex: 1; min-width: 0; }
+    .switch-row .sw-title { font-size: 14.5px; font-weight: 650; }
+    .switch-row .sw-desc { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+    [data-site="1"] .switch-row .sw-title { font-size: 17px; }
+    [data-site="1"] .switch-row .sw-desc { font-size: 15px; }
+    .switch {
+      position: relative; flex-shrink: 0; width: 56px; height: 34px; border-radius: 999px;
+      background: var(--bg-tertiary); border: 1px solid var(--border); transition: background 0.15s;
+    }
+    .switch::after {
+      content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%;
+      background: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); transition: transform 0.15s;
+    }
+    .switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+    .switch[aria-checked="true"]::after { transform: translateX(22px); background: var(--accent-fg); }
+    [data-site="1"] .switch { width: 68px; height: 44px; border-width: 2px; }
+    [data-site="1"] .switch::after { top: 4px; left: 4px; width: 32px; height: 32px; }
+    [data-site="1"] .switch[aria-checked="true"]::after { transform: translateX(24px); }
   </style>
 </head>
 <body>
@@ -386,8 +534,24 @@
 
     <input type="search" class="search-box" id="searchInput" data-i18n-ph="search.ph" />
     <div class="box" id="installHint" hidden style="display:flex; gap:10px; align-items:flex-start;">
-      <div style="flex:1; font-size:13px; line-height:1.5;"><b data-i18n="ins.title"></b><br /><span data-i18n="ins.body"></span></div>
+      <div style="flex:1; font-size:13px; line-height:1.5;"><b data-i18n="ins.title"></b><br /><span data-i18n="ins.body"></span><br /><b style="color:var(--warn);" data-i18n="ins.warn"></b></div>
       <button class="pill-btn" id="btnInstallHintClose" data-i18n="common.close"></button>
+    </div>
+    <!-- Nhắc sao lưu (renderBackupBanner) -->
+    <div class="box" id="backupBanner" hidden style="border-color:color-mix(in srgb, var(--warn) 45%, var(--border));">
+      <div style="font-size:13.5px; line-height:1.5;"><b id="backupBannerText"></b></div>
+      <div style="font-size:12.5px; line-height:1.45; color:var(--text-muted); margin:4px 0 10px;" id="backupBannerWhere"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="primary-btn" id="btnBackupNow" style="flex:1;" data-i18n="bk.now"></button>
+        <button class="secondary-btn" id="btnBackupLater" data-i18n="bk.later"></button>
+      </div>
+    </div>
+    <div class="box" id="siteHint" hidden style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <div style="flex:1 1 200px; font-size:13.5px; line-height:1.5;"><b data-i18n="site.hintTitle"></b><br /><span data-i18n="site.hintBody"></span></div>
+      <div style="display:flex; gap:8px;">
+        <button class="primary-btn" id="btnSiteHintOn" type="button" data-i18n="site.hintOn"></button>
+        <button class="secondary-btn" id="btnSiteHintClose" type="button" data-i18n="common.close"></button>
+      </div>
     </div>
     <div class="chip-row" id="contextChips"></div>
     <div class="chip-row" id="projectChips" hidden></div>
@@ -511,26 +675,30 @@
           <div class="field">
             <label for="calcPipeDia" data-i18n="calc.dia"></label>
             <select id="calcPipeDia">
-              <option value="110">DN110 (i min 2.0%)</option>
-              <option value="150">DN150 (i min 1.2%)</option>
-              <option value="200">DN200 (i min 0.8%)</option>
-              <option value="300">DN300 (i min 0.5%)</option>
-              <option value="400">DN400 (i min 0.4%)</option>
+              <optgroup id="calcPipeGrpIn" label="Trong nhà">
+                <option value="110">DN110 · i ≥ 2%</option>
+                <option value="150">DN150 · i ≥ 1.2%</option>
+              </optgroup>
+              <optgroup id="calcPipeGrpOut" label="Ngoài nhà">
+                <option value="200">DN200 · i ≥ 0.8%</option>
+                <option value="300">DN300 · i ≥ 0.5%</option>
+                <option value="400">DN400 · i ≥ 0.4%</option>
+              </optgroup>
             </select>
           </div>
           <div class="field">
             <label for="calcPipeLen" data-i18n="calc.len"></label>
-            <input class="input" type="number" id="calcPipeLen" value="25" step="0.5" inputmode="decimal" />
+            <input class="input" type="text" id="calcPipeLen" value="25" inputmode="decimal" autocomplete="off" />
           </div>
         </div>
         <div class="grid-2">
           <div class="field">
             <label for="calcPipeSlope" data-i18n="calc.slope"></label>
-            <input class="input" type="number" id="calcPipeSlope" value="2.0" step="0.1" inputmode="decimal" />
+            <input class="input" type="text" id="calcPipeSlope" value="2.0" inputmode="decimal" autocomplete="off" />
           </div>
           <div class="field">
             <label for="calcStartElev" data-i18n="calc.startElev"></label>
-            <input class="input" type="number" id="calcStartElev" value="-0.45" step="0.01" />
+            <input class="input" type="text" id="calcStartElev" value="-0.45" inputmode="decimal" autocomplete="off" data-signed="1" />
           </div>
         </div>
         <div id="calcSlopeResult" style="font-size:13.5px; margin-bottom:10px;"></div>
@@ -545,21 +713,21 @@
         <div class="grid-2">
           <div class="field">
             <label for="calcBeamBottom" data-i18n="calc.beam"></label>
-            <input class="input" type="number" id="calcBeamBottom" value="3.10" step="0.01" />
+            <input class="input" type="text" id="calcBeamBottom" value="3.10" inputmode="decimal" autocomplete="off" data-signed="1" />
           </div>
           <div class="field">
             <label for="calcMepHeight" data-i18n="calc.mep"></label>
-            <input class="input" type="number" id="calcMepHeight" value="0.32" step="0.01" inputmode="decimal" />
+            <input class="input" type="text" id="calcMepHeight" value="0.32" inputmode="decimal" autocomplete="off" />
           </div>
         </div>
         <div class="grid-2">
           <div class="field">
             <label for="calcCeilingThick" data-i18n="calc.ceil"></label>
-            <input class="input" type="number" id="calcCeilingThick" value="0.08" step="0.01" inputmode="decimal" />
+            <input class="input" type="text" id="calcCeilingThick" value="0.08" inputmode="decimal" autocomplete="off" />
           </div>
           <div class="field">
             <label for="calcMinClearance" data-i18n="calc.req"></label>
-            <input class="input" type="number" id="calcMinClearance" value="2.65" step="0.05" inputmode="decimal" />
+            <input class="input" type="text" id="calcMinClearance" value="2.65" inputmode="decimal" autocomplete="off" />
           </div>
         </div>
         <div id="calcClearanceResult" style="font-size:13.5px; margin-bottom:10px;"></div>
@@ -666,6 +834,11 @@
         <button class="chip" data-quick="checklist" data-i18n="ai.qChecklist"></button>
         <button class="chip" data-quick="fire" data-i18n="ai.qFire"></button>
       </div>
+      <details class="quick-box" id="kbQuickBox">
+        <summary id="kbQuickSummary"></summary>
+        <div class="quick-hint" data-i18n="qk.hint"></div>
+        <div class="quick-list" id="kbQuickList"></div>
+      </details>
       <div class="chat-log" id="aiChatLog"></div>
       <div style="display:flex; gap:8px;">
         <input class="input" id="aiQuestionInput" data-i18n-ph="ai.ph" />
@@ -686,6 +859,18 @@
       <div class="box">
         <div class="box-title" data-i18n="auth.status"></div>
         <div id="authStatusBox" style="font-size:13.5px;"></div>
+      </div>
+      <div class="box">
+        <div class="box-title" data-i18n="bk.title"></div>
+        <div style="font-size:13.5px; margin-bottom:4px;" id="backupStatusText"></div>
+        <div style="font-size:12.5px; line-height:1.45; color:var(--text-muted); margin-bottom:10px;" id="backupWhereText"></div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button class="primary-btn" id="btnBackupData" style="width:100%;" data-i18n="bk.now"></button>
+          <label class="secondary-btn" style="cursor:pointer; width:100%; display:flex; align-items:center; justify-content:center;">
+            <span data-i18n="bk.restore"></span>
+            <input type="file" id="restoreFileInputData" accept=".json,application/json" hidden />
+          </label>
+        </div>
       </div>
       <div style="display:flex; flex-direction:column; gap:10px;">
         <button class="danger-btn" id="btnDeleteAccount" style="width:100%;" data-i18n="auth.delete"></button>
@@ -711,6 +896,20 @@
 
       <div class="box">
         <div class="box-title" data-i18n="set.appearance"></div>
+        <div class="switch-row">
+          <div class="sw-text">
+            <div class="sw-title" id="setSiteModeLabel" data-i18n="site.title"></div>
+            <div class="sw-desc" data-i18n="site.desc"></div>
+          </div>
+          <button class="switch" id="setSiteMode" type="button" role="switch" aria-checked="false" aria-labelledby="setSiteModeLabel"></button>
+        </div>
+        <div class="field">
+          <label data-i18n="set.theme"></label>
+          <div class="seg" id="setThemeSeg" style="margin-bottom:0;">
+            <button class="seg-btn" type="button" data-theme-val="light" data-i18n="set.themeLight"></button>
+            <button class="seg-btn" type="button" data-theme-val="dark" data-i18n="set.themeDark"></button>
+          </div>
+        </div>
         <div class="grid-2">
           <div class="field">
             <label for="setLang" data-i18n="set.lang"></label>
@@ -884,6 +1083,7 @@
   <script src="./lab/annotate.js"></script>
   <script src="./lab/library.js"></script>
   <script src="./lab/forms.js"></script>
+  <script src="./lab/quick.js"></script>
 
   <script>
     /* ===================== ĐA NGÔN NGỮ (VI / EN) =====================
@@ -905,12 +1105,12 @@
         "auth.account": "Dữ liệu",
         "hdr.theme": "Giao diện Sáng / Tối",
         "hdr.settings": "Cài đặt",
-        "search.ph": "Tìm dự án, bộ môn, biên bản họp, quy chuẩn...",
+        "search.ph": "Tìm dự án, bộ môn, biên bản, quy chuẩn...",
         "fab.calc": "Tính toán",
         "fab.lookup": "Tra cứu",
         "look.kb": "Quy chuẩn & hỏi đáp",
         "look.lib": "Thư viện KTS",
-        "fab.note": "Note",
+        "fab.note": "Ghi chú",
 
         "disc.general": "Tổng hợp dự án",
         "disc.arch": "Kiến trúc (KTS)",
@@ -924,7 +1124,7 @@
         "ctx.press": "Họp báo",
         "ctx.photo": "Ảnh",
 
-        "list.empty": "Chưa có Note phù hợp. Bấm <strong>+ Note</strong> để tạo biên bản mới.",
+        "list.empty": "Chưa có ghi chú phù hợp. Bấm <strong>+ Ghi chú</strong> để tạo biên bản mới.",
         "list.photos.one": "{n} ảnh",
         "list.photos.other": "{n} ảnh",
         "list.pinned": "Đã ghim",
@@ -933,7 +1133,7 @@
         "sp.removePro": "Tắt với Pro",
         "sp.cta": "Xem thông số kỹ thuật",
 
-        "create.title": "Tạo Note & Tóm tắt Họp / Hiện trường",
+        "create.title": "Tạo ghi chú & Tóm tắt Họp / Hiện trường",
         "create.drop": "Chọn hoặc kéo thả file ghi âm (<strong>.m4a, .mp3, .wav</strong>), tài liệu (<strong>PDF, Word .docx, Excel, .csv, .txt</strong>) hoặc ảnh hiện trường",
         "create.sources": "Tài liệu đã nạp: {list}",
         "create.discipline": "Bộ môn",
@@ -950,10 +1150,10 @@
         "create.transcribing": "Đang bóc băng...",
         "create.submit": "Tóm tắt & Lập kế hoạch (Đối chiếu QCVN/TCVN)",
         "create.analyzing": "Đang phân tích bằng AI...",
-        "create.quotaPro": "Gói PRO • Không giới hạn Note • Tối đa 6 ảnh/Note",
-        "create.quotaFree": "Gói FREE ({n}/10 Note) • Tối đa 2 ảnh/Note",
-        "create.limit": "Gói Free tối đa 10 Note.",
-        "create.photoLimit": "Đã đạt tối đa {max} ảnh cho Note này.",
+        "create.quotaPro": "Gói PRO • Không giới hạn ghi chú • Tối đa 6 ảnh/ghi chú",
+        "create.quotaFree": "Gói FREE ({n}/10 ghi chú) • Tối đa 2 ảnh/ghi chú",
+        "create.limit": "Gói Free tối đa 10 ghi chú.",
+        "create.photoLimit": "Đã đạt tối đa {max} ảnh cho ghi chú này.",
         "create.textLoaded": "Đã nạp văn bản từ {f}",
         "create.audioInfo": "Tệp ghi âm đính kèm: {f} ({mb} MB)",
         "create.audioReceived": "Đã nhận tệp ghi âm {f}",
@@ -964,31 +1164,36 @@
         "create.whisperNet": "Không kết nối được máy chủ bóc băng.",
         "create.noSpeech": "Thiết bị này chưa hỗ trợ đọc chính tả trực tiếp.",
         "create.empty": "Vui lòng nhập nội dung, chọn tệp ghi âm/văn bản hoặc ảnh.",
-        "create.saved": "Đã tóm tắt và lưu Note.",
+        "create.saved": "Đã tóm tắt và lưu ghi chú.",
 
+        "create.savedLocal": "Đã lưu. Nội dung được tách ý theo từ khóa (chưa dùng AI).",
         "parse.audioNote": "Bản ghi âm cuộc họp: {f}",
         "parse.step1": "Triển khai xử lý ({d})",
         "parse.step2": "Đối chiếu quy chuẩn & pháp luật VN ({date})",
         "parse.checkStd": "Đối chiếu {code}",
 
         "calc.title": "Tính toán Hiện trường (MEP & Kết cấu)",
-        "calc.slopeTitle": "Độ dốc & chênh cao tuyến ống thoát nước (QCVN 07:2023/BXD)",
+        "calc.slopeTitle": "Độ dốc & chênh cao tuyến ống thoát nước",
+        "calc.grpIn": "Trong nhà",
+        "calc.grpOut": "Ngoài nhà",
+        "calc.slopeBasisIn": "Ống trong nhà: đối chiếu TCVN 4474:1987 (Thoát nước bên trong). Mức i ở đây là giá trị thông dụng để kiểm tra nhanh, cần kỹ sư MEP xác nhận.",
+        "calc.slopeBasisOut": "Cống ngoài nhà: đối chiếu TCVN 7957:2023, độ dốc chọn theo vận tốc tối thiểu và độ đầy. Mức i ở đây là giá trị thông dụng để kiểm tra nhanh.",
         "calc.dia": "Đường kính ống (mm)",
         "calc.len": "Chiều dài tuyến ống L (m)",
         "calc.slope": "Độ dốc thiết kế i (%)",
         "calc.startElev": "Cao độ đáy đầu tuyến (m)",
-        "calc.saveSlope": "Lưu kết quả độ dốc thành Note",
+        "calc.saveSlope": "Lưu kết quả độ dốc thành ghi chú",
         "calc.clrTitle": "Kiểm tra cao độ thông thủy dầm – trần – MEP",
         "calc.beam": "Cao độ đáy dầm / sàn trên (m)",
         "calc.mep": "Chiều cao ống MEP + bảo ôn (m)",
         "calc.ceil": "Hệ khung & tấm trần (m)",
         "calc.req": "Thông thủy yêu cầu (m)",
-        "calc.saveClr": "Lưu kiểm tra thông thủy thành Note",
+        "calc.saveClr": "Lưu kiểm tra thông thủy thành ghi chú",
         "calc.errSlope": "Chiều dài tuyến ống và độ dốc phải là số ≥ 0.",
         "calc.drop": "Chênh cao tuyến ống (ΔH)",
         "calc.endElev": "Cao độ đáy cuối tuyến",
-        "calc.slopeOk": "Đạt độ dốc tối thiểu QCVN 07:2023/BXD (≥ {min}%)",
-        "calc.slopeWarn": "Cảnh báo: Độ dốc nhỏ hơn mức khuyến nghị QCVN 07:2023/BXD (≥ {min}%)",
+        "calc.slopeOk": "Đạt mức khuyến nghị (i ≥ {min}%)",
+        "calc.slopeWarn": "Cảnh báo: độ dốc thấp hơn mức khuyến nghị (i ≥ {min}%)",
         "calc.errClr": "Chiều cao MEP, hệ trần và thông thủy yêu cầu phải là số ≥ 0.",
         "calc.clear": "Cao độ thông thủy hoàn thiện",
         "calc.clrOk": "Đạt yêu cầu thông thủy (dư +{mm} mm)",
@@ -997,12 +1202,12 @@
         "calc.n.slopeProject": "Tính toán tuyến ống",
         "calc.n.slopeSum1": "Ống DN{dia}, dài {len}m, độ dốc i={slope}%, chênh cao ΔH = {drop}m.",
         "calc.n.slopeSum2": "Cao độ đầu tuyến {start}m → Cao độ cuối tuyến {end}m.",
-        "calc.n.slopeOk": "Đạt chuẩn độ dốc tối thiểu QCVN 07:2023/BXD (≥ {min}%).",
-        "calc.n.slopeFail": "Cần tăng độ dốc đạt tối thiểu {min}% theo QCVN 07:2023/BXD.",
+        "calc.n.slopeOk": "Đạt mức độ dốc khuyến nghị i ≥ {min}% (đối chiếu {basis}).",
+        "calc.n.slopeFail": "Cần tăng độ dốc lên tối thiểu {min}% (mức khuyến nghị; đối chiếu {basis}).",
         "calc.n.slopeStep": "Kiểm tra cao độ hố ga đấu nối",
         "calc.n.slopeStepDetail": "Đảm bảo đáy hố ga thấp hơn cao độ cuối tuyến {end}m.",
         "calc.n.slopeTask": "Xác nhận cao độ hố ga đấu nối ({end}m)",
-        "calc.n.slopeSaved": "Đã lưu kết quả tính độ dốc thành Note.",
+        "calc.n.slopeSaved": "Đã lưu kết quả tính độ dốc thành ghi chú.",
         "calc.n.clrTitle": "Kiểm tra thông thủy trần ({clear}m / yêu cầu {req}m)",
         "calc.n.clrProject": "Phối hợp trần – MEP",
         "calc.n.clrSum": "Đáy dầm {beam}m, không gian MEP {mep}m, trần {ceil}m → Thông thủy {clear}m.",
@@ -1012,7 +1217,7 @@
         "calc.n.clrStep": "Chốt cao độ trần hoàn thiện",
         "calc.n.clrStepDetail": "Cập nhật mặt cắt phối hợp MEP – Kết cấu.",
         "calc.n.clrTask": "Đối chiếu mặt cắt trần – dầm với bộ môn MEP",
-        "calc.n.clrSaved": "Đã lưu kiểm tra thông thủy thành Note.",
+        "calc.n.clrSaved": "Đã lưu kiểm tra thông thủy thành ghi chú.",
 
         "detail.pin": "Ghim",
         "detail.unpin": "Bỏ ghim",
@@ -1047,9 +1252,9 @@
         "detail.raw": "Nội dung gốc & tài liệu nạp vào",
         "detail.expand": "Xem đầy đủ",
         "detail.collapse": "Thu gọn",
-        "detail.delete": "Xóa Note",
+        "detail.delete": "Xóa ghi chú",
         "detail.deleteConfirm": "Bấm lần nữa để xóa",
-        "detail.deleted": "Đã xóa Note.",
+        "detail.deleted": "Đã xóa ghi chú.",
         "detail.mdSaved": "Đã tải biên bản Markdown (.md).",
         "detail.copied": "Đã sao chép biên bản vào bộ nhớ tạm.",
         "tag.decision": "CHỐT",
@@ -1078,13 +1283,13 @@
         "ai.ph": "Hỏi kỹ thuật hoặc nhập tên QCVN, TCVN, Luật...",
         "ai.send": "Tra cứu",
         "ai.disclaimer": "Cơ sở dữ liệu Luật, Nghị định, Thông tư, Quyết định, QCVN & TCVN Việt Nam được rà soát đến {date}, chỉ mang tính tham chiếu kỹ thuật. Vui lòng kiểm tra toàn văn văn bản gốc khi lập hồ sơ. Câu trả lời gắn nhãn AI do trí tuệ nhân tạo tạo ra, có thể sai số hiệu hoặc số liệu — chỉ để tham khảo, luôn đối chiếu văn bản gốc và ý kiến chuyên môn trước khi áp dụng.",
-        "ai.greeting": "Hỏi bất kỳ câu hỏi kỹ thuật xây dựng nào (kiến trúc, kết cấu, MEP, PCCC, thi công, pháp lý). Có thể chọn nhóm văn bản bên trên để xem nhanh Luật, Nghị định, QCVN, TCVN.",
+        "ai.greeting": "Hỏi con số hay quy định cần tra (vd: \"lan can chung cư\", \"ram dốc\", \"hoạt tải sàn\"), hoặc mở Tra nhanh bên dưới. Chọn nhóm văn bản bên trên để xem Luật, Nghị định, QCVN, TCVN đang hiện hành. Khi bật AI, có thể hỏi tự do mọi câu hỏi kỹ thuật.",
         "ai.openTasks": "Các đầu việc chưa hoàn thành:",
         "ai.allDone": "Tất cả đầu việc hiện tại đã hoàn thành.",
-        "ai.noAi": "AI chưa được kích hoạt. Đang hiển thị văn bản khớp trong cơ sở dữ liệu:",
+        "ai.noAi": "AI chưa bật. Kết quả lấy từ dữ liệu có sẵn trong app:",
         "ai.offline": "Không kết nối được AI lúc này. Hiển thị văn bản khớp trong cơ sở dữ liệu:",
         "ai.noMatch": "Chưa tìm thấy văn bản khớp chính xác với câu hỏi. Gợi ý gần nhất theo bộ môn của bạn:",
-        "ai.checklist": "Checklist phối hợp hiện trường:\n1. Cao độ thông thủy & dầm (TCVN 5574 / QCVN 06)\n2. Vị trí, kích thước sleeve & chèn ngăn cháy lan (QCVN 06:2022/BXD)\n3. Độ dốc thoát nước & cao độ đấu nối hố ga (QCVN 07:2023/BXD)",
+        "ai.checklist": "Checklist phối hợp hiện trường:\n1. Cao độ thông thủy & dầm (TCVN 5574 / QCVN 06)\n2. Vị trí, kích thước sleeve & chèn ngăn cháy lan (QCVN 06:2022/BXD)\n3. Độ dốc ống thoát nước trong nhà (TCVN 4474:1987) & cao độ đấu nối hố ga ngoài nhà (QCVN 07:2023/BXD + SĐ1:2025)",
         "ai.tag": "AI",
 
         "kb.verified": "✓",
@@ -1113,17 +1318,44 @@
         "set.lang": "Ngôn ngữ ứng dụng",
         "set.voiceLang": "Ngôn ngữ ghi âm & bóc băng",
         "set.accent": "Màu chủ đạo",
+        "set.theme": "Giao diện",
+        "set.themeLight": "Sáng",
+        "set.themeDark": "Tối",
+        "site.title": "Chế độ công trường",
+        "site.desc": "Chữ to, tương phản cao, nút bấm lớn: dễ đọc ngoài nắng, dễ bấm bằng một tay hoặc khi đeo găng.",
+        "site.on": "Đã bật Chế độ công trường.",
+        "site.off": "Đã tắt Chế độ công trường.",
+        "site.hintTitle": "Đang ở ngoài công trường?",
+        "site.hintBody": "Bật Chế độ công trường để chữ to, nút lớn, dễ đọc dưới nắng. Đổi lại bất cứ lúc nào trong Cài đặt.",
+        "site.hintOn": "Bật ngay",
+        "num.sign": "Đổi dấu âm / dương",
         "set.defaultDisc": "Bộ môn mặc định",
         "accent.charcoal": "Đen tối giản",
         "accent.cobalt": "Xanh kỹ thuật",
         "accent.forest": "Xanh rừng",
         "accent.terracotta": "Cam đất",
         "set.plan": "Gói Plumbiqo Pro",
-        "set.planPro": "Đang dùng Plumbiqo PRO (không giới hạn Note, 6 ảnh/Note)",
-        "set.planFree": "Đang dùng bản FREE (tối đa 10 Note, 2 ảnh/Note)",
-        "set.planWeb": "Bản dùng thử trên web: mở sẵn đầy đủ tính năng Pro, miễn phí (không giới hạn Note, 6 ảnh/Note).",
+        "set.planPro": "Đang dùng Plumbiqo PRO (không giới hạn ghi chú, 6 ảnh/ghi chú)",
+        "set.planFree": "Đang dùng bản FREE (tối đa 10 ghi chú, 2 ảnh/ghi chú)",
+        "set.planWeb": "Bản thử nghiệm trên web: miễn phí đầy đủ tính năng Pro (không giới hạn ghi chú, 6 ảnh/ghi chú) cho tới khi app có trên App Store. Khi đó bản web sẽ về mức Free (10 ghi chú, 2 ảnh/ghi chú); nhớ sao lưu để chuyển dữ liệu sang app.",
         "ins.title": "Cài Plumbiqo lên iPhone",
         "ins.body": "Trong Safari, bấm nút Chia sẻ (ô vuông có mũi tên lên), chọn \"Thêm vào MH chính\" rồi bấm Thêm. App sẽ mở toàn màn hình và dùng được khi không có mạng.",
+        "ins.warn": "Lưu ý: nếu không \"Thêm vào MH chính\", Safari có thể tự xóa ghi chú và ảnh khi bạn không mở trang này 7 ngày.",
+        "bk.title": "Sao lưu & khôi phục",
+        "bk.now": "Sao lưu ngay",
+        "bk.later": "Để sau",
+        "bk.restore": "Khôi phục từ tệp sao lưu",
+        "bk.bannerDays": "Đã {d} ngày chưa sao lưu. Nếu mất hoặc đổi máy, ghi chú và ảnh sẽ mất theo.",
+        "bk.bannerNever.one": "Bạn chưa sao lưu lần nào. Nếu mất hoặc đổi máy, {n} ghi chú và ảnh sẽ mất theo.",
+        "bk.bannerNever.other": "Bạn chưa sao lưu lần nào. Nếu mất hoặc đổi máy, {n} ghi chú và ảnh sẽ mất theo.",
+        "bk.whereIos": "Bấm Sao lưu ngay → chọn \"Lưu vào Tệp\" → iCloud Drive. Đổi máy thì mở lại tệp này bằng nút Khôi phục.",
+        "bk.whereWeb": "Tệp .json (gồm cả ảnh) sẽ được tải về máy. Nên chép vào iCloud Drive hoặc Google Drive để giữ an toàn.",
+        "bk.statusNever": "Chưa sao lưu lần nào.",
+        "bk.statusToday": "Sao lưu gần nhất: hôm nay ({when}).",
+        "bk.statusDays": "Sao lưu gần nhất: {d} ngày trước ({when}).",
+        "bk.doneWeb": "Đã tải tệp sao lưu {f}.",
+        "bk.doneIos": "Chọn \"Lưu vào Tệp\" → iCloud Drive để giữ tệp sao lưu an toàn.",
+        "save.failed": "Không lưu được dữ liệu — bộ nhớ máy có thể đã đầy. Hãy sao lưu và giải phóng dung lượng.",
         "set.legal": "Pháp lý & Quyền riêng tư",
         "legal.privacy": "Chính sách Quyền riêng tư",
         "legal.terms": "Điều khoản Sử dụng (EULA)",
@@ -1145,13 +1377,13 @@
         "set.adminPrompt": "Nhập mã truy cập quản trị nội dung tài trợ:",
         "set.adminWrong": "Sai mã truy cập.",
         "set.storage": "Lưu trữ ngoại tuyến & Sao lưu",
-        "set.storageStats.one": "Đang lưu {n} Note trên thiết bị.",
-        "set.storageStats.other": "Đang lưu {n} Note trên thiết bị.",
+        "set.storageStats.one": "Đang lưu {n} ghi chú trên thiết bị.",
+        "set.storageStats.other": "Đang lưu {n} ghi chú trên thiết bị.",
         "set.backup": "Xuất sao lưu (.json)",
         "set.restore": "Khôi phục (.json)",
         "set.backupDone": "Đã xuất tệp sao lưu (.json).",
-        "set.restored.one": "Đã khôi phục {n} Note.",
-        "set.restored.other": "Đã khôi phục {n} Note.",
+        "set.restored.one": "Đã khôi phục {n} ghi chú.",
+        "set.restored.other": "Đã khôi phục {n} ghi chú.",
         "set.restoreInvalid": "Tệp sao lưu không hợp lệ.",
         "set.restoreUnreadable": "Không đọc được tệp JSON.",
         "set.kb": "Cơ sở dữ liệu Pháp luật & Quy chuẩn VN ({date})",
@@ -1162,8 +1394,8 @@
 
         "pw.title": "Nâng cấp Plumbiqo Pro",
         "pw.lead": "Plumbiqo Pro gồm:",
-        "pw.b1": "Không giới hạn số lượng Note & biên bản cuộc họp",
-        "pw.b2": "Đính kèm tối đa 6 ảnh hiện trường mỗi Note (gói Free: 2 ảnh)",
+        "pw.b1": "Không giới hạn số lượng ghi chú & biên bản cuộc họp",
+        "pw.b2": "Đính kèm tối đa 6 ảnh hiện trường mỗi ghi chú (gói Free: 2 ảnh)",
         "pw.b3": "Hỗ trợ phát triển Plumbiqo",
         "pw.yearly": "Plumbiqo Pro Năm",
         "pw.yearlySave": "Plumbiqo Pro Năm (Tiết kiệm {p}%)",
@@ -1217,7 +1449,7 @@
         "auth.account": "Data",
         "hdr.theme": "Light / Dark mode",
         "hdr.settings": "Settings",
-        "search.ph": "Search projects, disciplines, meeting notes, codes...",
+        "search.ph": "Search projects, notes, codes...",
         "fab.calc": "Calculator",
         "fab.lookup": "Look up",
         "look.kb": "Codes & Q&A",
@@ -1278,29 +1510,34 @@
         "create.empty": "Add some text, an audio/text file or a photo first.",
         "create.saved": "Note summarised and saved.",
 
+        "create.savedLocal": "Saved. Points were split by keywords (no AI used).",
         "parse.audioNote": "Meeting recording: {f}",
         "parse.step1": "Follow-up actions ({d})",
         "parse.step2": "Check against Vietnamese codes & law ({date})",
         "parse.checkStd": "Check against {code}",
 
         "calc.title": "Site Calculators (MEP & Structure)",
-        "calc.slopeTitle": "Drainage pipe slope & level drop (QCVN 07:2023/BXD)",
+        "calc.slopeTitle": "Drainage pipe slope & level drop",
+        "calc.grpIn": "Inside buildings",
+        "calc.grpOut": "External",
+        "calc.slopeBasisIn": "Pipes inside buildings: check TCVN 4474:1987 (internal drainage). The i value here is a common quick-check value; have an MEP engineer confirm it.",
+        "calc.slopeBasisOut": "External sewers: check TCVN 7957:2023, where the gradient follows minimum velocity and fill ratio. The i value here is a common quick-check value.",
         "calc.dia": "Pipe diameter (mm)",
         "calc.len": "Pipe run length L (m)",
         "calc.slope": "Design slope i (%)",
         "calc.startElev": "Upstream invert level (m)",
-        "calc.saveSlope": "Save slope result as a Note",
+        "calc.saveSlope": "Save slope result as a note",
         "calc.clrTitle": "Clear height check: beam – ceiling – MEP",
         "calc.beam": "Beam soffit / slab above (m)",
         "calc.mep": "MEP depth incl. insulation (m)",
         "calc.ceil": "Ceiling grid & board (m)",
         "calc.req": "Required clear height (m)",
-        "calc.saveClr": "Save clear height check as a Note",
+        "calc.saveClr": "Save clear height check as a note",
         "calc.errSlope": "Pipe length and slope must be numbers ≥ 0.",
         "calc.drop": "Level drop (ΔH)",
         "calc.endElev": "Downstream invert level",
-        "calc.slopeOk": "Meets the QCVN 07:2023/BXD minimum slope (≥ {min}%)",
-        "calc.slopeWarn": "Warning: slope is below the QCVN 07:2023/BXD recommendation (≥ {min}%)",
+        "calc.slopeOk": "Meets the recommended slope (i ≥ {min}%)",
+        "calc.slopeWarn": "Warning: slope is below the recommended value (i ≥ {min}%)",
         "calc.errClr": "MEP depth, ceiling depth and required clear height must be numbers ≥ 0.",
         "calc.clear": "Finished clear height",
         "calc.clrOk": "Meets the required clear height (+{mm} mm spare)",
@@ -1309,12 +1546,12 @@
         "calc.n.slopeProject": "Pipe run calculation",
         "calc.n.slopeSum1": "DN{dia} pipe, {len} m long, slope i={slope}%, level drop ΔH = {drop} m.",
         "calc.n.slopeSum2": "Upstream invert {start} m → downstream invert {end} m.",
-        "calc.n.slopeOk": "Meets the QCVN 07:2023/BXD minimum slope (≥ {min}%).",
-        "calc.n.slopeFail": "Increase the slope to at least {min}% per QCVN 07:2023/BXD.",
+        "calc.n.slopeOk": "Meets the recommended slope i ≥ {min}% (check against {basis}).",
+        "calc.n.slopeFail": "Increase the slope to at least {min}% (recommended; check against {basis}).",
         "calc.n.slopeStep": "Check the connecting manhole level",
         "calc.n.slopeStepDetail": "Make sure the manhole invert is below the downstream invert of {end} m.",
         "calc.n.slopeTask": "Confirm the connecting manhole level ({end} m)",
-        "calc.n.slopeSaved": "Slope result saved as a Note.",
+        "calc.n.slopeSaved": "Slope result saved as a note.",
         "calc.n.clrTitle": "Ceiling clear height check ({clear} m / required {req} m)",
         "calc.n.clrProject": "Ceiling – MEP coordination",
         "calc.n.clrSum": "Beam soffit {beam} m, MEP zone {mep} m, ceiling {ceil} m → clear height {clear} m.",
@@ -1324,7 +1561,7 @@
         "calc.n.clrStep": "Confirm the finished ceiling level",
         "calc.n.clrStepDetail": "Update the MEP – structure coordination section.",
         "calc.n.clrTask": "Review the ceiling – beam section with the MEP team",
-        "calc.n.clrSaved": "Clear height check saved as a Note.",
+        "calc.n.clrSaved": "Clear height check saved as a note.",
 
         "detail.pin": "Pin",
         "detail.unpin": "Unpin",
@@ -1390,13 +1627,13 @@
         "ai.ph": "Ask a technical question or type QCVN, TCVN, law...",
         "ai.send": "Search",
         "ai.disclaimer": "Reference database of Vietnamese laws, decrees, circulars, decisions, QCVN and TCVN, reviewed on {date}. For technical reference only: always check the full official text before using it in submissions. Answers tagged AI are generated by artificial intelligence and may contain wrong document numbers or figures — for reference only; always verify against the original documents and professional judgment before applying.",
-        "ai.greeting": "Ask any construction technical question (architecture, structure, MEP, fire safety, site works, legal). You can also pick a document type above to browse Laws, Decrees, QCVN and TCVN.",
+        "ai.greeting": "Ask for a figure or rule (e.g. \"apartment balcony railing\", \"ramp\", \"floor live load\"), or open Quick facts below. Pick a document type above to browse current Laws, Decrees, QCVN and TCVN. With AI on, you can ask any technical question.",
         "ai.openTasks": "Open tasks:",
         "ai.allDone": "All current tasks are done.",
-        "ai.noAi": "AI is not enabled yet. Showing matching documents from the database:",
+        "ai.noAi": "AI is off. Results come from the data built into the app:",
         "ai.offline": "Cannot reach the AI right now. Showing matching documents from the database:",
         "ai.noMatch": "No document matches your question exactly. Closest suggestions for your discipline:",
-        "ai.checklist": "Site coordination checklist:\n1. Clear height & beams (TCVN 5574 / QCVN 06)\n2. Sleeve position, size & fire-stopping (QCVN 06:2022/BXD)\n3. Drainage slope & manhole connection levels (QCVN 07:2023/BXD)",
+        "ai.checklist": "Site coordination checklist:\n1. Clear height & beams (TCVN 5574 / QCVN 06)\n2. Sleeve position, size & fire-stopping (QCVN 06:2022/BXD)\n3. Indoor drain pipe gradients (TCVN 4474:1987) & external manhole connection levels (QCVN 07:2023/BXD + Amd 1:2025)",
         "ai.tag": "AI",
 
         "kb.verified": "✓",
@@ -1425,6 +1662,17 @@
         "set.lang": "App language",
         "set.voiceLang": "Dictation & transcription language",
         "set.accent": "Accent colour",
+        "set.theme": "Theme",
+        "set.themeLight": "Light",
+        "set.themeDark": "Dark",
+        "site.title": "Site mode",
+        "site.desc": "Larger text, high contrast and big buttons: easier to read in sunlight and to tap one-handed or with gloves.",
+        "site.on": "Site mode on.",
+        "site.off": "Site mode off.",
+        "site.hintTitle": "Working on site?",
+        "site.hintBody": "Turn on Site mode for larger text, bigger buttons and better readability in sunlight. You can change it any time in Settings.",
+        "site.hintOn": "Turn on",
+        "num.sign": "Toggle minus sign",
         "set.defaultDisc": "Default discipline",
         "accent.charcoal": "Minimal black",
         "accent.cobalt": "Technical blue",
@@ -1433,9 +1681,25 @@
         "set.plan": "Plumbiqo Pro plan",
         "set.planPro": "You're on Plumbiqo PRO (unlimited notes, 6 photos per note)",
         "set.planFree": "You're on the FREE plan (up to 10 notes, 2 photos per note)",
-        "set.planWeb": "Web trial: every Pro feature is unlocked for free (unlimited notes, 6 photos per note).",
+        "set.planWeb": "Web preview: every Pro feature is free (unlimited notes, 6 photos per note) until the app is on the App Store. After that the web version moves to the Free tier (10 notes, 2 photos per note); keep a backup to move your data to the app.",
         "ins.title": "Install Plumbiqo on your iPhone",
         "ins.body": "In Safari, tap the Share button (square with an up arrow), choose \"Add to Home Screen\", then tap Add. The app opens full screen and works offline.",
+        "ins.warn": "Note: without \"Add to Home Screen\", Safari may delete your notes and photos if you don't open this page for 7 days.",
+        "bk.title": "Backup & restore",
+        "bk.now": "Back up now",
+        "bk.later": "Later",
+        "bk.restore": "Restore from a backup file",
+        "bk.bannerDays": "No backup for {d} days. If your phone is lost or replaced, your notes and photos go with it.",
+        "bk.bannerNever.one": "You haven't backed up yet. If your phone is lost or replaced, {n} note and its photos go with it.",
+        "bk.bannerNever.other": "You haven't backed up yet. If your phone is lost or replaced, {n} notes and their photos go with it.",
+        "bk.whereIos": "Tap Back up now → choose \"Save to Files\" → iCloud Drive. On a new phone, open this file with Restore.",
+        "bk.whereWeb": "A .json file (photos included) will be downloaded. Copy it to iCloud Drive or Google Drive to keep it safe.",
+        "bk.statusNever": "Never backed up.",
+        "bk.statusToday": "Last backup: today ({when}).",
+        "bk.statusDays": "Last backup: {d} days ago ({when}).",
+        "bk.doneWeb": "Backup file {f} downloaded.",
+        "bk.doneIos": "Choose \"Save to Files\" → iCloud Drive to keep the backup safe.",
+        "save.failed": "Couldn't save your data — the device may be out of storage. Back up and free some space.",
         "set.legal": "Legal & Privacy",
         "legal.privacy": "Privacy Policy",
         "legal.terms": "Terms of Use (EULA)",
@@ -1556,7 +1820,7 @@
     /* IS_IOS_APP: nhận diện qua cầu nối WKWebView (message handler "plumbiqoBridge" do Swift đăng ký). */
     const IS_IOS_APP = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.plumbiqoBridge);
     function nativeBridge() { return (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.plumbiqoBridge) || null; }
-    const KB_LAST_REVIEWED = "01/12/2026"; // cập nhật mỗi khi rà soát lại VN_STANDARDS_KB bên dưới
+    const KB_LAST_REVIEWED = "03/12/2026"; // cập nhật mỗi khi rà soát lại VN_STANDARDS_KB bên dưới
     /* Điền địa chỉ Cloudflare Worker (vd. "https://plumbiqo-ai.ten-ban.workers.dev/v1") và mã truy cập sau khi triển khai proxy/,
        để mọi người dùng có AI mà không phải nhập gì. Để trống = AI tắt trừ khi người dùng tự nhập trong Cài đặt (bản web). */
     const DEFAULT_PROXY_URL = "";
@@ -1601,112 +1865,161 @@
     ];
 
     /* Cơ sở dữ liệu văn bản (song ngữ). verified:true = số hiệu/ngày hiệu lực đã đối chiếu nguồn ghi trong
-       `source` tại ngày KB_LAST_REVIEWED; verified:false = diễn đạt chung, KHÔNG tự thêm số hiệu chưa xác minh.
-       Lưu ý đã phát hiện: "Thông tư 46/2026/TT-BXD" là thông tư ban hành QCVN 01:2026/BXD (quy hoạch),
-       không phải thông tư định mức/chi phí. */
+       `source` tại ngày KB_LAST_REVIEWED; verified:false = chưa đối chiếu lần này, hiển thị nhãn "chưa xác minh".
+       Từ khóa phải là cụm chuyên ngành cụ thể (so khớp nguyên cụm): không dùng từ chung chung như "ống", "mái",
+       "điện", "dự án" — chúng làm văn bản không liên quan bị gắn vào ghi chú (bản đánh giá 03/12/2026).
+       Ghi chú cho người phát triển để trong chú thích này, KHÔNG để trong chuỗi hiển thị. */
     const VN_STANDARDS_KB = [
-      { category: "Luật", verified: false,
-        code: { vi: "Luật Xây dựng (hệ thống pháp luật hiện hành)", en: "Law on Construction (current legal framework)" },
-        effective: null,
+      { category: "Luật", verified: true, source: "thuvienphapluat.vn, moc.gov.vn — rà soát 03/12/2026",
+        code: { vi: "Luật Xây dựng số 135/2025/QH15 (thay Luật Xây dựng 2014, sửa đổi 2020)", en: "Construction Law No. 135/2025/QH15 (replaces the 2014 Construction Law, amended 2020)" },
+        effective: { vi: "Hiệu lực từ 01/7/2026", en: "In force from 01/07/2026" },
         domains: ["Tổng hợp dự án", "Kiến trúc (KTS)", "Kết cấu", "Hạ tầng", "MEP (Cơ điện)"],
-        keywords: ["giấy phép", "thiết kế", "thi công", "nghiệm thu", "giám sát", "dự án", "permit", "design", "construction", "acceptance", "supervision", "project"],
-        check: { vi: "Đối chiếu điều kiện khởi công, giấy phép xây dựng, thẩm định thiết kế và nghiệm thu hạng mục.", en: "Check commencement conditions, the construction permit, design appraisal and acceptance of works." } },
-      { category: "Luật", verified: true, source: "thuvienphapluat.vn, luatvietnam.vn, wiki.batdongsan.com.vn — tra cứu khi rà soát",
-        code: { vi: "Luật Quy hoạch đô thị và nông thôn số 47/2024/QH15 (hiệu lực 01/7/2025), sửa đổi bởi Luật số 144/2025/QH15 (hiệu lực 01/01/2026)", en: "Law on Urban and Rural Planning No. 47/2024/QH15 (effective 01/07/2025), amended by Law No. 144/2025/QH15 (effective 01/01/2026)" },
-        effective: { vi: "01/01/2026", en: "01/01/2026" },
+        keywords: ["luật xây dựng", "giấy phép xây dựng", "cấp phép xây dựng", "khởi công", "cấp công trình", "construction law", "building permit", "commencement"],
+        check: { vi: "Đối chiếu điều kiện khởi công, giấy phép xây dựng, phân cấp công trình và trách nhiệm các chủ thể.", en: "Check commencement conditions, the building permit, classification of works and parties' duties." } },
+      { category: "Luật", verified: true, source: "thuvienphapluat.vn, luatvietnam.vn — rà soát 01/12/2026",
+        code: { vi: "Luật Quy hoạch đô thị và nông thôn số 47/2024/QH15, sửa đổi bởi Luật số 144/2025/QH15", en: "Law on Urban and Rural Planning No. 47/2024/QH15, amended by Law No. 144/2025/QH15" },
+        effective: { vi: "Hiệu lực 01/7/2025; bản sửa đổi từ 01/01/2026", en: "In force 01/07/2025; amendment from 01/01/2026" },
         domains: ["Tổng hợp dự án", "Kiến trúc (KTS)", "Hạ tầng"],
-        keywords: ["quy hoạch", "mật độ", "hệ số sử dụng đất", "chỉ giới", "đô thị", "planning", "zoning", "density", "plot ratio", "setback", "urban"],
-        check: { vi: "Kiểm tra mật độ xây dựng, tầng cao, chỉ giới đường đỏ và chỉ giới xây dựng.", en: "Check building density, number of storeys, the red-line boundary and the building setback line." } },
-      { category: "Luật", verified: false,
-        code: { vi: "Luật Đất đai & hệ thống văn bản hướng dẫn thi hành", en: "Land Law and its implementing documents" },
-        effective: null,
+        keywords: ["quy hoạch", "quy hoạch chi tiết", "chỉ giới đường đỏ", "chỉ giới xây dựng", "zoning", "urban planning", "red line"],
+        check: { vi: "Kiểm tra quy hoạch chi tiết được duyệt, chỉ giới đường đỏ, chỉ giới xây dựng.", en: "Check the approved detailed plan, the red-line boundary and the building line." } },
+      { category: "Luật", verified: true, source: "hatinh.gov.vn (01/8/2024), Luật 43/2024/QH15 — rà soát 03/12/2026",
+        code: { vi: "Luật Đất đai số 31/2024/QH15", en: "Land Law No. 31/2024/QH15" },
+        effective: { vi: "Hiệu lực từ 01/8/2024", en: "In force from 01/08/2024" },
         domains: ["Tổng hợp dự án", "Hạ tầng", "Kiến trúc (KTS)"],
-        keywords: ["đất", "ranh", "mục đích sử dụng", "giao đất", "land", "plot boundary", "land use"],
-        check: { vi: "Rà soát ranh giới thửa đất, mục đích sử dụng đất và hồ sơ pháp lý mặt bằng.", en: "Review plot boundaries, land-use purpose and the site's legal documents." } },
+        keywords: ["luật đất đai", "thửa đất", "ranh đất", "mục đích sử dụng đất", "sổ đỏ", "chuyển mục đích", "land law", "land use right", "plot boundary"],
+        check: { vi: "Rà soát ranh thửa đất, mục đích sử dụng đất và giấy tờ pháp lý về đất.", en: "Review plot boundaries, land-use purpose and land title documents." } },
+      { category: "Luật", verified: true, source: "hatinh.gov.vn (01/8/2024), Luật 43/2024/QH15 — rà soát 03/12/2026",
+        code: { vi: "Luật Nhà ở số 27/2023/QH15 và Luật Kinh doanh bất động sản số 29/2023/QH15", en: "Housing Law No. 27/2023/QH15 and Real Estate Business Law No. 29/2023/QH15" },
+        effective: { vi: "Hiệu lực từ 01/8/2024", en: "In force from 01/08/2024" },
+        domains: ["Tổng hợp dự án", "Kiến trúc (KTS)"],
+        keywords: ["luật nhà ở", "nhà ở xã hội", "sở hữu chung", "sở hữu riêng", "kinh doanh bất động sản", "bàn giao căn hộ", "housing law", "social housing", "real estate business"],
+        check: { vi: "Đối chiếu yêu cầu nhà ở, phần sở hữu chung/riêng và điều kiện bàn giao.", en: "Check housing requirements, common/private ownership and handover conditions." } },
       { category: "Luật", verified: false,
-        code: { vi: "Luật Nhà ở & Luật Kinh doanh bất động sản", en: "Law on Housing and Law on Real Estate Business" },
-        effective: null,
-        domains: ["Tổng hợp dự án", "Kiến trúc (KTS)", "MEP (Cơ điện)"],
-        keywords: ["nhà ở", "chung cư", "căn hộ", "bàn giao", "diện tích", "housing", "apartment", "condominium", "handover", "floor area"],
-        check: { vi: "Đối chiếu quy định công năng nhà ở, phần sở hữu chung/riêng và điều kiện bàn giao.", en: "Check housing functional requirements, common/private ownership areas and handover conditions." } },
-      { category: "Luật", verified: false,
-        code: { vi: "Luật Đấu thầu & quản lý hợp đồng xây dựng", en: "Law on Bidding and construction contract management" },
+        code: { vi: "Luật Đấu thầu (hiện hành) và quy định về hợp đồng xây dựng", en: "Law on Bidding (current) and construction contract rules" },
         effective: null,
         domains: ["Tổng hợp dự án", "Kết cấu", "Hạ tầng", "MEP (Cơ điện)"],
-        keywords: ["đấu thầu", "hợp đồng", "khối lượng", "phát sinh", "dự toán", "bidding", "tender", "contract", "variation", "quantities", "estimate"],
-        check: { vi: "Kiểm soát phạm vi hợp đồng, khối lượng phát sinh và hồ sơ nghiệm thu thanh toán.", en: "Control the contract scope, variation quantities and acceptance/payment records." } },
+        keywords: ["đấu thầu", "gói thầu", "hồ sơ mời thầu", "nhà thầu", "bidding", "tender", "procurement"],
+        check: { vi: "Kiểm soát phạm vi gói thầu, khối lượng phát sinh và hồ sơ thanh toán.", en: "Control the package scope, variations and payment records." } },
       { category: "Luật", verified: false,
-        code: { vi: "Luật Bảo vệ môi trường (ĐTM & Giấy phép môi trường)", en: "Law on Environmental Protection (EIA and environmental permit)" },
+        code: { vi: "Luật Bảo vệ môi trường số 72/2020/QH14", en: "Law on Environmental Protection No. 72/2020/QH14" },
         effective: null,
         domains: ["Tổng hợp dự án", "Hạ tầng", "MEP (Cơ điện)"],
-        keywords: ["môi trường", "nước thải", "khí thải", "chất thải", "đtm", "environment", "wastewater", "emission", "waste", "eia"],
-        check: { vi: "Kiểm tra giấy phép môi trường, xử lý nước thải và kiểm soát bụi/tiếng ồn thi công.", en: "Check the environmental permit, wastewater treatment and dust/noise control during construction." } },
-      { category: "Luật", verified: false,
-        code: { vi: "Luật Phòng cháy, chữa cháy và cứu nạn, cứu hộ (PCCC & CNCH)", en: "Law on Fire Prevention, Firefighting and Rescue" },
-        effective: null,
+        keywords: ["môi trường", "giấy phép môi trường", "đánh giá tác động môi trường", "đtm", "xử lý nước thải", "environmental permit", "eia", "environmental impact"],
+        check: { vi: "Kiểm tra giấy phép môi trường, xử lý nước thải và kiểm soát bụi, ồn khi thi công.", en: "Check the environmental permit, wastewater treatment and dust/noise control." } },
+      { category: "Luật", verified: true, source: "luatvietnam.vn (12/12/2024) — rà soát 03/12/2026",
+        code: { vi: "Luật Phòng cháy, chữa cháy và cứu nạn, cứu hộ số 55/2024/QH15", en: "Law on Fire Prevention, Firefighting and Rescue No. 55/2024/QH15" },
+        effective: { vi: "Hiệu lực từ 01/7/2025", en: "In force from 01/07/2025" },
         domains: ["Tổng hợp dự án", "Kiến trúc (KTS)", "MEP (Cơ điện)"],
-        keywords: ["pccc", "chữa cháy", "báo cháy", "thoát nạn", "ngăn cháy", "fire", "firefighting", "fire alarm", "escape", "evacuation", "cầu thang", "thoát hiểm", "hỏa hoạn", "cháy", "lối thoát", "stair", "staircase", "exit", "fire safety"],
-        check: { vi: "Đối chiếu thẩm duyệt PCCC, lối thoát nạn và hệ thống báo cháy/chữa cháy tự động.", en: "Check fire-safety design approval, escape routes and automatic fire alarm/suppression systems." } },
-      { category: "QCVN", verified: true, source: "thuvienphapluat.vn + datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd.signed.pdf — tra cứu khi rà soát",
-        code: { vi: "QCVN 01:2021/BXD — Quy hoạch xây dựng (Thông tư 01/2021/TT-BXD). LƯU Ý: QCVN 01:2026/BXD (Thông tư 46/2026/TT-BXD, đổi tên thành \"Quy hoạch đô thị và nông thôn\") sẽ thay thế, có hiệu lực từ 01/01/2027", en: "QCVN 01:2021/BXD — Construction Planning (Circular 01/2021/TT-BXD). NOTE: QCVN 01:2026/BXD (Circular 46/2026/TT-BXD, renamed \"Urban and Rural Planning\") will replace it from 01/01/2027" },
-        effective: { vi: "Hiện hành đến 31/12/2026; bản thay thế hiệu lực 01/01/2027", en: "In force until 31/12/2026; replacement effective 01/01/2027" },
+        keywords: ["pccc", "phòng cháy", "chữa cháy", "thẩm duyệt pccc", "nghiệm thu pccc", "cứu nạn", "fire prevention", "firefighting", "fire safety approval"],
+        check: { vi: "Đối chiếu thủ tục thẩm duyệt, nghiệm thu PCCC và trách nhiệm chủ đầu tư.", en: "Check fire-safety design approval, fire-safety acceptance and the owner's duties." } },
+      { category: "Nghị định", verified: true, source: "tapchitoaan.vn, hatinh.gov.vn (22/6/2026), luatvietnam.vn — rà soát 03/12/2026",
+        code: { vi: "Nghị định 207/2026/NĐ-CP về quản lý chất lượng, thi công xây dựng và bảo trì công trình (thay Nghị định 06/2021/NĐ-CP)", en: "Decree 207/2026/ND-CP on quality management, construction and maintenance of works (replaces Decree 06/2021/ND-CP)" },
+        effective: { vi: "Hiệu lực từ 01/7/2026", en: "In force from 01/07/2026" },
+        domains: ["Tổng hợp dự án", "Kiến trúc (KTS)", "Kết cấu", "Hạ tầng", "MEP (Cơ điện)"],
+        keywords: ["nghiệm thu", "biên bản nghiệm thu", "quản lý chất lượng", "nhật ký thi công", "nhật ký công trường", "hoàn công", "bản vẽ hoàn công", "bảo trì công trình", "giám sát thi công", "quality management", "acceptance", "site diary", "as-built", "maintenance plan"],
+        check: { vi: "Rà soát quy trình nghiệm thu, nhật ký thi công, bản vẽ hoàn công và quy trình bảo trì.", en: "Review acceptance procedures, site diaries, as-built drawings and maintenance procedures." } },
+      { category: "Nghị định", verified: true, source: "hatinh.gov.vn (22/6/2026) — rà soát 03/12/2026",
+        code: { vi: "Nghị định 217/2026/NĐ-CP về quản lý hoạt động xây dựng, cấp giấy phép xây dựng; và các Nghị định 206/2026 (chi phí), 209/2026 (vật liệu), 210/2026 (hợp đồng), 212/2026 (điều kiện năng lực)", en: "Decree 217/2026/ND-CP on construction activity management and building permits; and Decrees 206/2026 (costs), 209/2026 (materials), 210/2026 (contracts), 212/2026 (capability)" },
+        effective: { vi: "Hiệu lực từ 01/7/2026", en: "In force from 01/07/2026" },
+        domains: ["Tổng hợp dự án", "Kiến trúc (KTS)", "Kết cấu", "Hạ tầng", "MEP (Cơ điện)"],
+        keywords: ["hợp đồng xây dựng", "chứng chỉ hành nghề", "điều kiện năng lực", "thẩm định thiết kế", "cấp giấy phép", "construction contract", "practising certificate", "design appraisal"],
+        check: { vi: "Kiểm tra thủ tục thẩm định, cấp phép, năng lực nhà thầu và điều khoản hợp đồng.", en: "Check appraisal and permit procedures, contractor capability and contract terms." } },
+      { category: "Thông tư", verified: true, source: "datafiles.chinhphu.vn (bản ký số TT 38/2026/TT-BXD) — rà soát 03/12/2026",
+        code: { vi: "Thông tư 38/2026/TT-BXD ban hành định mức xây dựng (thay Thông tư 12/2021/TT-BXD)", en: "Circular 38/2026/TT-BXD on construction norms (replaces Circular 12/2021/TT-BXD)" },
+        effective: { vi: "Hiệu lực từ 01/7/2026", en: "In force from 01/07/2026" },
+        domains: ["Tổng hợp dự án", "Kết cấu", "Hạ tầng", "MEP (Cơ điện)", "Kiến trúc (KTS)"],
+        keywords: ["định mức", "định mức xây dựng", "định mức vật liệu", "hao phí", "cấp phối", "construction norms", "material norms"],
+        check: { vi: "Tra hao phí vật liệu, nhân công, máy thi công theo định mức mới.", en: "Look up material, labour and plant inputs in the new norms." } },
+      { category: "Thông tư", verified: true, source: "datafiles.chinhphu.vn (bản ký số TT 36, 37/2026/TT-BXD) — rà soát 03/12/2026",
+        code: { vi: "Thông tư 36/2026/TT-BXD về xác định và quản lý chi phí đầu tư xây dựng (bãi bỏ TT 11/2021/TT-BXD); Thông tư 37/2026/TT-BXD về phương pháp xác định định mức (thay TT 13/2021/TT-BXD)", en: "Circular 36/2026/TT-BXD on determining and managing construction costs (repeals Circular 11/2021/TT-BXD); Circular 37/2026/TT-BXD on norm-setting methods (replaces Circular 13/2021/TT-BXD)" },
+        effective: { vi: "Hiệu lực từ 01/7/2026", en: "In force from 01/07/2026" },
+        domains: ["Tổng hợp dự án", "Kết cấu", "Hạ tầng", "MEP (Cơ điện)"],
+        keywords: ["dự toán", "chi phí đầu tư", "tổng mức đầu tư", "đơn giá", "giá xây dựng", "cost estimate", "unit price", "construction cost"],
+        check: { vi: "Đối chiếu cách lập dự toán, tổng mức đầu tư và điều chỉnh giá.", en: "Check how estimates, total investment and price adjustments are prepared." } },
+      { category: "Quyết định", verified: false,
+        code: { vi: "Quyết định công bố suất vốn đầu tư và giá xây dựng tổng hợp bộ phận kết cấu (bản công bố mới nhất)", en: "Decision publishing investment unit costs and aggregated prices of structural elements (latest edition)" },
+        effective: null,
+        domains: ["Tổng hợp dự án", "Kết cấu", "Hạ tầng", "MEP (Cơ điện)"],
+        keywords: ["suất vốn", "suất vốn đầu tư", "chỉ số giá xây dựng", "investment unit cost", "price index"],
+        check: { vi: "Tham chiếu suất vốn và chỉ số giá công bố cho năm hiện hành.", en: "Refer to the investment unit costs and price indices published for the current year." } },
+      { category: "QCVN", verified: true, source: "thuvienphapluat.vn + datafiles.chinhphu.vn (TT 46/2026/TT-BXD) — rà soát 01/12/2026",
+        code: { vi: "QCVN 01:2021/BXD Quy hoạch xây dựng (TT 01/2021/TT-BXD); QCVN 01:2026/BXD Quy hoạch đô thị và nông thôn (TT 46/2026/TT-BXD) thay thế từ 01/01/2027", en: "QCVN 01:2021/BXD Construction planning (Circular 01/2021/TT-BXD); QCVN 01:2026/BXD Urban and rural planning (Circular 46/2026/TT-BXD) replaces it from 01/01/2027" },
+        effective: { vi: "Hiện hành đến 31/12/2026", en: "In force until 31/12/2026" },
         domains: ["Kiến trúc (KTS)", "Hạ tầng", "Tổng hợp dự án"],
-        keywords: ["qcvn 01", "khoảng lùi", "cây xanh", "đỗ xe", "cao độ nền", "setback", "green space", "parking", "ground level"],
-        check: { vi: "Kiểm tra chỉ tiêu quy hoạch, khoảng lùi công trình, diện tích đỗ xe và cây xanh.", en: "Check planning indicators, building setbacks, parking area and green space." } },
-      { category: "QCVN", verified: true, source: "thuvienphapluat.vn — tra cứu khi rà soát",
-        code: { vi: "QCVN 06:2022/BXD — An toàn cháy cho nhà và công trình (Thông tư 06/2022/TT-BXD) + Sửa đổi 1:2023 (Thông tư 09/2023/TT-BXD)", en: "QCVN 06:2022/BXD — Fire Safety of Buildings and Structures (Circular 06/2022/TT-BXD) + Amendment 1:2023 (Circular 09/2023/TT-BXD)" },
-        effective: { vi: "Hiện hành", en: "In force" },
+        keywords: ["qcvn 01", "khoảng lùi", "mật độ xây dựng", "hệ số sử dụng đất", "phần nhô ra", "ban công nhô", "nhà ở riêng lẻ", "setback", "site coverage", "plot ratio"],
+        check: { vi: "Kiểm tra mật độ xây dựng, hệ số sử dụng đất, khoảng lùi và phần nhô ra.", en: "Check site coverage, plot ratio, setbacks and projections." } },
+      { category: "QCVN", verified: true, source: "datafiles.chinhphu.vn (VBHN 95/2026/VBHN-BXD, TT 31/2026/TT-BXD) — rà soát 03/12/2026",
+        code: { vi: "QCVN 04:2021/BXD Nhà chung cư (TT 03/2021/TT-BXD) + Sửa đổi 01:2026 (TT 31/2026/TT-BXD)", en: "QCVN 04:2021/BXD Apartment buildings (Circular 03/2021/TT-BXD) + Amendment 01:2026 (Circular 31/2026/TT-BXD)" },
+        effective: { vi: "Hiện hành; Sửa đổi 01:2026 hiệu lực 15/12/2026", en: "In force; Amendment 01:2026 effective 15/12/2026" },
+        domains: ["Kiến trúc (KTS)", "Tổng hợp dự án", "MEP (Cơ điện)"],
+        keywords: ["qcvn 04", "chung cư", "nhà chung cư", "căn hộ", "lan can", "lô gia", "ban công", "thông thủy", "thang máy", "apartment", "apartment building", "balcony", "railing", "loggia"],
+        check: { vi: "Kiểm tra lan can, chiều cao thông thủy, diện tích căn hộ, thang máy và chỗ để xe.", en: "Check railings, clear heights, apartment areas, lifts and parking." } },
+      { category: "QCVN", verified: true, source: "datafiles.chinhphu.vn (VBHN 92/2026/VBHN-BXD) — rà soát 03/12/2026",
+        code: { vi: "QCVN 06:2022/BXD An toàn cháy cho nhà và công trình (TT 06/2022/TT-BXD) + Sửa đổi 1:2023 (TT 09/2023/TT-BXD)", en: "QCVN 06:2022/BXD Fire safety of buildings (Circular 06/2022/TT-BXD) + Amendment 1:2023 (Circular 09/2023/TT-BXD)" },
+        effective: { vi: "Hiện hành (sửa đổi hiệu lực 01/12/2023)", en: "In force (amendment effective 01/12/2023)" },
         domains: ["Kiến trúc (KTS)", "Kết cấu", "MEP (Cơ điện)"],
-        keywords: ["qcvn 06", "chịu lửa", "khoang cháy", "chống cháy lan", "sleeve", "firestop", "thoát nạn", "fire resistance", "fire compartment", "fire spread", "fire-stopping", "escape", "cầu thang", "thoát hiểm", "hành lang", "stair", "staircase", "corridor", "exit", "fire rating"],
-        check: { vi: "Rà soát bậc chịu lửa kết cấu, giải pháp ngăn cháy lan xuyên sàn/vách (firestop) và hành lang thoát nạn.", en: "Review structural fire-resistance ratings, fire-stopping at floor/wall penetrations and escape corridors." } },
-      { category: "QCVN", verified: true, source: "thuvienphapluat.vn — tra cứu khi rà soát",
-        code: { vi: "QCVN 07:2023/BXD — Hệ thống công trình hạ tầng kỹ thuật (Thông tư 15/2023/TT-BXD)", en: "QCVN 07:2023/BXD — Technical Infrastructure Systems (Circular 15/2023/TT-BXD)" },
-        effective: { vi: "Hiện hành", en: "In force" },
-        domains: ["Hạ tầng", "MEP (Cơ điện)"],
-        keywords: ["qcvn 07", "thoát nước", "cấp nước", "hố ga", "cống", "độ dốc", "drainage", "water supply", "manhole", "sewer", "culvert", "slope", "pipe", "mái", "ống", "bể", "roof", "tank", "plumbing"],
-        check: { vi: "Kiểm tra cao độ đấu nối, độ dốc tuyến cống thoát nước mưa/nước thải và khoảng cách hố ga.", en: "Check connection invert levels, the slope of storm/foul drainage lines and manhole spacing." } },
-      { category: "QCVN", verified: true, source: "thuvienphapluat.vn + datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/61-bxd.signed.pdf — tra cứu khi rà soát",
-        code: { vi: "QCVN 09:2017/BXD — Công trình xây dựng sử dụng năng lượng hiệu quả (Thông tư 15/2017/TT-BXD). LƯU Ý: sẽ bị thay bởi QCVN 04-3:2026/BXD (Thông tư 61/2026/TT-BXD), hiệu lực từ 01/02/2027", en: "QCVN 09:2017/BXD — Energy Efficiency in Buildings (Circular 15/2017/TT-BXD). NOTE: to be replaced by QCVN 04-3:2026/BXD (Circular 61/2026/TT-BXD) from 01/02/2027" },
-        effective: { vi: "Hiện hành đến 31/01/2027; bản thay thế hiệu lực 01/02/2027", en: "In force until 31/01/2027; replacement effective 01/02/2027" },
+        keywords: ["qcvn 06", "bậc chịu lửa", "chịu lửa", "khoang cháy", "ngăn cháy", "chống cháy lan", "thoát nạn", "lối ra thoát nạn", "đường thoát nạn", "buồng thang", "thang thoát hiểm", "chiều cao pccc", "firestop", "fire resistance", "fire compartment", "escape route", "fire exit", "means of escape"],
+        check: { vi: "Rà soát bậc chịu lửa, khoang cháy, ngăn cháy lan và lối, đường thoát nạn.", en: "Review fire-resistance ratings, compartments, fire-stopping and escape routes." } },
+      { category: "QCVN", verified: true, source: "luatvietnam.vn (TT 42/2025/TT-BXD), datafiles.chinhphu.vn (VBHN 81/2026) — rà soát 03/12/2026",
+        code: { vi: "QCVN 07:2023/BXD Hệ thống công trình hạ tầng kỹ thuật (TT 15/2023/TT-BXD) + Sửa đổi 1:2025 (TT 42/2025/TT-BXD)", en: "QCVN 07:2023/BXD Technical infrastructure works (Circular 15/2023/TT-BXD) + Amendment 1:2025 (Circular 42/2025/TT-BXD)" },
+        effective: { vi: "Hiện hành; Sửa đổi 1:2025 hiệu lực 23/01/2026", en: "In force; Amendment 1:2025 effective 23/01/2026" },
+        domains: ["Hạ tầng"],
+        keywords: ["qcvn 07", "hạ tầng kỹ thuật", "cống thoát nước", "hố ga", "giếng thăm", "tuy nen", "hào kỹ thuật", "cấp nước đô thị", "trạm xử lý nước", "chất thải rắn", "manhole", "sewer", "utility tunnel", "technical infrastructure"],
+        check: { vi: "Áp dụng cho hạ tầng kỹ thuật NGOÀI nhà (cấp nước, thoát nước, hào, tuy nen...). Thoát nước bên trong nhà tra TCVN 4474:1987.", en: "Applies to infrastructure OUTSIDE buildings (water, drainage, trenches, tunnels...). For drainage inside buildings see TCVN 4474:1987." } },
+      { category: "QCVN", verified: true, source: "thuvienphapluat.vn + datafiles.chinhphu.vn (TT 61/2026/TT-BXD) — rà soát 01/12/2026",
+        code: { vi: "QCVN 09:2017/BXD Công trình sử dụng năng lượng hiệu quả (TT 15/2017/TT-BXD); QCVN 04-3:2026/BXD (TT 61/2026/TT-BXD) thay thế từ 01/02/2027", en: "QCVN 09:2017/BXD Energy-efficient buildings (Circular 15/2017/TT-BXD); QCVN 04-3:2026/BXD (Circular 61/2026/TT-BXD) replaces it from 01/02/2027" },
+        effective: { vi: "Hiện hành đến 31/01/2027", en: "In force until 31/01/2027" },
         domains: ["Kiến trúc (KTS)", "MEP (Cơ điện)"],
-        keywords: ["qcvn 09", "năng lượng", "cách nhiệt", "kính", "hvac", "chiếu sáng", "energy", "insulation", "glazing", "glass", "lighting", "điện", "điều hòa", "thông gió", "electrical", "air conditioning", "ventilation"],
-        check: { vi: "Rà soát thông số truyền nhiệt vỏ công trình, hệ số kính và hiệu suất hệ thống HVAC/chiếu sáng.", en: "Review envelope thermal transmittance, the glazing ratio and HVAC/lighting efficiency." } },
-      { category: "QCVN", verified: true, source: "thuvienphapluat.vn, luatvietnam.vn — tra cứu khi rà soát",
-        code: { vi: "QCVN 10:2024/BXD — Xây dựng công trình đảm bảo tiếp cận sử dụng (Thông tư 06/2024/TT-BXD, hiệu lực từ 01/02/2025 — đã thay thế QCVN 10:2014/BXD)", en: "QCVN 10:2024/BXD — Accessible Buildings (Circular 06/2024/TT-BXD, effective 01/02/2025 — replaced QCVN 10:2014/BXD)" },
+        keywords: ["qcvn 09", "tiết kiệm năng lượng", "năng lượng hiệu quả", "cách nhiệt", "hệ số truyền nhiệt", "tỷ lệ kính", "energy efficiency", "insulation", "u-value", "glazing ratio"],
+        check: { vi: "Rà soát truyền nhiệt vỏ công trình, tỷ lệ kính, hiệu suất HVAC và chiếu sáng.", en: "Review envelope heat transfer, glazing ratio, HVAC and lighting efficiency." } },
+      { category: "QCVN", verified: true, source: "moc.gov.vn (TT 06/2024/TT-BXD) — rà soát 03/12/2026",
+        code: { vi: "QCVN 10:2024/BXD Xây dựng công trình đảm bảo tiếp cận sử dụng (TT 06/2024/TT-BXD, thay QCVN 10:2014/BXD)", en: "QCVN 10:2024/BXD Accessible buildings (Circular 06/2024/TT-BXD, replaces QCVN 10:2014/BXD)" },
         effective: { vi: "Hiện hành từ 01/02/2025", en: "In force since 01/02/2025" },
         domains: ["Kiến trúc (KTS)", "Hạ tầng"],
-        keywords: ["qcvn 10", "khuyết tật", "tiếp cận", "ram dốc", "tay vịn", "accessibility", "accessible", "disabled", "ramp", "handrail", "wheelchair", "thang máy", "elevator", "lift"],
-        check: { vi: "Kiểm tra độ dốc ram dốc, bề rộng lối đi, tay vịn và khu vệ sinh tiếp cận.", en: "Check ramp gradients, walkway widths, handrails and accessible toilets." } },
-      { category: "QCVN", verified: true, source: "congbaocdn.chinhphu.vn — tra cứu khi rà soát",
-        code: { vi: "QCVN 18:2021/BXD — An toàn trong thi công xây dựng (Thông tư 16/2021/TT-BXD)", en: "QCVN 18:2021/BXD — Safety in Construction (Circular 16/2021/TT-BXD)" },
+        keywords: ["qcvn 10", "người khuyết tật", "tiếp cận sử dụng", "ram dốc", "đường dốc", "xe lăn", "tay vịn", "accessibility", "accessible", "wheelchair", "ramp", "handrail"],
+        check: { vi: "Kiểm tra đường dốc, tay vịn, cửa, vệ sinh và chỗ đỗ xe tiếp cận.", en: "Check ramps, handrails, doors, toilets and parking for accessibility." } },
+      { category: "QCVN", verified: true, source: "congbaocdn.chinhphu.vn — rà soát 01/12/2026",
+        code: { vi: "QCVN 18:2021/BXD An toàn trong thi công xây dựng (TT 16/2021/TT-BXD)", en: "QCVN 18:2021/BXD Safety in construction (Circular 16/2021/TT-BXD)" },
         effective: { vi: "Hiện hành", en: "In force" },
         domains: ["Tổng hợp dự án", "Kết cấu", "Hạ tầng", "MEP (Cơ điện)"],
-        keywords: ["qcvn 18", "an toàn thi công", "giàn giáo", "hố đào", "văng chống", "site safety", "scaffold", "excavation", "shoring", "strut"],
-        check: { vi: "Kiểm tra biện pháp thi công hố đào sâu, hệ văng chống, giàn giáo và an toàn điện công trường.", en: "Check methods for deep excavations, strutting systems, scaffolding and site electrical safety." } },
+        keywords: ["qcvn 18", "an toàn thi công", "an toàn lao động", "giàn giáo", "hố đào", "văng chống", "làm việc trên cao", "site safety", "scaffold", "excavation", "shoring", "work at height"],
+        check: { vi: "Kiểm tra biện pháp hố đào, văng chống, giàn giáo, làm việc trên cao và điện công trường.", en: "Check excavation, shoring, scaffolding, work at height and site electrics." } },
+      { category: "TCVN", verified: true, source: "thuvienso.tnut.edu.vn, caselaw.vn (toàn văn) — rà soát 03/12/2026",
+        code: { vi: "TCVN 2737:2023 Tải trọng và tác động", en: "TCVN 2737:2023 Loads and actions" },
+        effective: { vi: "Hiện hành", en: "Current" },
+        domains: ["Kết cấu"],
+        keywords: ["tcvn 2737", "tải trọng", "hoạt tải", "tĩnh tải", "tải trọng gió", "hệ số độ tin cậy", "live load", "dead load", "wind load", "load factor"],
+        check: { vi: "Hoạt tải theo Bảng 4, hệ số γf theo Bảng 1 và mục 8.3.5.", en: "Live loads per Table 4, γf per Table 1 and cl. 8.3.5." } },
       { category: "TCVN", verified: false,
-        code: { vi: "Hệ thống TCVN (TCVN 5574 BTCT, TCVN 5575 Thép, TCVN 2737 Tải trọng, TCVN 9386 Kháng chấn)", en: "TCVN standards (TCVN 5574 reinforced concrete, TCVN 5575 steel, TCVN 2737 loads, TCVN 9386 seismic design)" },
-        effective: { vi: () => `Rà soát ${KB_LAST_REVIEWED} — kiểm tra lại phiên bản/năm ban hành của từng TCVN`, en: () => `Reviewed ${KB_LAST_REVIEWED} — check the edition/year of each TCVN` },
-        domains: ["Kết cấu", "Kiến trúc (KTS)", "Hạ tầng", "MEP (Cơ điện)"],
-        keywords: ["tcvn", "btct", "thép", "tải trọng", "động đất", "bê tông", "cốt thép", "thông thủy", "cao độ", "concrete", "steel", "load", "seismic", "earthquake", "rebar", "clear height", "ceiling height", "móng", "cột", "dầm", "sàn", "foundation", "column", "beam", "slab", "structure", "kết cấu"],
-        check: { vi: "Đối chiếu tính toán kết cấu BTCT/thép, tải trọng, kháng chấn và tiêu chuẩn nghiệm thu vật liệu.", en: "Check RC/steel structural design, loads, seismic design and material acceptance standards." } },
-      { category: "Nghị định", verified: false,
-        code: { vi: "Nghị định hướng dẫn Luật Xây dựng & quản lý chất lượng, bảo trì công trình", en: "Decrees implementing the Law on Construction (quality management and maintenance of works)" },
+        code: { vi: "TCVN 5574:2018 Kết cấu bê tông và bê tông cốt thép", en: "TCVN 5574:2018 Concrete and reinforced concrete structures" },
         effective: null,
-        domains: ["Tổng hợp dự án", "Kiến trúc (KTS)", "Kết cấu", "Hạ tầng", "MEP (Cơ điện)"],
-        keywords: ["nghị định", "thẩm định", "phân cấp", "nhật ký thi công", "hoàn công", "decree", "appraisal", "classification", "site diary", "as-built"],
-        check: { vi: "Rà soát phân cấp công trình, nhật ký thi công, bản vẽ hoàn công và quy trình nghiệm thu.", en: "Review the classification of works, site diaries, as-built drawings and acceptance procedures." } },
-      { category: "Thông tư", verified: false,
-        code: { vi: "Thông tư hướng dẫn định mức, chi phí xây dựng (số hiệu cần xác minh lại — KHÔNG phải 46/2026/TT-BXD, vì đó là thông tư ban hành QCVN 01:2026/BXD về quy hoạch)", en: "Circular on construction norms and costs (number to be re-verified — NOT 46/2026/TT-BXD, which issues QCVN 01:2026/BXD on planning)" },
-        effective: { vi: () => `Rà soát ${KB_LAST_REVIEWED} — kiểm tra lại số hiệu chính xác`, en: () => `Reviewed ${KB_LAST_REVIEWED} — check the exact number` },
-        domains: ["Tổng hợp dự án", "Kiến trúc (KTS)", "Hạ tầng", "MEP (Cơ điện)"],
-        keywords: ["thông tư", "định mức", "đơn giá", "circular", "norm", "unit price", "cost estimate"],
-        check: { vi: "Đối chiếu định mức dự toán, phương pháp xác định giá xây dựng và quy chuẩn ban hành kèm Thông tư.", en: "Check estimating norms, construction pricing methods and the regulations issued with the Circular." } },
-      { category: "Quyết định", verified: false,
-        code: { vi: "Quyết định công bố suất vốn đầu tư & giá xây dựng tổng hợp bộ phận kết cấu", en: "Decision publishing investment unit costs and aggregated prices of structural elements" },
-        effective: { vi: () => `Rà soát ${KB_LAST_REVIEWED} — kiểm tra lại số hiệu/năm công bố mới nhất`, en: () => `Reviewed ${KB_LAST_REVIEWED} — check the latest number/year of publication` },
-        domains: ["Tổng hợp dự án", "Kết cấu", "Hạ tầng", "MEP (Cơ điện)"],
-        keywords: ["quyết định", "suất vốn", "tổng mức đầu tư", "decision", "unit cost", "investment"],
-        check: { vi: "Tham chiếu suất vốn đầu tư và chỉ số giá xây dựng công bố áp dụng năm hiện hành.", en: "Refer to the published investment unit costs and construction price indices for the current year." } }
+        domains: ["Kết cấu"],
+        keywords: ["tcvn 5574", "bê tông cốt thép", "btct", "lớp bê tông bảo vệ", "cốt thép", "nứt bê tông", "reinforced concrete", "concrete cover", "rebar"],
+        check: { vi: "Đối chiếu thiết kế cấu kiện BTCT, lớp bảo vệ và kiểm tra nứt.", en: "Check RC member design, cover and crack control." } },
+      { category: "TCVN", verified: true, source: "thuvienphapluat.vn (TCVN 4474:1987, còn hiệu lực) — rà soát 03/12/2026",
+        code: { vi: "TCVN 4474:1987 Thoát nước bên trong — Tiêu chuẩn thiết kế", en: "TCVN 4474:1987 Internal drainage — Design standard" },
+        effective: { vi: "Hiện hành", en: "Current" },
+        domains: ["MEP (Cơ điện)"],
+        keywords: ["tcvn 4474", "thoát nước trong nhà", "thoát nước bên trong", "ống thoát nước", "độ dốc ống", "ống đứng thoát nước", "thông hơi", "indoor drainage", "drain pipe", "soil stack", "pipe gradient"],
+        check: { vi: "Đối chiếu đường kính, độ dốc ống nhánh, ống đứng và thông hơi trong nhà.", en: "Check branch pipe sizes and gradients, stacks and venting inside buildings." } },
+      { category: "TCVN", verified: false,
+        code: { vi: "TCVN 4513:1988 Cấp nước bên trong — Tiêu chuẩn thiết kế", en: "TCVN 4513:1988 Internal water supply — Design standard" },
+        effective: null,
+        domains: ["MEP (Cơ điện)"],
+        keywords: ["tcvn 4513", "cấp nước trong nhà", "cấp nước bên trong", "áp lực nước", "indoor water supply", "water pressure"],
+        check: { vi: "Đối chiếu lưu lượng, áp lực và đường kính ống cấp nước trong nhà.", en: "Check flows, pressures and pipe sizes of internal water supply." } },
+      { category: "TCVN", verified: true, source: "caselaw.vn (toàn văn) — rà soát 03/12/2026",
+        code: { vi: "TCVN 7957:2023 Thoát nước — Mạng lưới và công trình bên ngoài — Yêu cầu thiết kế", en: "TCVN 7957:2023 Drainage — External networks and structures — Design requirements" },
+        effective: { vi: "Hiện hành", en: "Current" },
+        domains: ["Hạ tầng"],
+        keywords: ["tcvn 7957", "thoát nước ngoài nhà", "mạng lưới thoát nước", "cống tròn", "cống hộp", "thoát nước mưa đô thị", "external drainage", "storm sewer", "sewer network"],
+        check: { vi: "Đối chiếu đường kính tối thiểu, vận tốc, độ đầy và độ dốc cống bên ngoài.", en: "Check minimum diameters, velocities, fill ratios and sewer gradients outside buildings." } },
+      { category: "TCVN", verified: false,
+        code: { vi: "TCVN 9386:2012 Thiết kế công trình chịu động đất", en: "TCVN 9386:2012 Design of structures for earthquake resistance" },
+        effective: null,
+        domains: ["Kết cấu"],
+        keywords: ["tcvn 9386", "động đất", "kháng chấn", "gia tốc nền", "earthquake", "seismic"],
+        check: { vi: "Đối chiếu gia tốc nền, hệ số ứng xử và cấu tạo kháng chấn.", en: "Check ground acceleration, behaviour factor and seismic detailing." } }
     ];
     function kbField(r, field) {
       const v = r[field];
@@ -1753,6 +2066,55 @@
           tx.onerror = () => resolve();
         });
       },
+      /* Đọc nhiều khóa trong một giao dịch → Map(khóa → giá trị). */
+      async getMany(keys) {
+        const out = new Map();
+        if (!this.db || !keys.length) return out;
+        return new Promise((resolve) => {
+          let tx;
+          try { tx = this.db.transaction(this.storeName, "readonly"); } catch { return resolve(out); }
+          const st = tx.objectStore(this.storeName);
+          keys.forEach((k) => { const r = st.get(k); r.onsuccess = () => { if (r.result != null) out.set(k, r.result); }; });
+          tx.oncomplete = () => resolve(out);
+          tx.onerror = () => resolve(out);
+          tx.onabort = () => resolve(out);
+        });
+      },
+      /* Danh sách khóa đang có trong kho (null nếu không đọc được). */
+      async keys() {
+        if (!this.db) return null;
+        return new Promise((resolve) => {
+          let tx;
+          try { tx = this.db.transaction(this.storeName, "readonly"); } catch { return resolve(null); }
+          const st = tx.objectStore(this.storeName);
+          if (st.getAllKeys) {
+            const r = st.getAllKeys();
+            r.onsuccess = () => resolve(Array.from(r.result || []));
+            r.onerror = () => resolve(null);
+            return;
+          }
+          const acc = [];
+          const r = st.openCursor();
+          r.onsuccess = () => { const c = r.result; if (c) { acc.push(c.key); c.continue(); } else resolve(acc); };
+          r.onerror = () => resolve(null);
+        });
+      },
+      /* Ghi + xóa trong MỘT giao dịch (hoặc tất cả, hoặc không gì cả). Trả về true nếu thành công. */
+      async writeBatch(puts, dels) {
+        if (!this.db) return false;
+        return new Promise((resolve) => {
+          let tx;
+          try {
+            tx = this.db.transaction(this.storeName, "readwrite");
+            const st = tx.objectStore(this.storeName);
+            (puts || []).forEach(([k, v]) => st.put(v, k));
+            (dels || []).forEach((k) => st.delete(k));
+          } catch (e) { try { tx && tx.abort(); } catch {} return resolve(false); }
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+          tx.onabort = () => resolve(false);
+        });
+      },
       async clearAll() {
         try { localStorage.clear(); } catch {}
         if (!this.db) return;
@@ -1778,13 +2140,12 @@
         decisions: ["Use D160 steel sleeves on grid B–C, pipe centreline at −0.45 m."],
         blockers: ["The storm-water pipe level clashes with secondary beam D4 on grid C."],
         steps: [
-          { order: 1, title: "Update the MEP shop drawings", detail: "Adjust the storm-water branch levels per QCVN 07:2023/BXD." },
+          { order: 1, title: "Update the MEP shop drawings", detail: "Adjust the storm-water branch levels and gradients per TCVN 4474:1987." },
           { order: 2, title: "Approve fire-stopping materials", detail: "Submit firestop samples for floor/beam penetrations per QCVN 06:2022/BXD." }
         ],
         references: [
-          "✓ QCVN 06:2022/BXD — Fire Safety of Buildings and Structures + Amendment 1:2023",
-          "✓ QCVN 07:2023/BXD — Technical Infrastructure Systems",
-          "⚠️ unverified TCVN standards (TCVN 5574 reinforced concrete, TCVN 5575 steel, TCVN 2737 loads, TCVN 9386 seismic design)"
+          "✓ QCVN 06:2022/BXD Fire safety of buildings (Circular 06/2022/TT-BXD) + Amendment 1:2023 (Circular 09/2023/TT-BXD)",
+          "✓ TCVN 4474:1987 Internal drainage — Design standard"
         ],
         tasks: [
           { id: "t1", title: "Send the grid B–C level proposal to the architect (due 03/12/2026)", done: true },
@@ -1800,13 +2161,12 @@
         decisions: ["Chốt dùng sleeve thép D160 tại trục B-C, cao độ tâm ống -0.45m."],
         blockers: ["Vướng mắc cao độ ống thoát nước mưa giao cắt dầm phụ D4 tại trục C."],
         steps: [
-          { order: 1, title: "Cập nhật bản vẽ Shopdrawing MEP", detail: "Điều chỉnh cao độ nhánh thoát nước mưa theo QCVN 07:2023/BXD." },
+          { order: 1, title: "Cập nhật bản vẽ Shopdrawing MEP", detail: "Điều chỉnh cao độ, độ dốc nhánh thoát nước mưa theo TCVN 4474:1987." },
           { order: 2, title: "Nghiệm thu vật liệu ngăn cháy lan", detail: "Trình mẫu vật liệu firestop xuyên sàn/dầm theo QCVN 06:2022/BXD." }
         ],
         references: [
-          "✓ QCVN 06:2022/BXD — An toàn cháy cho nhà và công trình + Sửa đổi 1:2023",
-          "✓ QCVN 07:2023/BXD — Hệ thống công trình hạ tầng kỹ thuật",
-          "⚠️ chưa xác minh Hệ thống TCVN (TCVN 5574 BTCT, TCVN 5575 Thép, TCVN 2737 Tải trọng, TCVN 9386 Kháng chấn)"
+          "✓ QCVN 06:2022/BXD An toàn cháy cho nhà và công trình (TT 06/2022/TT-BXD) + Sửa đổi 1:2023 (TT 09/2023/TT-BXD)",
+          "✓ TCVN 4474:1987 Thoát nước bên trong — Tiêu chuẩn thiết kế"
         ],
         tasks: [
           { id: "t1", title: "Gửi phương án cao độ trục B-C cho KTS (Hạn: 03/12/2026)", done: true },
@@ -1822,6 +2182,8 @@
       isPro: false,
       theme: "light",
       accent: "charcoal",
+      siteMode: false,      // Chế độ công trường: chữ to, tương phản cao, nút ≥ 48 px
+      siteHintDone: false,  // đã hiện / đã đóng gợi ý bật chế độ công trường
       lang: null,        // null = chưa chọn → theo ngôn ngữ máy ở lần mở đầu
       voiceLang: null,   // ngôn ngữ đọc chính tả / bóc băng; null = theo ngôn ngữ ứng dụng
       defaultDiscipline: "Tổng hợp dự án",
@@ -1832,11 +2194,24 @@
       sponsor: null,
       notes: null,       // null = chưa khởi tạo → thêm ghi chú mẫu theo ngôn ngữ
       org: { name: "", line: "", logo: null }, // đơn vị hiện ở đầu biên bản PDF
-      aiMessages: []
+      aiMessages: [],
+      lastBackupAt: null,      // thời điểm (ms) xuất tệp sao lưu gần nhất
+      backupSnoozeUntil: null  // "Để sau" trên nhắc sao lưu: ẩn đến thời điểm này (ms)
     };
     const LEGACY_GREETING_VI = "Chọn nhóm văn bản bên trên (Luật, Nghị định, Thông tư, Quyết định, QCVN, TCVN) hoặc nhập từ khóa kỹ thuật để tra cứu.";
 
     /* Chuẩn hóa state đọc từ bộ nhớ / tệp sao lưu (kể cả bản cũ trước khi có song ngữ). */
+    /* Bản cũ (trước 03/12/2026) lưu dòng văn bản có ghi chú nội bộ của người làm app ("số hiệu cần xác minh lại — KHÔNG phải
+       46/2026...") vào ghi chú và lịch sử tra cứu. Thay bằng văn bản đúng hiện hành. */
+    const LEGACY_INTERNAL_RE = /KHÔNG phải 46\/2026|NOT 46\/2026|cần xác minh lại|to be re-verified/;
+    function cleanLegacyRef(x) {
+      const str = String(x || "");
+      if (!LEGACY_INTERNAL_RE.test(str)) return str;
+      const en = /NOT 46\/2026|to be re-verified/.test(str);
+      const r = VN_STANDARDS_KB.find((k) => k.code.vi.startsWith("Thông tư 38/2026"));
+      if (!r) return "";
+      return `${str.trim().startsWith("•") ? "• " : ""}✓ ${en ? r.code.en : r.code.vi} (${en ? r.effective.en : r.effective.vi})`;
+    }
     function normalizeState(raw) {
       const s = { ...DEFAULT_STATE, ...(raw || {}) };
       if (!SUPPORTED_LANGS.includes(s.lang)) s.lang = s.lang ? "en" : detectDeviceLang(); // es/zh/... cũ → en
@@ -1847,12 +2222,19 @@
       const org = s.org && typeof s.org === "object" ? s.org : {};
       s.org = { name: typeof org.name === "string" ? org.name.slice(0, 120) : "", line: typeof org.line === "string" ? org.line.slice(0, 200) : "", logo: safeImageDataUrl(org.logo) };
       s.user = null; // app không còn đăng nhập; bỏ phiên cũ nếu có
+      const okTime = (v) => (typeof v === "number" && isFinite(v) && v > 0) ? v : null;
+      s.lastBackupAt = okTime(s.lastBackupAt);
+      s.backupSnoozeUntil = okTime(s.backupSnoozeUntil);
+      delete s.backupFormat; delete s.exportedAt; delete s.appVersion; // trường chỉ có trong tệp sao lưu
       // Bản web (dùng thử qua trình duyệt / Thêm vào MH chính): không có StoreKit → mở Pro miễn phí, tắt công cụ quản trị.
       if (!IS_IOS_APP) { s.isPro = true; s.sponsorAdminUnlocked = false; }
       s.aiMessages = s.aiMessages.filter((m) => m && typeof m.text === "string" && m.text !== LEGACY_GREETING_VI);
+      s.aiMessages = s.aiMessages.map((m) => (LEGACY_INTERNAL_RE.test(m.text) ? { ...m, text: m.text.split("\n").map(cleanLegacyRef).filter(Boolean).join("\n") } : m));
       if (!DISCIPLINES.includes(s.defaultDiscipline)) s.defaultDiscipline = DISCIPLINES[0];
       if (!["charcoal", "cobalt", "forest", "terracotta"].includes(s.accent)) s.accent = "charcoal";
       if (!["light", "dark"].includes(s.theme)) s.theme = "light";
+      s.siteMode = s.siteMode === true;
+      s.siteHintDone = s.siteHintDone === true;
       s.notes = s.notes.filter((n) => n && typeof n === "object").map((n) => ({
         ...n,
         title: String(n.title || ""),
@@ -1861,7 +2243,7 @@
         blockers: Array.isArray(n.blockers) ? n.blockers : [],
         steps: Array.isArray(n.steps) ? n.steps : [],
         tasks: Array.isArray(n.tasks) ? n.tasks : [],
-        references: Array.isArray(n.references) ? n.references : [],
+        references: Array.isArray(n.references) ? n.references.map(cleanLegacyRef).filter(Boolean) : [],
         rawText: typeof n.rawText === "string" ? n.rawText.slice(0, 60000) : "",
         project: typeof n.project === "string" ? n.project.slice(0, 120) : "",
         template: window.LAB_TEMPLATES && Object.prototype.hasOwnProperty.call(window.LAB_TEMPLATES, n.template) ? n.template : "",
@@ -1869,7 +2251,7 @@
         punch: window.labForms ? window.labForms.sanitizePunch(n.punch) : [],
         sourceFiles: Array.isArray(n.sourceFiles) ? n.sourceFiles.filter((x) => typeof x === "string").map((x) => x.slice(0, 120)).slice(0, 20) : [],
         photos: Array.isArray(n.photos)
-          ? n.photos.filter((p) => p && typeof p === "object").map((p) => ({ ...p, name: String(p.name || ""), ext: String(p.ext || ""), dataUrl: safeImageDataUrl(p.dataUrl),
+          ? n.photos.filter((p) => p && typeof p === "object").map(({ imgRef, annRef, ...p }) => ({ ...p, name: String(p.name || ""), ext: String(p.ext || ""), dataUrl: safeImageDataUrl(p.dataUrl),
               annotations: window.labSanitizeAnnotations ? window.labSanitizeAnnotations(p.annotations) : [],
               annotatedDataUrl: safeImageDataUrl(p.annotatedDataUrl) }))
           : []
@@ -1902,7 +2284,125 @@
       toastTimer = setTimeout(() => el.classList.remove("show"), Math.min(6000, 2400 + msg.length * 25));
     }
 
-    async function saveState() { await PlumbiqoDB.set("plumbiqo_v63_state", state); }
+    /* ---------- Lưu trữ: ảnh tách riêng khỏi state ----------
+       Mỗi ảnh (gốc và bản đã vẽ chú thích) là một khóa "img:<băm nội dung>" trong cùng kho IndexedDB;
+       state chính chỉ giữ tham chiếu (photo.imgRef / photo.annRef) nên mỗi lần lưu chỉ ghi vài KB.
+       Trong bộ nhớ, ghi chú vẫn có photos[].dataUrl / annotatedDataUrl như cũ → phần còn lại của app không đổi.
+       Chỉ ghi ảnh mới (khóa chưa có); ảnh không còn ai dùng bị xóa cùng giao dịch ghi state.
+       Không có IndexedDB (localStorage) → lưu nguyên state, ảnh nằm trong state như trước. */
+    const STATE_KEY = "plumbiqo_v63_state";
+    const IMG_PREFIX = "img:";
+    const PHOTO_IMG_FIELDS = [["dataUrl", "imgRef"], ["annotatedDataUrl", "annRef"]];
+    const imgKeyCache = new Map();   // dataUrl → khóa (tránh băm lại ảnh đã biết)
+    let storedImgKeys = new Set();   // khóa ảnh chắc chắn đã có trong IndexedDB
+    function imgHash(str) {          // cyrb53 — đủ để phân biệt ảnh, kèm độ dài chuỗi
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+    }
+    function imgKeyFor(dataUrl) {
+      let k = imgKeyCache.get(dataUrl);
+      if (!k) { k = IMG_PREFIX + imgHash(dataUrl) + "-" + dataUrl.length.toString(36); imgKeyCache.set(dataUrl, k); }
+      return k;
+    }
+    function resetImageStore() { imgKeyCache.clear(); storedImgKeys = new Set(); }
+    /* Kiểm tra nhanh khi lưu (ảnh trong bộ nhớ đã qua safeImageDataUrl lúc nhận vào; chạy regex trên ~100 MB mỗi lần lưu rất chậm). */
+    function storableImg(v) { return (typeof v === "string" && v.startsWith("data:image/")) ? v : null; }
+
+    /* Đọc state; nạp lại ảnh từ các khóa img:* vào photos[].dataUrl. Trả về state "thô" (chưa chuẩn hóa). */
+    async function loadStoredState() {
+      const saved = await PlumbiqoDB.get(STATE_KEY);
+      if (!PlumbiqoDB.db) return saved;
+      const keys = await PlumbiqoDB.keys();
+      storedImgKeys = new Set((keys || []).filter((k) => typeof k === "string" && k.startsWith(IMG_PREFIX)));
+      const notes = saved && Array.isArray(saved.notes) ? saved.notes : [];
+      const refs = new Set();
+      notes.forEach((n) => (n && Array.isArray(n.photos) ? n.photos : []).forEach((p) => {
+        if (p && typeof p === "object") PHOTO_IMG_FIELDS.forEach(([, rf]) => { if (typeof p[rf] === "string") refs.add(p[rf]); });
+      }));
+      const imgs = await PlumbiqoDB.getMany([...refs]);
+      notes.forEach((n) => (n && Array.isArray(n.photos) ? n.photos : []).forEach((p) => {
+        if (!p || typeof p !== "object") return;
+        PHOTO_IMG_FIELDS.forEach(([f, rf]) => {
+          const ref = p[rf];
+          if (typeof ref !== "string") return;
+          const v = imgs.get(ref);
+          if (typeof v === "string") { p[f] = v; imgKeyCache.set(v, ref); }
+          else if (!p[f]) console.warn("Plumbiqo: thiếu ảnh", ref);
+          delete p[rf];
+        });
+      }));
+      return saved;
+    }
+
+    let saveFailToastAt = 0;
+    function reportSaveFail() {
+      if (Date.now() - saveFailToastAt < 60000) return;
+      saveFailToastAt = Date.now();
+      try { showToast(t("save.failed")); } catch {}
+    }
+    async function persistState() {
+      if (!PlumbiqoDB.db) { await PlumbiqoDB.set(STATE_KEY, state); return; }
+      // 1) Các ảnh state hiện tại đang dùng.
+      const want = new Map(); // khóa → dataUrl
+      state.notes.forEach((n) => (n.photos || []).forEach((p) => PHOTO_IMG_FIELDS.forEach(([f]) => {
+        const v = storableImg(p[f]);
+        if (v) want.set(imgKeyFor(v), v);
+      })));
+      // 2) Ghi ảnh MỚI trước, theo lô ~16 MB mỗi giao dịch (đỡ tốn bộ nhớ trên iPhone khi chuyển dữ liệu cũ).
+      let batch = [], size = 0, failed = false;
+      const flush = async () => {
+        if (!batch.length) return;
+        const ok = await PlumbiqoDB.writeBatch(batch, []);
+        if (ok) batch.forEach(([k]) => storedImgKeys.add(k)); else failed = true;
+        batch = []; size = 0;
+      };
+      for (const [k, v] of want) {
+        if (storedImgKeys.has(k)) continue;
+        batch.push([k, v]); size += v.length;
+        if (size > 16e6) await flush();
+      }
+      await flush();
+      // 3) State gọn: ảnh đã lưu chắc chắn → thay bằng tham chiếu; ảnh chưa lưu được → giữ nguyên trong state.
+      const slimPhoto = (p) => {
+        const o = { ...p };
+        PHOTO_IMG_FIELDS.forEach(([f, rf]) => {
+          delete o[rf];
+          const v = storableImg(p[f]);
+          if (!v) return;
+          const k = imgKeyFor(v);
+          if (storedImgKeys.has(k)) { o[rf] = k; o[f] = null; }
+        });
+        return o;
+      };
+      const slim = { ...state, notes: state.notes.map((n) => ({ ...n, photos: (n.photos || []).map(slimPhoto) })) };
+      // 4) Ghi state + xóa ảnh mồ côi (ghi chú/ảnh đã xóa) trong cùng một giao dịch.
+      const orphans = [...storedImgKeys].filter((k) => !want.has(k));
+      const ok = await PlumbiqoDB.writeBatch([[STATE_KEY, slim]], orphans);
+      if (ok) orphans.forEach((k) => storedImgKeys.delete(k)); else failed = true;
+      for (const [d, k] of imgKeyCache) if (!want.has(k)) imgKeyCache.delete(d);
+      if (failed) reportSaveFail();
+    }
+
+    /* Các lần lưu chạy nối tiếp; gọi dồn dập khi đang lưu thì gộp thành một lần lưu kế tiếp. */
+    let saveChain = Promise.resolve();
+    let saveNext = null;
+    function saveState() {
+      if (saveNext) return saveNext;
+      const p = saveChain.then(() => { saveNext = null; return persistState(); })
+        .catch((e) => { console.warn("saveState failed", e); reportSaveFail(); })
+        .then(() => { try { renderBackupBanner(); } catch {} });
+      saveNext = p;
+      saveChain = p;
+      return p;
+    }
+    function whenSaved() { return saveChain; }
 
     /* Chỉ chấp nhận ảnh nhúng dạng data:image/... base64. Ảnh đến từ tệp sao lưu (có thể do người khác gửi)
        nên không được tin: chuỗi lạ có thể chèn thuộc tính/script vào HTML. */
@@ -1953,6 +2453,15 @@
     function applyThemeAndAccent() {
       document.documentElement.setAttribute("data-theme", state.theme);
       document.documentElement.setAttribute("data-accent", state.accent);
+      if (state.siteMode) document.documentElement.setAttribute("data-site", "1");
+      else document.documentElement.removeAttribute("data-site");
+      const sw = document.getElementById("setSiteMode");
+      if (sw) sw.setAttribute("aria-checked", state.siteMode ? "true" : "false");
+      document.querySelectorAll("#setThemeSeg [data-theme-val]").forEach((b) => {
+        const on = b.dataset.themeVal === state.theme;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
       document.getElementById("planBadge").textContent = state.isPro ? "PRO" : "FREE";
       document.getElementById("authHeaderLabel").textContent = t("auth.account");
       const webBox = document.getElementById("webDevSettingsBox");
@@ -1974,26 +2483,43 @@
       }]));
       return _kbIndex;
     }
-    /* So khớp không phân biệt dấu/hoa thường: từ khóa (+3), từng từ của câu hỏi trong nội dung văn bản (+1),
-       bộ môn đúng lĩnh vực (+1). Trả về { rules, matched } — matched=false nghĩa là chỉ gợi ý theo bộ môn. */
-    function searchVNStandards(text, discipline, categoryFilter = ALL) {
+    /* So khớp theo TỪ KHÓA NGUYÊN CỤM (có ranh giới từ, không phân biệt dấu): "ống" không còn khớp nhầm
+       "không", "đồng"... Không còn chấm điểm theo từng từ lẻ và KHÔNG gợi ý "gần nhất theo bộ môn" khi không khớp:
+       không tìm thấy thì nói không tìm thấy (bản đánh giá 03/12/2026: kết quả lạc đề làm mất niềm tin).
+       Bộ môn chỉ dùng để xếp hạng các văn bản đã khớp. */
+    function kwHit(q, kw) {
+      if (!kw) return false;
+      let i = q.indexOf(kw);
+      while (i !== -1) {
+        const a = i === 0 ? " " : q[i - 1], b = q[i + kw.length] || " ";
+        if (!/[a-z0-9]/.test(a) && !/[a-z0-9]/.test(b)) return true;
+        i = q.indexOf(kw, i + 1);
+      }
+      return false;
+    }
+    function searchVNStandards(text, discipline, categoryFilter = ALL, minHits = 1) {
       const q = foldText(text);
-      const words = q.split(/[^a-z0-9]+/).filter((w) => w.length >= 3 || /^\d+$/.test(w));
       let pool = VN_STANDARDS_KB;
       if (categoryFilter !== ALL) pool = pool.filter((r) => r.category === categoryFilter);
       const idx = kbIndex();
       const scored = pool.map((rule) => {
         const ix = idx.get(rule);
-        let hit = 0;
-        ix.kws.forEach((kw) => { if (kw && q.includes(kw)) hit += 3; });
-        words.forEach((w) => { if (ix.text.includes(w)) hit += 1; });
-        return { rule, hit, score: hit + (rule.domains.includes(discipline) ? 1 : 0) };
-      }).sort((a, b) => b.score - a.score);
-      const hits = scored.filter((x) => x.hit >= 1).map((x) => x.rule);
-      return { rules: (hits.length ? hits : scored.map((x) => x.rule)).slice(0, 3), matched: hits.length > 0 };
+        const hit = ix.kws.filter((kw) => kwHit(q, kw)).length;
+        return { rule, hit, score: hit * 3 + (rule.domains.includes(discipline) ? 1 : 0) };
+      }).filter((x) => x.hit >= minHits).sort((a, b) => b.score - a.score);
+      return { rules: scored.map((x) => x.rule).slice(0, 3), matched: scored.length > 0 };
     }
-    function matchVNStandards(text, discipline, categoryFilter = ALL) {
-      return searchVNStandards(text, discipline, categoryFilter).rules;
+    /* Gắn văn bản vào ghi chú: chỉ khi nội dung nêu thẳng số hiệu (vd "QCVN 06") hoặc khớp ít nhất 2 từ khóa
+       chuyên ngành của cùng một văn bản. Không đoán theo bộ môn. */
+    function matchVNStandards(text, discipline) {
+      const q = foldText(text);
+      const idx = kbIndex();
+      return VN_STANDARDS_KB.map((rule) => {
+        const kws = idx.get(rule).kws;
+        const hit = kws.filter((kw) => kwHit(q, kw)).length;
+        const named = kws.some((kw) => /^(qcvn|tcvn)\s/.test(kw) && kwHit(q, kw));
+        return { rule, ok: named || hit >= 2, score: hit + (named ? 5 : 0) };
+      }).filter((x) => x.ok).sort((a, b) => b.score - a.score).slice(0, 2).map((x) => x.rule);
     }
 
     function renderContextChips() {
@@ -2276,7 +2802,7 @@
           const upExt = ext.toUpperCase() || "IMG";
           const isRaw = ["RAW", "CR2", "CR3", "NEF", "ARW", "DNG", "ORF", "RAF"].includes(upExt);
           let dataUrl = null;
-          if (!isRaw && (f.type || "").startsWith("image/")) dataUrl = await compressImageToDataUrl(f, 1024, 0.78);
+          if (!isRaw && (f.type || "").startsWith("image/")) dataUrl = await compressImageToDataUrl(f, 1600, 0.8);
           draftPhotos.push({ name: f.name, ext: upExt, isRaw, dataUrl });
         } else {
           skippedPhotos++;
@@ -2369,12 +2895,12 @@
       });
       const summary = (generalSummary.length ? generalSummary : lines).slice(0, 3);
       const steps = [
-        { order: 1, title: t("parse.step1", { d: discLabel(discipline) }), detail: decisions[0] || lines[0] || ctxLabel(context) },
-        { order: 2, title: t("parse.step2", { date: KB_LAST_REVIEWED }), detail: matchedRules.map((r) => kbField(r, "check")).join(" ") }
+        { order: 1, title: t("parse.step1", { d: discLabel(discipline) }), detail: decisions[0] || lines[0] || ctxLabel(context) }
       ];
+      // Chỉ thêm bước đối chiếu khi nội dung thật sự nhắc tới văn bản đó (xem matchVNStandards); không tự thêm việc cần làm.
+      if (matchedRules.length) steps.push({ order: 2, title: t("parse.step2", { date: KB_LAST_REVIEWED }), detail: matchedRules.map((r) => kbField(r, "check")).join(" ") });
       const taskSource = actionLines.length ? actionLines : (lines.length ? lines.slice(0, 3) : [title]);
       const tasks = taskSource.slice(0, 4).map((tk, idx) => ({ id: "task-" + Date.now() + "-" + idx, title: tk.charAt(0).toUpperCase() + tk.slice(1), done: false }));
-      if (matchedRules[0]) tasks.push({ id: "task-std-" + Date.now(), title: t("parse.checkStd", { code: kbField(matchedRules[0], "code") }), done: false });
       return { title, summary: summary.length ? summary : [title], decisions, blockers, steps, tasks };
     }
 
@@ -2454,7 +2980,7 @@
       await saveState();
       closeModal("createModal");
       renderNotes();
-      showToast(t("create.saved"));
+      showToast(usingAi ? t("create.saved") : t("create.savedLocal"));
     };
 
     /* ---------- Máy tính hiện trường ---------- */
@@ -2467,8 +2993,15 @@
       const lenRaw = Number(document.getElementById("calcPipeLen").value);
       const slopeRaw = Number(document.getElementById("calcPipeSlope").value);
       const startElev = Number(document.getElementById("calcStartElev").value) || 0;
+      /* Mức i "khuyến nghị" là giá trị thông dụng để kiểm tra nhanh, KHÔNG phải trích quy chuẩn (chưa đối chiếu được
+         bảng gốc TCVN 4474:1987 trong lần rà soát 03/12/2026). Căn cứ đúng: ống trong nhà → TCVN 4474:1987;
+         cống ngoài nhà → TCVN 7957:2023 (độ dốc chọn theo vận tốc tối thiểu). QCVN 07 là hạ tầng kỹ thuật đô thị. */
       const minSlopeMap = { 110: 2.0, 150: 1.2, 200: 0.8, 300: 0.5, 400: 0.4 };
       const minRec = minSlopeMap[dia] || 1.0;
+      const indoor = dia <= 150;
+      const gIn = document.getElementById("calcPipeGrpIn"), gOut = document.getElementById("calcPipeGrpOut");
+      if (gIn) gIn.label = t("calc.grpIn");
+      if (gOut) gOut.label = t("calc.grpOut");
       const out = document.getElementById("calcSlopeResult");
       if (!Number.isFinite(lenRaw) || lenRaw < 0 || !Number.isFinite(slopeRaw) || slopeRaw < 0) {
         out.innerHTML = `<div style="color:var(--danger); font-weight:600;">${escapeHtml(t("calc.errSlope"))}</div>`;
@@ -2483,8 +3016,9 @@
         <div>• ${escapeHtml(t("calc.endElev"))}: <strong>${num(endElev, 3)} m</strong></div>
         <div style="color:${ok ? "var(--success)" : "var(--danger)"}; font-weight:600; margin-top:4px;">
           ${escapeHtml(ok ? t("calc.slopeOk", { min: numTrim(minRec) }) : t("calc.slopeWarn", { min: numTrim(minRec) }))}
-        </div>`;
-      return { dia, len, slope, startElev, drop, endElev, ok, minRec, valid: true };
+        </div>
+        <div style="font-size:12.5px; color:var(--text-muted); margin-top:6px;">${escapeHtml(t(indoor ? "calc.slopeBasisIn" : "calc.slopeBasisOut"))}</div>`;
+      return { dia, len, slope, startElev, drop, endElev, ok, minRec, indoor, valid: true };
     }
 
     function updateClearanceCalc() {
@@ -2516,8 +3050,9 @@
       const r = updateSlopeCalc();
       if (!r.valid) { showToast(t("calc.errSlope")); return; }
       if (!state.isPro && state.notes.length >= 10) { showToast(t("create.limit")); if (IS_IOS_APP) openPaywall(); return; }
-      const v = { dia: r.dia, len: numTrim(r.len), slope: numTrim(r.slope), drop: num(r.drop, 3), start: num(r.startElev, 3), end: num(r.endElev, 3), min: numTrim(r.minRec) };
-      const kb07 = VN_STANDARDS_KB.find((x) => x.code.vi.startsWith("QCVN 07"));
+      const basis = r.indoor ? "TCVN 4474:1987" : "TCVN 7957:2023";
+      const v = { dia: r.dia, len: numTrim(r.len), slope: numTrim(r.slope), drop: num(r.drop, 3), start: num(r.startElev, 3), end: num(r.endElev, 3), min: numTrim(r.minRec), basis };
+      const kbPipe = VN_STANDARDS_KB.find((x) => x.code.vi.startsWith(basis));
       state.notes.unshift({
         id: "note-calc-" + Date.now(),
         title: t("calc.n.slopeTitle", v),
@@ -2527,7 +3062,7 @@
         decisions: [r.ok ? t("calc.n.slopeOk", v) : t("calc.n.slopeFail", v)],
         blockers: [],
         steps: [{ order: 1, title: t("calc.n.slopeStep"), detail: t("calc.n.slopeStepDetail", v) }],
-        references: kb07 ? [kbRef(kb07)] : [],
+        references: kbPipe ? [kbRef(kbPipe)] : [],
         tasks: [{ id: "t-calc-" + Date.now(), title: t("calc.n.slopeTask", v), done: false }],
         photos: []
       });
@@ -2866,6 +3401,22 @@
           }
         };
       });
+      const QK = window.LAB_QUICK;
+      const qBox = document.getElementById("kbQuickBox");
+      qBox.hidden = !QK;
+      if (QK) {
+        document.getElementById("kbQuickSummary").textContent = `📌 ${t("qk.title")} (${QK.list.length})`;
+        const ql = document.getElementById("kbQuickList");
+        ql.innerHTML = QK.list.map((x) => `<button class="quick-item" type="button" data-qk="${escapeHtml(x.id)}">${escapeHtml(x.t[curLang() === "en" ? 1 : 0])}</button>`).join("");
+        ql.querySelectorAll("[data-qk]").forEach((b) => {
+          b.onclick = async () => {
+            const x = QK.list.find((y) => y.id === b.dataset.qk);
+            if (!x) return;
+            await appendAiMessage("user", x.t[curLang() === "en" ? 1 : 0]);
+            await appendAiMessage("bot", QK.format(x, curLang()) + "\n\n" + t("qk.check", { date: QK.reviewed }));
+          };
+        });
+      }
       const log = document.getElementById("aiChatLog");
       const msgs = [{ role: "bot", text: t("ai.greeting") }, ...state.aiMessages];
       log.innerHTML = msgs.map((m) => `<div class="msg ${m.role === "user" ? "user" : "bot"}">${m.ai ? `<span class="ai-tag">${escapeHtml(t("ai.tag"))}</span>` : ""}${escapeHtml(m.text)}</div>`).join("");
@@ -2900,12 +3451,17 @@
       }
       const found = searchVNStandards(q, state.defaultDiscipline, activeKbCategory);
       const matched = found.rules;
-      const fallbackText = matched.map(kbLine).join("\n");
+      const quick = window.LAB_QUICK && activeKbCategory === ALL ? window.LAB_QUICK.search(q) : [];
+      const quickText = quick.map((x) => window.LAB_QUICK.format(x, curLang())).join("\n\n");
+      /* Không khớp gì thì nói thẳng là không tìm thấy, không gợi ý văn bản "gần nhất" (dễ lạc đề). */
+      const fallbackText = (quick.length || matched.length)
+        ? [quickText, matched.length ? t("qk.related") + "\n" + matched.map(kbLine).join("\n") : "", t("qk.check", { date: KB_LAST_REVIEWED })].filter(Boolean).join("\n\n")
+        : t("qk.none");
       /* Chế độ hỏi đáp kỹ thuật tự do: AI trả lời mọi câu hỏi xây dựng/kiến trúc; các văn bản khớp trong CSDL
          được đưa vào làm tài liệu tham chiếu ưu tiên. Số hiệu ngoài CSDL phải bị gắn cảnh báo "chưa kiểm chứng". */
       if (aiConfigured()) {
         try {
-          const context = matched.map((r) => `- [${kbCatLabel(r.category)}] ${kbField(r, "code")} (${kbField(r, "effective")}) [${r.verified ? t("kb.ctxVerified") : t("kb.ctxUnverified")}]: ${kbField(r, "check")}`).join("\n");
+          const context = (quickText ? quickText + "\n" : "") + matched.map((r) => `- [${kbCatLabel(r.category)}] ${kbField(r, "code")} (${kbField(r, "effective")}) [${r.verified ? t("kb.ctxVerified") : t("kb.ctxUnverified")}]: ${kbField(r, "check")}`).join("\n");
           const sys = "You are a technical assistant for architects, engineers and site supervisors working in Vietnam (architecture, structure, MEP, fire safety, site works, Vietnamese construction law and QCVN/TCVN standards). Answer the user's technical question directly and practically. " +
             "Reference documents from the app's verified database are given below: prefer them when relevant and cite their numbers exactly as written. " +
             "You may also use general engineering knowledge, but: (1) never invent a document number, article, date or numeric limit; if you are not sure of an exact figure or clause, say so and give the typical range or the principle instead; (2) any document number or numeric requirement that does NOT come from the reference list must be marked with '(unverified)'; (3) for legal or code-compliance conclusions, end with one short line telling the user to check the current original text before using it in official submissions. " +
@@ -2924,7 +3480,7 @@
           return;
         }
       }
-      await appendAiMessage("bot", t("ai.noAi") + "\n" + (found.matched ? "" : t("ai.noMatch") + "\n") + fallbackText);
+      await appendAiMessage("bot", t("ai.noAi") + "\n\n" + fallbackText);
       return;
     }
 
@@ -2947,6 +3503,7 @@
     function renderAuthModal() {
       document.getElementById("deleteConfirmBox").hidden = true;
       document.getElementById("authStatusBox").innerHTML = `<div>${escapeHtml(t("auth.offline"))}</div><div style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">${escapeHtml(t("auth.localData"))}</div>`;
+      renderBackupStatus();
     }
 
     /* Mua hàng TRUNG THỰC: JS chỉ gửi yêu cầu sang native và chờ native gọi lại
@@ -3025,7 +3582,9 @@
     document.getElementById("btnDeleteCancel").onclick = () => { document.getElementById("deleteConfirmBox").hidden = true; };
     document.getElementById("btnDeleteConfirm").onclick = async () => {
       const lang = curLang(), voiceLang = state.voiceLang, theme = state.theme, keepPro = state.isPro;
+      await whenSaved(); // đợi lần lưu đang chạy xong rồi mới xóa (kể cả mọi ảnh img:*)
       await PlumbiqoDB.clearAll();
+      resetImageStore();
       state = normalizeState({ lang, voiceLang, theme, notes: [] });
       // Trên iOS, quyền Pro do App Store quản lý (thuê bao vẫn còn hiệu lực dù xóa dữ liệu).
       if (IS_IOS_APP) state.isPro = keepPro;
@@ -3239,14 +3798,123 @@
     document.getElementById("setVoiceLang").onchange = async (e) => { if (SUPPORTED_LANGS.includes(e.target.value)) { state.voiceLang = e.target.value; await saveState(); } };
     document.getElementById("setAccent").onchange = async (e) => { state.accent = e.target.value; applyThemeAndAccent(); await saveState(); };
     document.getElementById("setDefaultDisc").onchange = async (e) => { state.defaultDiscipline = e.target.value; await saveState(); };
+    async function setSiteMode(on) {
+      state.siteMode = !!on;
+      state.siteHintDone = true;
+      applyThemeAndAccent();
+      const hint = document.getElementById("siteHint");
+      if (hint) hint.hidden = true;
+      showToast(t(on ? "site.on" : "site.off"));
+      await saveState();
+    }
+    document.getElementById("setSiteMode").onclick = () => setSiteMode(!state.siteMode);
+    document.querySelectorAll("#setThemeSeg [data-theme-val]").forEach((b) => {
+      b.onclick = async () => { state.theme = b.dataset.themeVal; applyThemeAndAccent(); await saveState(); };
+    });
+    /* Gợi ý một lần trên màn hình chính (không chồng lên gợi ý cài app). */
+    function setupSiteHint() {
+      const box = document.getElementById("siteHint");
+      const install = document.getElementById("installHint");
+      const backup = document.getElementById("backupBanner");
+      // Mỗi lúc chỉ một thẻ gợi ý trên màn hình chính: nhắc sao lưu và gợi ý cài app được ưu tiên.
+      if (!box || state.siteMode || state.siteHintDone || (install && !install.hidden) || (backup && !backup.hidden)) return;
+      box.hidden = false;
+      document.getElementById("btnSiteHintOn").onclick = () => setSiteMode(true);
+      document.getElementById("btnSiteHintClose").onclick = async () => { box.hidden = true; state.siteHintDone = true; await saveState(); };
+    }
 
-    document.getElementById("btnBackupAll").onclick = () => {
-      const dateStr = new Date().toISOString().slice(0, 10);
-      const via = saveTextFile(`plumbiqo-backup-${dateStr}.json`, JSON.stringify(state, null, 2), "application/json");
-      if (via === "web") showToast(t("set.backupDone"));
+    /* ---------- Ô nhập số: dấu phẩy thập phân & nút ± ----------
+       iPhone tiếng Việt hiện "," trên bàn phím thập phân → đổi "," thành "." ngay khi gõ (pha capture, chạy trước
+       mọi bộ xử lý của công cụ tính), giữ nguyên vị trí con trỏ. Áp dụng cho mọi ô inputmode="decimal", kể cả ô tạo động. */
+    document.addEventListener("input", (e) => {
+      const el = e.target;
+      if (!el || el.tagName !== "INPUT" || el.getAttribute("inputmode") !== "decimal") return;
+      const v = el.value;
+      if (!/[,\u2212]/.test(v)) return;
+      const a = el.selectionStart, b = el.selectionEnd;
+      el.value = v.replace(/,/g, ".").replace(/\u2212/g, "-"); // cùng độ dài → con trỏ giữ nguyên chỗ
+      try { if (a !== null) el.setSelectionRange(a, b); } catch {}
+    }, true);
+    /* Cao độ có thể âm nhưng bàn phím thập phân iOS không có dấu "−": thêm nút ± cạnh ô (ô có data-signed). */
+    function enhanceSignedInputs(root = document) {
+      root.querySelectorAll('input[data-signed]:not([data-signed-ready])').forEach((el) => {
+        el.setAttribute("data-signed-ready", "1");
+        const wrap = document.createElement("div");
+        wrap.className = "num-signed";
+        el.parentNode.insertBefore(wrap, el);
+        wrap.appendChild(el);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sign-btn";
+        btn.textContent = "±";
+        btn.setAttribute("data-i18n-aria", "num.sign");
+        btn.setAttribute("data-i18n-title", "num.sign");
+        // Giữ tiêu điểm (và bàn phím) ở ô nhập khi bấm ±.
+        btn.addEventListener("mousedown", (e) => e.preventDefault());
+        btn.addEventListener("click", () => {
+          const v = el.value.trim();
+          el.value = v.startsWith("-") ? v.slice(1) : "-" + v;
+          el.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        wrap.appendChild(btn);
+      });
+    }
+    enhanceSignedInputs();
+
+    /* ---------- Sao lưu & khôi phục ----------
+       Tệp sao lưu là state trong bộ nhớ (ảnh nằm ngay trong tệp) → tự đủ, mở được trên máy khác.
+       Khôi phục nhận cả tệp cũ (trước khi tách ảnh) lẫn tệp mới. */
+    const BACKUP_REMIND_DAYS = 7, BACKUP_SNOOZE_DAYS = 3, DAY_MS = 86400000;
+    function localDateStr(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+    function backupFileName() { return `${curLang() === "en" ? "Plumbiqo-backup" : "Plumbiqo-sao-luu"}-${localDateStr(new Date())}.json`; }
+    async function doBackup() {
+      const now = Date.now();
+      const json = JSON.stringify({ ...state, lastBackupAt: now, backupSnoozeUntil: null, backupFormat: 2, exportedAt: new Date(now).toISOString(), appVersion: APP_VERSION });
+      const name = backupFileName();
+      const via = saveTextFile(name, json, "application/json");
+      state.lastBackupAt = now;
+      state.backupSnoozeUntil = null;
+      await saveState();
+      if (isOpen("authModal")) renderBackupStatus();
+      showToast(via === "web" ? t("bk.doneWeb", { f: name }) : t("bk.doneIos"));
+    }
+    /* Nhắc sao lưu trên màn hình chính: có Note và lần sao lưu cuối > 7 ngày (hoặc chưa bao giờ, khi đã có ≥ 3 Note). */
+    function backupDueInfo() {
+      const n = state && Array.isArray(state.notes) ? state.notes.length : 0;
+      if (!n) return null;
+      const now = Date.now();
+      if (state.backupSnoozeUntil && now < state.backupSnoozeUntil) return null;
+      if (!state.lastBackupAt) return n >= 3 ? { never: true, n } : null;
+      const days = Math.floor((now - state.lastBackupAt) / DAY_MS);
+      return days >= BACKUP_REMIND_DAYS ? { days, n } : null;
+    }
+    function renderBackupBanner() {
+      const box = document.getElementById("backupBanner");
+      if (!box || !state) return;
+      const info = backupDueInfo();
+      box.hidden = !info;
+      if (!info) return;
+      document.getElementById("backupBannerText").textContent = info.never ? tn("bk.bannerNever", info.n) : t("bk.bannerDays", { d: info.days });
+      document.getElementById("backupBannerWhere").textContent = IS_IOS_APP ? t("bk.whereIos") : t("bk.whereWeb");
+    }
+    function renderBackupStatus() {
+      const el = document.getElementById("backupStatusText");
+      if (!el) return;
+      if (!state.lastBackupAt) { el.textContent = t("bk.statusNever"); return; }
+      const days = Math.floor((Date.now() - state.lastBackupAt) / DAY_MS);
+      const when = fmtDateTime(new Date(state.lastBackupAt).toISOString());
+      el.textContent = days < 1 ? t("bk.statusToday", { when }) : t("bk.statusDays", { d: days, when });
+      document.getElementById("backupWhereText").textContent = IS_IOS_APP ? t("bk.whereIos") : t("bk.whereWeb");
+    }
+    document.getElementById("btnBackupAll").onclick = doBackup;
+    document.getElementById("btnBackupNow").onclick = doBackup;
+    document.getElementById("btnBackupData").onclick = doBackup;
+    document.getElementById("btnBackupLater").onclick = async () => {
+      state.backupSnoozeUntil = Date.now() + BACKUP_SNOOZE_DAYS * DAY_MS;
+      await saveState();
     };
 
-    document.getElementById("restoreFileInput").onchange = (e) => {
+    function onRestoreFileChosen(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -3258,20 +3926,32 @@
             const keepPro = state.isPro;
             state = normalizeState({ ...imported, lang: curLang(), voiceLang: imported.voiceLang || state.voiceLang });
             if (IS_IOS_APP) state.isPro = keepPro;
+            // Dữ liệu trên máy giờ trùng với một tệp sao lưu → tính lại mốc nhắc sao lưu từ bây giờ.
+            state.lastBackupAt = Date.now();
+            state.backupSnoozeUntil = null;
             await saveState();
             refreshAllText();
-            openSettingsModal();
+            if (isOpen("settingsModal")) openSettingsModal();
+            if (isOpen("authModal")) renderAuthModal();
             showToast(tn("set.restored", state.notes.length));
           } else showToast(t("set.restoreInvalid"));
         } catch { showToast(t("set.restoreUnreadable")); }
       };
       reader.readAsText(file);
       e.target.value = "";
-    };
+    }
+    document.getElementById("restoreFileInput").onchange = onRestoreFileChosen;
+    document.getElementById("restoreFileInputData").onchange = onRestoreFileChosen;
 
     /* Bản web: xin lưu trữ bền vững và gợi ý "Thêm vào MH chính" trên iPhone/iPad (Safari, chưa cài). */
     function setupWebInstall() {
-      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch {}
+      // Xin trình duyệt không tự xóa dữ liệu (một lần; đã được cấp thì thôi).
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          (navigator.storage.persisted ? navigator.storage.persisted() : Promise.resolve(false))
+            .then((ok) => { if (!ok) return navigator.storage.persist(); }).catch(() => {});
+        }
+      } catch {}
       const ua = navigator.userAgent || "";
       const isIOSDevice = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       const standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
@@ -3289,8 +3969,9 @@
     /* ---------- Khởi động ---------- */
     (async function initApp() {
       await PlumbiqoDB.init();
-      const saved = await PlumbiqoDB.get("plumbiqo_v63_state");
+      const saved = await loadStoredState();
       state = normalizeState(saved);
+      // Dữ liệu cũ (ảnh nằm trong state) được chuyển tự động ở lần lưu này: ghi ảnh trước, state gọn sau.
       await saveState();
 
       if (window.labCalcInit) window.labCalcInit();
@@ -3325,6 +4006,8 @@
         }).catch(() => {});
       }
       if (!IS_IOS_APP) setupWebInstall();
+      try { renderBackupBanner(); } catch {}
+      setupSiteHint();
 
       // Sẵn sàng → áp dụng các thông báo native đã đến sớm.
       window.__plumbiqoReady = true;
