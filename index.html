@@ -228,6 +228,28 @@
       width: 82px; height: 62px; border-radius: 10px; background: var(--bg-tertiary);
       display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
     }
+    button.thumb-item { position: relative; padding: 0; cursor: pointer; }
+    .thumb-pen { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,0.55); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+    .thumb-pen.on { background: #ef4444; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; }
+    .seg-btn { height: 36px; border-radius: 9px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
+    .seg-btn.active { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+    .proj-edit { display: flex; align-items: center; gap: 8px; margin: -2px 0 12px; color: var(--text-muted); }
+    .proj-edit .input { padding: 7px 10px; font-size: 13px; }
+    .pu-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .pu-count { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .pu-bar { display: flex; height: 6px; background: var(--bg-tertiary); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .pu-group { font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; margin: 12px 0 6px; }
+    .pu-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px; font-size: 13.5px; }
+    .pu-text { flex: 1; min-width: 0; word-break: break-word; }
+    .pu-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .pu-done { text-decoration: line-through; color: var(--text-muted); }
+    .pu-st { flex-shrink: 0; min-width: 78px; padding: 5px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .pu-st.open { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+    .pu-st.fixed { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+    .pu-st.verified { background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); }
+    .pu-del { flex-shrink: 0; min-width: 28px; height: 28px; color: var(--text-muted); font-size: 14px; }
+    .card-punch { font-size: 11.5px; font-weight: 700; color: var(--danger); margin-left: 8px; }
     .thumb-name { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
     .chat-log { display: flex; flex-direction: column; gap: 8px; max-height: 40vh; overflow-y: auto; margin-bottom: 10px; }
     .msg {
@@ -257,8 +279,61 @@
       .print-section { margin-bottom: 14px; }
       .print-section h3 { margin: 0 0 6px; font-size: 14px; text-transform: uppercase; border-bottom: 1px solid #d1d5db; padding-bottom: 4px; }
       .print-photos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-      .print-photos img { width: 180px; height: 135px; object-fit: cover; border: 1px solid #d1d5db; border-radius: 6px; }
+      .rep-org{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+      .rep-org img{height:48px;max-width:160px;object-fit:contain;}
+      .rep-org-name{font-weight:700;font-size:14px;}
+      .rep-org-line{font-size:11px;color:#4b5563;}
+      .rep-heading{text-align:center;font-size:16px;font-weight:800;letter-spacing:0.3px;margin:8px 0 12px;}
+      .rep-table{width:100%;border-collapse:collapse;font-size:12px;}
+      .rep-table th,.rep-table td{border:1px solid #d1d5db;padding:5px 7px;text-align:left;vertical-align:top;}
+      .rep-table th{background:#f3f4f6;width:34%;font-weight:600;}
+      .rep-grid th{width:auto;}
+      .rep-sign{display:flex;gap:12px;justify-content:space-between;margin-top:26px;break-inside:avoid;}
+      .rep-sign>div{flex:1;text-align:center;min-height:110px;font-size:12px;}
+      .rep-sign-note{font-style:italic;color:#4b5563;font-size:11px;}
+      .print-photos img { width: 48%; height: auto; max-height: 360px; object-fit: contain; border: 1px solid #d1d5db; border-radius: 6px; }
     }
+
+    /* ---- Máy tính nhanh, bảng kết quả, thẻ công cụ (web/lab) ---- */
+    .qc-display { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; }
+    .qc-line { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+    .qc-expr { flex: 1; font-size: 17px; color: var(--text-muted); text-align: right; word-break: break-all; font-variant-numeric: tabular-nums; }
+    .qc-back { width: 40px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: var(--text); flex-shrink: 0; }
+    .qc-back:active { background: var(--bg-tertiary); }
+    .qc-result { font-size: 38px; font-weight: 700; text-align: right; letter-spacing: -0.5px; line-height: 1.15; word-break: break-all; font-variant-numeric: tabular-nums; }
+    .qc-result.muted { color: var(--text-muted); }
+    .qc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .qc-key { height: 56px; border-radius: 14px; font-size: 22px; font-weight: 600; background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+    .qc-key:active { background: var(--bg-tertiary); transform: scale(0.97); }
+    .qc-key.fn { color: var(--text-muted); }
+    .qc-key.op { background: color-mix(in srgb, var(--accent) 12%, var(--bg-secondary)); color: var(--accent); font-size: 25px; }
+    .qc-key.eq { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-size: 25px; }
+    .qc-hrow, .res-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; width: 100%; text-align: left; padding: 8px 2px; border-bottom: 1px dashed var(--border); font-size: 13.5px; }
+    .qc-hrow:last-child, .res-row:last-child { border-bottom: none; }
+    .qc-hrow span { color: var(--text-muted); word-break: break-all; }
+    .qc-hrow strong, .res-row strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .res-row span { color: var(--text-muted); }
+    .res-table { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 13px; padding: 4px 12px; }
+    .tool { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 13px; margin-bottom: 10px; }
+    .tool > summary { list-style: none; cursor: pointer; padding: 13px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 650; }
+    .tool > summary::-webkit-details-marker { display: none; }
+    .tool > summary .tool-sub { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-muted); margin-top: 2px; }
+    .tool > summary::after { content: "›"; font-size: 20px; color: var(--text-muted); transition: transform 0.15s; }
+    .tool[open] > summary::after { transform: rotate(90deg); }
+    .tool-body { padding: 0 14px 14px; }
+    .tool .input, .tool select, .tool textarea { background: var(--bg); }
+    .tool-res { background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 4px 12px; margin-bottom: 10px; }
+    .tool-res .res-row { font-size: 13.5px; }
+    .tool-status { font-weight: 650; font-size: 13px; margin: 0 0 10px; }
+    .tool-status.ok { color: var(--success); }
+    .tool-status.bad { color: var(--danger); }
+    .tool-status.warn { color: var(--warn); }
+    .tool-ref { font-size: 11.5px; color: var(--text-muted); margin-bottom: 8px; }
+    #calcModal .sheet { min-height: 82vh; }
+    .raw-text { white-space: pre-wrap; word-break: break-word; font-size: 13px; line-height: 1.5; max-height: 210px; overflow: hidden; position: relative; }
+    .raw-text.open { max-height: none; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    @media (max-width: 380px) { .qc-key { height: 50px; } .grid-3 { grid-template-columns: 1fr 1fr; } }
 
     [hidden] { display: none !important; }
     /* Màn hình hẹp (iPhone 13–16: 390px, SE/mini: 375px): thu gọn header để không bị cắt nút Cài đặt. */
@@ -315,6 +390,8 @@
       <button class="pill-btn" id="btnInstallHintClose" data-i18n="common.close"></button>
     </div>
     <div class="chip-row" id="contextChips"></div>
+    <div class="chip-row" id="projectChips" hidden></div>
+    <datalist id="projectList"></datalist>
     <div class="note-list" id="noteList"></div>
     <div id="sponsorContainer"></div>
   </div>
@@ -342,6 +419,10 @@
         <button class="pill-btn" data-close="createModal" data-i18n="common.close"></button>
       </div>
       <div class="card-meta" id="createQuotaInfo"></div>
+      <div class="field" style="margin-bottom:8px;">
+        <label data-i18n="tpl.label"></label>
+        <div class="chip-row" id="tplChips" style="margin-bottom:0;"></div>
+      </div>
       <div id="dropZone" class="drop-zone" data-i18n-html="create.drop"></div>
       <div class="grid-2">
         <div class="field">
@@ -355,10 +436,11 @@
       </div>
       <div class="field">
         <label for="noteProject" data-i18n="create.project"></label>
-        <input class="input" id="noteProject" data-i18n-ph="create.projectPh" />
+        <input class="input" id="noteProject" list="projectList" autocomplete="off" data-i18n-ph="create.projectPh" />
       </div>
       <div class="field">
-        <label for="noteRawText" data-i18n="create.raw"></label>
+        <div id="tplForm" hidden></div>
+        <label for="noteRawText" id="noteRawLabel" data-i18n="create.raw"></label>
         <textarea id="noteRawText" data-i18n-ph="create.rawPh"></textarea>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
@@ -369,7 +451,7 @@
         <label class="secondary-btn" style="cursor:pointer;">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           <span data-i18n="create.fileBtn"></span>
-          <input type="file" id="mediaDocInput" accept=".m4a,.mp3,.wav,.aac,.ogg,.txt,.md,audio/*,text/plain,text/markdown" hidden />
+          <input type="file" id="mediaDocInput" accept=".m4a,.mp3,.wav,.aac,.ogg,.txt,.md,audio/*,text/plain,text/markdown,.pdf,.docx,.doc,.xlsx,.xlsm,.xls,.csv,.ods" multiple hidden />
         </label>
         <label class="secondary-btn" style="cursor:pointer;">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
@@ -378,11 +460,13 @@
         </label>
       </div>
       <div id="attachedAudioInfo" class="card-meta" style="display:none; color:var(--text);"></div>
+      <div id="draftSourcesInfo" class="card-meta" style="color:var(--text);" hidden></div>
       <button class="secondary-btn" id="btnWhisper" type="button" style="margin-bottom:10px;">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v3"/></svg>
         <span data-i18n="create.whisper"></span>
       </button>
       <div class="thumb-row" id="createThumbRow"></div>
+      <div class="card-meta" id="photoEditHint" data-i18n="photo.editHint" hidden></div>
       <div style="margin-top:14px;">
         <button class="primary-btn" style="width:100%;" id="btnSubmitNote" data-i18n="create.submit"></button>
       </div>
@@ -396,6 +480,31 @@
         <h2 class="sheet-title" data-i18n="calc.title"></h2>
         <button class="pill-btn" data-close="calcModal" data-i18n="common.close"></button>
       </div>
+      <div class="chip-row" id="calcTabs"></div>
+      <div id="calcPane-quick">
+        <div class="qc-display">
+          <div class="qc-line">
+            <div class="qc-expr" id="qcExpr"></div>
+            <button class="qc-back" id="qcBack" type="button" data-i18n-aria="qc.back" data-i18n-title="qc.back">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9l-6 6M11 9l6 6"/></svg>
+            </button>
+          </div>
+          <div class="qc-result" id="qcResult">0</div>
+        </div>
+        <div class="qc-keys" id="qcKeys"></div>
+        <div class="grid-2" style="margin-top:10px;">
+          <button class="secondary-btn" id="qcCopy" type="button" data-i18n="qc.copy"></button>
+          <button class="primary-btn" id="qcInsert" type="button" data-i18n="qc.insert"></button>
+        </div>
+        <div class="box" style="margin-top:12px;">
+          <div class="box-title" data-i18n="qc.history"></div>
+          <div id="qcHistory"></div>
+        </div>
+        <div class="disclaimer" data-i18n="qc.hint"></div>
+      </div>
+      <div id="calcPane-convert" hidden><div id="cvBox"></div></div>
+      <div id="calcPane-struct" hidden><div id="toolsPane-struct"></div></div>
+      <div id="calcPane-mep" hidden>
       <div class="box">
         <div class="box-title" data-i18n="calc.slopeTitle"></div>
         <div class="grid-2">
@@ -427,8 +536,11 @@
         <div id="calcSlopeResult" style="font-size:13.5px; margin-bottom:10px;"></div>
         <button class="secondary-btn" id="btnSaveSlopeNote" style="width:100%;" data-i18n="calc.saveSlope"></button>
       </div>
-
-      <div class="box" style="margin-bottom:0;">
+        <div id="toolsPane-mep"></div>
+      </div>
+      <div id="calcPane-infra" hidden><div id="toolsPane-infra"></div></div>
+      <div id="calcPane-arch" hidden>
+      <div class="box">
         <div class="box-title" data-i18n="calc.clrTitle"></div>
         <div class="grid-2">
           <div class="field">
@@ -453,6 +565,8 @@
         <div id="calcClearanceResult" style="font-size:13.5px; margin-bottom:10px;"></div>
         <button class="secondary-btn" id="btnSaveClearanceNote" style="width:100%;" data-i18n="calc.saveClr"></button>
       </div>
+        <div id="toolsPane-arch"></div>
+      </div>
     </div>
   </div>
 
@@ -467,6 +581,10 @@
         </div>
       </div>
       <div class="card-meta" id="detailMeta"></div>
+      <div class="proj-edit">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg>
+        <input class="input" id="detailProject" list="projectList" autocomplete="off" data-i18n-ph="proj.tagPh" data-i18n-aria="proj.tag" />
+      </div>
 
       <div class="box">
         <div class="box-title" data-i18n="detail.export"></div>
@@ -477,6 +595,12 @@
         </div>
       </div>
 
+      <div class="box" id="detailFormBox" hidden>
+        <div class="box-title" data-i18n="tpl.formTitle"></div>
+        <div class="card-meta" data-i18n="tpl.formHint"></div>
+        <div id="detailForm"></div>
+      </div>
+      <div class="box" id="detailPunchBox"></div>
       <div class="box">
         <div class="box-title" data-i18n="detail.summary"></div>
         <div id="detailSummary"></div>
@@ -505,9 +629,16 @@
         <div class="box-title" data-i18n="detail.refs"></div>
         <div id="detailRefs"></div>
       </div>
+      <div class="box" id="detailRawBox" style="display:none;">
+        <div class="box-title" data-i18n="detail.raw"></div>
+        <div class="card-meta" id="detailSources"></div>
+        <div id="detailRaw" class="raw-text"></div>
+        <button class="secondary-btn" id="btnToggleRaw" type="button" style="margin-top:8px;"></button>
+      </div>
       <div class="box" id="detailPhotosBox" style="display:none;">
         <div class="box-title" data-i18n="detail.photos"></div>
         <div class="thumb-row" id="detailPhotos"></div>
+        <div class="card-meta" style="margin:6px 0 0;" data-i18n="photo.editHint"></div>
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px;">
         <button class="secondary-btn" id="btnExpandDetail"></button>
@@ -523,6 +654,12 @@
         <h2 class="sheet-title" data-i18n="ai.title"></h2>
         <button class="pill-btn" data-close="aiModal" data-i18n="common.close"></button>
       </div>
+      <div class="seg" id="lookupSeg">
+        <button class="seg-btn active" type="button" data-seg="kb" data-i18n="look.kb"></button>
+        <button class="seg-btn" type="button" data-seg="lib" data-i18n="look.lib"></button>
+      </div>
+      <div id="lookupLib" hidden></div>
+      <div id="lookupKb">
       <div class="chip-row" id="kbCategoryChips"></div>
       <div class="chip-row">
         <button class="chip" data-quick="open" data-i18n="ai.qOpen"></button>
@@ -535,6 +672,7 @@
         <button class="primary-btn" id="btnSendAi" style="white-space:nowrap; flex-shrink:0;" data-i18n="ai.send"></button>
       </div>
       <div class="disclaimer" data-i18n="ai.disclaimer"></div>
+      </div>
     </div>
   </div>
 
@@ -667,6 +805,27 @@
       </div>
 
       <div class="box">
+        <div class="box-title" data-i18n="org.title"></div>
+        <div class="card-meta" data-i18n="org.hint"></div>
+        <div class="field">
+          <label for="orgName" data-i18n="org.name"></label>
+          <input class="input" id="orgName" maxlength="120" data-i18n-ph="org.namePh" />
+        </div>
+        <div class="field">
+          <label for="orgLine" data-i18n="org.line"></label>
+          <input class="input" id="orgLine" maxlength="200" data-i18n-ph="org.linePh" />
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <img id="orgLogoPreview" alt="" style="height:44px; max-width:120px; object-fit:contain; border:1px solid var(--border); border-radius:8px; background:#fff;" hidden />
+          <label class="secondary-btn" style="cursor:pointer;">
+            <span data-i18n="org.logo"></span>
+            <input type="file" id="orgLogoInput" accept="image/png,image/jpeg,image/webp" hidden />
+          </label>
+          <button class="secondary-btn" id="btnOrgLogoRemove" type="button" data-i18n="org.logoRemove" hidden></button>
+        </div>
+      </div>
+
+      <div class="box">
         <div class="box-title" data-i18n="set.storage"></div>
         <div class="card-meta" id="storageStatsText" style="margin-bottom:8px;"></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -718,6 +877,14 @@
   <div id="printReportArea"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- Mô-đun bổ sung (web/lab): nạp trước script chính; chuỗi hiển thị được gộp vào I18N. -->
+  <script src="./lab/calc.js"></script>
+  <script src="./lab/import.js"></script>
+  <script src="./lab/tools.js"></script>
+  <script src="./lab/annotate.js"></script>
+  <script src="./lab/library.js"></script>
+  <script src="./lab/forms.js"></script>
+
   <script>
     /* ===================== ĐA NGÔN NGỮ (VI / EN) =====================
        - Mọi chữ hiển thị nằm trong I18N. HTML tĩnh dùng data-i18n / data-i18n-html /
@@ -740,7 +907,9 @@
         "hdr.settings": "Cài đặt",
         "search.ph": "Tìm dự án, bộ môn, biên bản họp, quy chuẩn...",
         "fab.calc": "Tính toán",
-        "fab.lookup": "Tra cứu VN",
+        "fab.lookup": "Tra cứu",
+        "look.kb": "Quy chuẩn & hỏi đáp",
+        "look.lib": "Thư viện KTS",
         "fab.note": "Note",
 
         "disc.general": "Tổng hợp dự án",
@@ -765,7 +934,8 @@
         "sp.cta": "Xem thông số kỹ thuật",
 
         "create.title": "Tạo Note & Tóm tắt Họp / Hiện trường",
-        "create.drop": "Chọn hoặc tải lên file ghi âm (<strong>.m4a, .mp3, .wav</strong>), văn bản (<strong>.txt, .md</strong>) hoặc ảnh hiện trường",
+        "create.drop": "Chọn hoặc kéo thả file ghi âm (<strong>.m4a, .mp3, .wav</strong>), tài liệu (<strong>PDF, Word .docx, Excel, .csv, .txt</strong>) hoặc ảnh hiện trường",
+        "create.sources": "Tài liệu đã nạp: {list}",
         "create.discipline": "Bộ môn",
         "create.context": "Ngữ cảnh đầu vào",
         "create.project": "Tên dự án / Hạng mục",
@@ -774,7 +944,7 @@
         "create.rawPh": "Dán nội dung họp, dùng từ khóa 'Chốt:', 'Vướng mắc:', 'Hạn:' hoặc tải file ghi âm / văn bản (.txt, .md)...",
         "create.voice": "Nói trực tiếp",
         "create.listening": "Đang nghe...",
-        "create.fileBtn": "File Ghi âm / Văn bản",
+        "create.fileBtn": "Ghi âm / PDF / Word / Excel",
         "create.photos": "Ảnh ({n}/{max})",
         "create.whisper": "Bóc băng (Whisper)",
         "create.transcribing": "Đang bóc băng...",
@@ -802,13 +972,13 @@
         "parse.checkStd": "Đối chiếu {code}",
 
         "calc.title": "Tính toán Hiện trường (MEP & Kết cấu)",
-        "calc.slopeTitle": "1. Độ dốc & Chênh cao tuyến ống thoát nước (QCVN 07:2023/BXD)",
+        "calc.slopeTitle": "Độ dốc & chênh cao tuyến ống thoát nước (QCVN 07:2023/BXD)",
         "calc.dia": "Đường kính ống (mm)",
         "calc.len": "Chiều dài tuyến ống L (m)",
         "calc.slope": "Độ dốc thiết kế i (%)",
         "calc.startElev": "Cao độ đáy đầu tuyến (m)",
         "calc.saveSlope": "Lưu kết quả độ dốc thành Note",
-        "calc.clrTitle": "2. Kiểm tra cao độ thông thủy dầm – trần – MEP",
+        "calc.clrTitle": "Kiểm tra cao độ thông thủy dầm – trần – MEP",
         "calc.beam": "Cao độ đáy dầm / sàn trên (m)",
         "calc.mep": "Chiều cao ống MEP + bảo ôn (m)",
         "calc.ceil": "Hệ khung & tấm trần (m)",
@@ -859,6 +1029,22 @@
         "detail.addTask": "Thêm đầu việc",
         "detail.refs": "Quy chuẩn, Tiêu chuẩn & Pháp luật VN ({date})",
         "detail.photos": "Ảnh hiện trường",
+        "proj.tag": "Công trình / dự án",
+        "proj.tagPh": "Gắn tên công trình để lọc ghi chú",
+        "proj.all": "Mọi công trình",
+        "proj.saved": "Đã gắn ghi chú vào công trình {p}.",
+        "org.title": "Đơn vị trên biên bản PDF",
+        "org.hint": "Tên, thông tin và logo hiện ở đầu mọi biên bản xuất PDF / in.",
+        "org.name": "Tên đơn vị",
+        "org.namePh": "VD: Công ty TNHH Xây dựng ABC",
+        "org.line": "Địa chỉ, điện thoại, email",
+        "org.linePh": "VD: 12 Lê Lợi, Q.1, TP.HCM · 0900 000 000",
+        "org.logo": "Chọn logo",
+        "org.logoRemove": "Bỏ logo",
+        "org.logoSaved": "Đã lưu logo.",
+        "photo.editHint": "Chạm vào ảnh để vẽ mũi tên, khoanh lỗi, ghi kích thước hoặc gõ chữ lên ảnh.",
+        "photo.saved": "Đã lưu chú thích trên ảnh.",
+        "detail.raw": "Nội dung gốc & tài liệu nạp vào",
         "detail.expand": "Xem đầy đủ",
         "detail.collapse": "Thu gọn",
         "detail.delete": "Xóa Note",
@@ -882,7 +1068,7 @@
         "rep.refs": "Quy chuẩn & Pháp luật VN đối chiếu (rà soát {date} — ✓ = đã kiểm chứng số hiệu, ⚠️ = cần tự kiểm tra lại)",
         "rep.photos": "Ảnh hiện trường",
 
-        "ai.title": "Hỏi đáp kỹ thuật & Quy chuẩn VN ({date})",
+        "ai.title": "Tra cứu kỹ thuật ({date})",
         "ai.qOpen": "Việc tồn đọng",
         "ai.qChecklist": "Checklist cao độ",
         "ai.qFire": "PCCC QCVN 06",
@@ -1033,7 +1219,9 @@
         "hdr.settings": "Settings",
         "search.ph": "Search projects, disciplines, meeting notes, codes...",
         "fab.calc": "Calculator",
-        "fab.lookup": "VN Codes",
+        "fab.lookup": "Look up",
+        "look.kb": "Codes & Q&A",
+        "look.lib": "Design library",
         "fab.note": "Note",
 
         "disc.general": "General",
@@ -1058,7 +1246,8 @@
         "sp.cta": "View specifications",
 
         "create.title": "New Note: Meeting / Site Summary",
-        "create.drop": "Choose or drop an audio file (<strong>.m4a, .mp3, .wav</strong>), a text file (<strong>.txt, .md</strong>) or site photos",
+        "create.drop": "Choose or drop an audio file (<strong>.m4a, .mp3, .wav</strong>), a document (<strong>PDF, Word .docx, Excel, .csv, .txt</strong>) or site photos",
+        "create.sources": "Documents loaded: {list}",
         "create.discipline": "Discipline",
         "create.context": "Input type",
         "create.project": "Project / Work package",
@@ -1067,7 +1256,7 @@
         "create.rawPh": "Paste your meeting notes; use the keywords 'Decision:', 'Issue:', 'Due:' or upload an audio / text file (.txt, .md)...",
         "create.voice": "Dictate",
         "create.listening": "Listening...",
-        "create.fileBtn": "Audio / Text file",
+        "create.fileBtn": "Audio / PDF / Word / Excel",
         "create.photos": "Photos ({n}/{max})",
         "create.whisper": "Transcribe (Whisper)",
         "create.transcribing": "Transcribing...",
@@ -1095,13 +1284,13 @@
         "parse.checkStd": "Check against {code}",
 
         "calc.title": "Site Calculators (MEP & Structure)",
-        "calc.slopeTitle": "1. Drainage pipe slope & level drop (QCVN 07:2023/BXD)",
+        "calc.slopeTitle": "Drainage pipe slope & level drop (QCVN 07:2023/BXD)",
         "calc.dia": "Pipe diameter (mm)",
         "calc.len": "Pipe run length L (m)",
         "calc.slope": "Design slope i (%)",
         "calc.startElev": "Upstream invert level (m)",
         "calc.saveSlope": "Save slope result as a Note",
-        "calc.clrTitle": "2. Clear height check: beam – ceiling – MEP",
+        "calc.clrTitle": "Clear height check: beam – ceiling – MEP",
         "calc.beam": "Beam soffit / slab above (m)",
         "calc.mep": "MEP depth incl. insulation (m)",
         "calc.ceil": "Ceiling grid & board (m)",
@@ -1152,6 +1341,22 @@
         "detail.addTask": "Add task",
         "detail.refs": "Vietnamese codes, standards & law ({date})",
         "detail.photos": "Site photos",
+        "proj.tag": "Project / site",
+        "proj.tagPh": "Tag a project to filter notes",
+        "proj.all": "All projects",
+        "proj.saved": "Note tagged to {p}.",
+        "org.title": "Company on PDF reports",
+        "org.hint": "Name, details and logo appear at the top of every exported / printed report.",
+        "org.name": "Company name",
+        "org.namePh": "e.g. ABC Construction Ltd",
+        "org.line": "Address, phone, email",
+        "org.linePh": "e.g. 12 Le Loi, D.1, HCMC · +84 900 000 000",
+        "org.logo": "Choose logo",
+        "org.logoRemove": "Remove logo",
+        "org.logoSaved": "Logo saved.",
+        "photo.editHint": "Tap a photo to draw arrows, circle defects, add dimensions or type text on it.",
+        "photo.saved": "Photo markup saved.",
+        "detail.raw": "Original text & imported documents",
         "detail.expand": "Show all",
         "detail.collapse": "Show less",
         "detail.delete": "Delete note",
@@ -1175,7 +1380,7 @@
         "rep.refs": "Vietnamese codes & law referenced (reviewed {date} — ✓ = number verified, ⚠️ = please double-check)",
         "rep.photos": "Site photos",
 
-        "ai.title": "Technical Q&A & VN Codes ({date})",
+        "ai.title": "Technical look-up ({date})",
         "ai.qOpen": "Open tasks",
         "ai.qChecklist": "Level checklist",
         "ai.qFire": "Fire safety QCVN 06",
@@ -1315,6 +1520,9 @@
       }
     };
 
+    // Gộp chuỗi hiển thị của các mô-đun web/lab/*.js (đã nạp trước script này).
+    if (window.LAB_I18N) SUPPORTED_LANGS.forEach((l) => Object.assign(I18N[l], window.LAB_I18N[l] || {}));
+
     function detectDeviceLang() {
       const list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || "vi"];
       return /^vi\b/i.test(list[0] || "") ? "vi" : "en";
@@ -1359,8 +1567,8 @@
        phần hiển thị lấy từ I18N theo khóa tương ứng. */
     const DISCIPLINES = ["Tổng hợp dự án", "Kiến trúc (KTS)", "Kết cấu", "Hạ tầng", "MEP (Cơ điện)"];
     const DISCIPLINE_KEYS = ["general", "arch", "struct", "infra", "mep"];
-    const CONTEXTS = ["Cuộc họp", "Khảo sát hiện trường", "Ghi âm nhanh", "Hội thảo", "Họp báo", "Ảnh"];
-    const CONTEXT_KEYS = ["meeting", "survey", "voice", "workshop", "press", "photo"];
+    const CONTEXTS = ["Cuộc họp", "Khảo sát hiện trường", "Nhật ký công trường", "Nghiệm thu", "Danh sách lỗi", "Ghi âm nhanh", "Hội thảo", "Họp báo", "Ảnh"];
+    const CONTEXT_KEYS = ["meeting", "survey", "diary", "acceptance", "punch", "voice", "workshop", "press", "photo"];
     const KB_CATEGORIES = ["Luật", "Nghị định", "Thông tư", "Quyết định", "QCVN", "TCVN"];
     const ALL = "__all__";
     function discLabel(v) { const i = DISCIPLINES.indexOf(v); return i >= 0 ? t("disc." + DISCIPLINE_KEYS[i]) : (v || ""); }
@@ -1623,6 +1831,7 @@
       sponsorAdminUnlocked: false,
       sponsor: null,
       notes: null,       // null = chưa khởi tạo → thêm ghi chú mẫu theo ngôn ngữ
+      org: { name: "", line: "", logo: null }, // đơn vị hiện ở đầu biên bản PDF
       aiMessages: []
     };
     const LEGACY_GREETING_VI = "Chọn nhóm văn bản bên trên (Luật, Nghị định, Thông tư, Quyết định, QCVN, TCVN) hoặc nhập từ khóa kỹ thuật để tra cứu.";
@@ -1635,6 +1844,8 @@
       if (!Array.isArray(s.notes)) s.notes = [sampleNote(s.lang)];
       if (!s.sponsor || typeof s.sponsor !== "object") s.sponsor = sponsorDefaults("mep", s.lang);
       if (!Array.isArray(s.aiMessages)) s.aiMessages = [];
+      const org = s.org && typeof s.org === "object" ? s.org : {};
+      s.org = { name: typeof org.name === "string" ? org.name.slice(0, 120) : "", line: typeof org.line === "string" ? org.line.slice(0, 200) : "", logo: safeImageDataUrl(org.logo) };
       s.user = null; // app không còn đăng nhập; bỏ phiên cũ nếu có
       // Bản web (dùng thử qua trình duyệt / Thêm vào MH chính): không có StoreKit → mở Pro miễn phí, tắt công cụ quản trị.
       if (!IS_IOS_APP) { s.isPro = true; s.sponsorAdminUnlocked = false; }
@@ -1651,8 +1862,16 @@
         steps: Array.isArray(n.steps) ? n.steps : [],
         tasks: Array.isArray(n.tasks) ? n.tasks : [],
         references: Array.isArray(n.references) ? n.references : [],
+        rawText: typeof n.rawText === "string" ? n.rawText.slice(0, 60000) : "",
+        project: typeof n.project === "string" ? n.project.slice(0, 120) : "",
+        template: window.LAB_TEMPLATES && Object.prototype.hasOwnProperty.call(window.LAB_TEMPLATES, n.template) ? n.template : "",
+        form: window.labForms ? window.labForms.sanitizeForm(n.form) : {},
+        punch: window.labForms ? window.labForms.sanitizePunch(n.punch) : [],
+        sourceFiles: Array.isArray(n.sourceFiles) ? n.sourceFiles.filter((x) => typeof x === "string").map((x) => x.slice(0, 120)).slice(0, 20) : [],
         photos: Array.isArray(n.photos)
-          ? n.photos.filter((p) => p && typeof p === "object").map((p) => ({ ...p, name: String(p.name || ""), ext: String(p.ext || ""), dataUrl: safeImageDataUrl(p.dataUrl) }))
+          ? n.photos.filter((p) => p && typeof p === "object").map((p) => ({ ...p, name: String(p.name || ""), ext: String(p.ext || ""), dataUrl: safeImageDataUrl(p.dataUrl),
+              annotations: window.labSanitizeAnnotations ? window.labSanitizeAnnotations(p.annotations) : [],
+              annotatedDataUrl: safeImageDataUrl(p.annotatedDataUrl) }))
           : []
       }));
       return s;
@@ -1788,12 +2007,32 @@
       });
     }
 
+    /* Tag công trình: lọc ghi chú theo n.project; gợi ý tên đã dùng khi nhập. */
+    let activeProjectFilter = ALL;
+    function projectNames() {
+      const cnt = new Map();
+      state.notes.forEach((n) => { const p = (n.project || "").trim(); if (p) cnt.set(p, (cnt.get(p) || 0) + 1); });
+      return [...cnt.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([p]) => p);
+    }
+    function renderProjectChips() {
+      const names = projectNames();
+      if (activeProjectFilter !== ALL && !names.includes(activeProjectFilter)) activeProjectFilter = ALL;
+      document.getElementById("projectList").innerHTML = names.map((p) => `<option value="${escapeHtml(p)}"></option>`).join("");
+      const row = document.getElementById("projectChips");
+      row.hidden = names.length < 1;
+      row.innerHTML = [ALL, ...names].map((p) =>
+        `<button class="chip ${activeProjectFilter === p ? "active" : ""}" data-proj="${escapeHtml(p)}">${p === ALL ? "🏗 " + escapeHtml(t("proj.all")) : escapeHtml(p)}</button>`).join("");
+      row.querySelectorAll("[data-proj]").forEach((b) => { b.onclick = () => { activeProjectFilter = b.dataset.proj; renderNotes(); }; });
+    }
+
     function renderNotes() {
+      renderProjectChips();
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const filtered = state.notes.filter((n) => {
         const okCtx = activeContextFilter === ALL || n.context === activeContextFilter;
-        const hay = [n.title, n.discipline, discLabel(n.discipline), ctxLabel(n.context), n.project || "", ...(n.summary || [])].join(" ").toLowerCase();
-        return okCtx && (!q || hay.includes(q));
+        const okProj = activeProjectFilter === ALL || (n.project || "").trim() === activeProjectFilter;
+        const hay = [n.title, n.discipline, discLabel(n.discipline), ctxLabel(n.context), n.project || "", ...(n.summary || []), ...((n.punch || []).map((p) => p.desc))].join(" ").toLowerCase();
+        return okCtx && okProj && (!q || hay.includes(q));
       }).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
       const list = document.getElementById("noteList");
@@ -1809,7 +2048,7 @@
             <div class="card" data-note-id="${escapeHtml(n.id)}" role="button" tabindex="0">
               <div class="card-top">
                 <div>
-                  <h3 class="card-title">${escapeHtml(n.title)}</h3>
+                  <h3 class="card-title">${escapeHtml(n.title)}${(n.punch || []).some((p) => p.status === "open") ? `<span class="card-punch">● ${escapeHtml(t("pu.listOpen", { n: n.punch.filter((p) => p.status === "open").length }))}</span>` : ""}</h3>
                   <div class="card-meta">${escapeHtml(discLabel(n.discipline))} • ${escapeHtml(ctxLabel(n.context))}${n.project ? " • " + escapeHtml(n.project) : ""}${photoCount ? " • " + escapeHtml(tn("list.photos", photoCount)) : ""}</div>
                 </div>
                 ${n.pinned ? `<span class="pin-dot" title="${escapeHtml(t("list.pinned"))}"></span>` : ""}
@@ -1876,6 +2115,27 @@
     }
 
     /* ---------- Tạo Note ---------- */
+    // Mẫu ghi chép: tự do / nhật ký công trường / biên bản nghiệm thu / danh sách lỗi (web/lab/forms.js)
+    let draftTpl = "free";
+    const TPL_IDS = ["free", "diary", "acceptance", "punch"];
+    function renderTplChips() {
+      const row = document.getElementById("tplChips");
+      row.innerHTML = TPL_IDS.filter((k) => k === "free" || (window.LAB_TEMPLATES && window.LAB_TEMPLATES[k]))
+        .map((k) => `<button class="chip ${draftTpl === k ? "active" : ""}" type="button" data-tpl="${k}">${escapeHtml(t("tpl." + k))}</button>`).join("");
+      row.querySelectorAll("[data-tpl]").forEach((b) => { b.onclick = () => setDraftTpl(b.dataset.tpl); });
+    }
+    function setDraftTpl(k) {
+      const box = document.getElementById("tplForm");
+      const keep = draftTpl === k && window.labForms ? window.labForms.readValues(box) : null;
+      draftTpl = k;
+      renderTplChips();
+      box.hidden = k === "free";
+      box.innerHTML = k === "free" ? "" : window.labForms.fieldsHtml(k, keep, "tf", "create");
+      document.getElementById("noteRawLabel").textContent = k === "free" ? t("create.raw") : t("tpl.rawLabel");
+      const rt = document.getElementById("noteRawText");
+      rt.style.minHeight = k === "free" ? "" : "64px";
+      if (k !== "free") document.getElementById("noteContext").value = window.LAB_TEMPLATES[k].ctx;
+    }
     function openCreateModal() {
       if (!state.isPro && state.notes.length >= 10) {
         showToast(t("create.limit"));
@@ -1883,14 +2143,19 @@
         return;
       }
       draftPhotos = [];
+      draftSources = [];
+      draftTpl = "free";
+      renderDraftSources();
       attachedAudioFile = null;
       document.getElementById("attachedAudioInfo").style.display = "none";
       document.getElementById("noteProject").value = "";
       document.getElementById("noteRawText").value = "";
       document.getElementById("noteDiscipline").value = state.defaultDiscipline;
       document.getElementById("noteContext").value = CONTEXTS[0];
+      if (activeProjectFilter !== ALL) document.getElementById("noteProject").value = activeProjectFilter;
       updatePhotoQuotaLabel();
       renderCreateThumbs();
+      setDraftTpl("free");
       openModal("createModal");
     }
 
@@ -1903,13 +2168,38 @@
       }
     }
 
-    function renderCreateThumbs() {
-      document.getElementById("createThumbRow").innerHTML = draftPhotos.map((p) => `
-        <div class="thumb-item">
-          ${safeImageDataUrl(p.dataUrl) ? `<img class="thumb-img" src="${escapeHtml(p.dataUrl)}" alt="" />` : `<div class="thumb-raw">${escapeHtml(p.ext)}</div>`}
+    /* Ảnh: hiện bản đã vẽ chú thích nếu có; chạm vào ảnh để mở trình vẽ (web/lab/annotate.js). Ảnh gốc luôn được giữ để sửa lại. */
+    function photoShownUrl(p) { return safeImageDataUrl(p.annotatedDataUrl) || safeImageDataUrl(p.dataUrl); }
+    function thumbsHtml(photos) {
+      return photos.map((p, i) => {
+        const url = photoShownUrl(p);
+        const marked = !!(p.annotations && p.annotations.length);
+        return `<button class="thumb-item" type="button" data-ph="${i}" ${url ? "" : "disabled"}>
+          ${url ? `<img class="thumb-img" src="${escapeHtml(url)}" alt="" />` : `<div class="thumb-raw">${escapeHtml(p.ext)}</div>`}
+          ${url ? `<span class="thumb-pen ${marked ? "on" : ""}" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>` : ""}
           <div class="thumb-name">${escapeHtml(p.name)}</div>
-        </div>
-      `).join("");
+        </button>`;
+      }).join("");
+    }
+    function bindThumbs(rowEl, photos, after) {
+      rowEl.querySelectorAll("[data-ph]").forEach((b) => {
+        b.onclick = () => {
+          const p = photos[Number(b.dataset.ph)];
+          if (!p || !safeImageDataUrl(p.dataUrl) || !window.labOpenAnnotator) return;
+          window.labOpenAnnotator({ dataUrl: p.dataUrl, annotations: p.annotations || [] }, async (res) => {
+            p.annotations = window.labSanitizeAnnotations(res.annotations);
+            p.annotatedDataUrl = safeImageDataUrl(res.annotatedDataUrl);
+            if (!p.annotations.length) p.annotatedDataUrl = null;
+            await after();
+          });
+        };
+      });
+    }
+    function renderCreateThumbs() {
+      const row = document.getElementById("createThumbRow");
+      row.innerHTML = thumbsHtml(draftPhotos);
+      document.getElementById("photoEditHint").hidden = !draftPhotos.some((p) => safeImageDataUrl(p.dataUrl));
+      bindThumbs(row, draftPhotos, async () => renderCreateThumbs());
     }
 
     function compressImageToDataUrl(file, maxDim, quality) {
@@ -1936,16 +2226,46 @@
       });
     }
 
+    /* Tệp PDF / Word / Excel: lấy chữ ngay trên máy (web/lab/import.js), không gửi tệp đi đâu. */
+    let draftSources = [];
+    function addDraftSource(name) { if (name && !draftSources.includes(name)) draftSources.push(String(name).slice(0, 120)); renderDraftSources(); }
+    function renderDraftSources() {
+      const el = document.getElementById("draftSourcesInfo");
+      if (!el) return;
+      el.hidden = !draftSources.length;
+      el.textContent = draftSources.length ? t("create.sources", { list: draftSources.join(", ") }) : "";
+    }
+    async function importDocFile(f) {
+      showToast(t("imp.reading", { f: f.name }));
+      try {
+        const r = await window.labExtractText(f);
+        const box = document.getElementById("noteRawText");
+        const block = `— ${f.name} —\n${r.text.trim()}`;
+        box.value = box.value ? box.value.replace(/\s+$/, "") + "\n\n" + block : block;
+        addDraftSource(f.name);
+        let msg = r.kind === "pdf" && r.pages ? t("imp.loadedPdf", { n: r.pages, f: f.name })
+          : r.kind === "sheet" && r.sheets ? t("imp.loadedSheet", { n: r.sheets, f: f.name })
+          : t("imp.loaded", { f: f.name });
+        if (r.truncated) msg += " " + t("imp.truncated");
+        showToast(msg);
+      } catch (err) {
+        showToast(window.labImportErrorText((err && err.code) || "failed", f.name));
+      }
+    }
+
     async function handleIncomingFiles(fileList) {
       const files = Array.from(fileList || []);
       const maxP = state.isPro ? 6 : 2;
       let skippedPhotos = 0;
       for (const f of files) {
         const ext = (f.name.split(".").pop() || "").toLowerCase();
-        if (["txt", "md"].includes(ext)) {
+        if (window.labIsImportable && window.labIsImportable(f)) {
+          await importDocFile(f);
+        } else if (["txt", "md"].includes(ext)) {
           const txt = await f.text();
           const box = document.getElementById("noteRawText");
           box.value = box.value ? box.value + "\n" + txt : txt;
+          addDraftSource(f.name);
           showToast(t("create.textLoaded", { f: f.name }));
         } else if (["m4a", "mp3", "wav", "aac", "ogg"].includes(ext) || (f.type || "").startsWith("audio/")) {
           attachedAudioFile = f;
@@ -1967,6 +2287,7 @@
       renderCreateThumbs();
     }
 
+    if (window.LAB_IMPORT_ACCEPT) document.getElementById("mediaDocInput").accept = ".m4a,.mp3,.wav,.aac,.ogg,.txt,.md,audio/*,text/plain,text/markdown," + window.LAB_IMPORT_ACCEPT;
     document.getElementById("mediaDocInput").onchange = (e) => { handleIncomingFiles(e.target.files); e.target.value = ""; };
     document.getElementById("photoInput").onchange = (e) => { handleIncomingFiles(e.target.files); e.target.value = ""; };
 
@@ -2090,6 +2411,27 @@
       const context = document.getElementById("noteContext").value;
       const project = document.getElementById("noteProject").value.trim();
       const rawText = document.getElementById("noteRawText").value.trim();
+      if (draftTpl !== "free" && window.labForms) {
+        const vals = window.labForms.readValues(document.getElementById("tplForm"));
+        const r = window.labForms.toNote(draftTpl, vals);
+        if (!r || r.error) { showToast((r && r.error) || t("create.empty")); return; }
+        const form = r.formOverride || vals;
+        delete form.items;
+        state.notes.unshift({
+          id: "note-" + Date.now(),
+          title: r.title, discipline, context: r.context, project,
+          pinned: false, createdAt: new Date().toISOString(),
+          summary: r.summary, decisions: r.decisions, blockers: r.blockers, steps: r.steps,
+          references: [], tasks: r.tasks, photos: draftPhotos,
+          rawText: rawText.slice(0, 60000), sourceFiles: draftSources.slice(),
+          template: draftTpl, form, punch: r.punch || []
+        });
+        await saveState();
+        closeModal("createModal");
+        renderNotes();
+        showToast(t("tpl.saved", { name: t("tpl." + draftTpl) }));
+        return;
+      }
       if (!rawText && !draftPhotos.length && !attachedAudioFile) { showToast(t("create.empty")); return; }
       const matchedRules = matchVNStandards(rawText, discipline);
       const btn = document.getElementById("btnSubmitNote");
@@ -2105,7 +2447,9 @@
         summary: parsed.summary, decisions: parsed.decisions, blockers: parsed.blockers, steps: parsed.steps,
         references: matchedRules.map(kbRef),
         tasks: parsed.tasks,
-        photos: draftPhotos
+        photos: draftPhotos,
+        rawText: rawText.slice(0, 60000),
+        sourceFiles: draftSources.slice()
       });
       await saveState();
       closeModal("createModal");
@@ -2218,10 +2562,33 @@
       showToast(t("calc.n.clrSaved"));
     };
 
+    /* Mở màn tạo ghi chú với sẵn một dòng nội dung (từ máy tính nhanh / công cụ tính). */
+    /* Tra cứu: 2 mục Quy chuẩn (hỏi đáp) và Thư viện (màu, vật liệu, kích thước chuẩn — web/lab/library.js). */
+    let lookupSeg = "kb";
+    function renderLookupSeg() {
+      document.querySelectorAll("#lookupSeg [data-seg]").forEach((b) => b.classList.toggle("active", b.dataset.seg === lookupSeg));
+      document.getElementById("lookupKb").hidden = lookupSeg !== "kb";
+      const lib = document.getElementById("lookupLib");
+      lib.hidden = lookupSeg !== "lib";
+      if (lookupSeg === "lib" && window.labLibraryRender) window.labLibraryRender(lib);
+    }
+    document.querySelectorAll("#lookupSeg [data-seg]").forEach((b) => { b.onclick = () => { lookupSeg = b.dataset.seg; renderLookupSeg(); }; });
+
+    window.labInsertIntoNewNote = function (line) {
+      closeModal("calcModal");
+      openCreateModal();
+      if (!isOpen("createModal")) return;
+      const box = document.getElementById("noteRawText");
+      box.value = box.value ? box.value + "\n" + line : line;
+      document.getElementById("noteContext").value = "Khảo sát hiện trường";
+    };
+
     /* ---------- Chi tiết Note & xuất biên bản ---------- */
     function openDetailModal(noteId) {
       activeDetailId = noteId;
       detailExpanded = false;
+      rawOpen = false;
+      if (window.labForms) window.labForms.resetPunchUi();
       deleteArmedUntil = 0;
       renderDetailModal();
       openModal("detailModal");
@@ -2233,6 +2600,19 @@
       document.getElementById("detailTitle").textContent = note.title;
       document.getElementById("detailMeta").textContent = `${discLabel(note.discipline)} • ${ctxLabel(note.context)}${note.project ? " • " + note.project : ""} • ${fmtDateTime(note.createdAt)}`;
       document.getElementById("btnTogglePin").textContent = note.pinned ? t("detail.unpin") : t("detail.pin");
+      const dp = document.getElementById("detailProject");
+      if (document.activeElement !== dp) dp.value = note.project || "";
+      const fBox = document.getElementById("detailFormBox");
+      const isTplForm = window.labForms && note.template && note.template !== "punch";
+      fBox.hidden = !isTplForm;
+      if (isTplForm && !fBox.contains(document.activeElement)) {
+        const holder = document.getElementById("detailForm");
+        holder.innerHTML = window.labForms.fieldsHtml(note.template, note.form, "df", "edit");
+        holder.querySelectorAll("[data-fk]").forEach((el) => {
+          el.addEventListener("change", async () => { note.form = window.labForms.sanitizeForm({ ...note.form, ...window.labForms.readValues(holder) }); await saveState(); });
+        });
+      }
+      if (window.labForms) window.labForms.renderPunch(document.getElementById("detailPunchBox"), note, async () => { await saveState(); renderNotes(); renderDetailModal(); });
 
       const sumList = detailExpanded ? note.summary : note.summary.slice(0, 2);
       document.getElementById("detailSummary").innerHTML = sumList.map((s) => `<div style="margin-bottom:5px; font-size:14px;">• ${escapeHtml(s)}</div>`).join("");
@@ -2275,15 +2655,25 @@
         document.getElementById("detailRefs").innerHTML = note.references.map((r) => `<div style="font-size:13px; margin-bottom:5px;">• ${escapeHtml(r)}</div>`).join("");
       } else refsBox.style.display = "none";
 
+      const rawBox = document.getElementById("detailRawBox");
+      if (note.rawText || note.sourceFiles.length) {
+        rawBox.style.display = "block";
+        document.getElementById("detailSources").textContent = note.sourceFiles.length ? t("create.sources", { list: note.sourceFiles.join(", ") }) : "";
+        const rawEl = document.getElementById("detailRaw");
+        rawEl.textContent = note.rawText || "";
+        rawEl.classList.toggle("open", rawOpen);
+        const long = (note.rawText || "").length > 500 || (note.rawText || "").split("\n").length > 9;
+        const tb = document.getElementById("btnToggleRaw");
+        tb.hidden = !long;
+        tb.textContent = rawOpen ? t("detail.collapse") : t("detail.expand");
+      } else rawBox.style.display = "none";
+
       const photosBox = document.getElementById("detailPhotosBox");
       if (note.photos.length) {
         photosBox.style.display = "block";
-        document.getElementById("detailPhotos").innerHTML = note.photos.map((p) => `
-          <div class="thumb-item">
-            ${safeImageDataUrl(p.dataUrl) ? `<img class="thumb-img" src="${escapeHtml(p.dataUrl)}" alt="" />` : `<div class="thumb-raw">${escapeHtml(p.ext)}</div>`}
-            <div class="thumb-name">${escapeHtml(p.name)}</div>
-          </div>
-        `).join("");
+        const prow = document.getElementById("detailPhotos");
+        prow.innerHTML = thumbsHtml(note.photos);
+        bindThumbs(prow, note.photos, async () => { await saveState(); renderDetailModal(); showToast(t("photo.saved")); });
       } else photosBox.style.display = "none";
 
       const hasMore = note.summary.length > 2 || note.steps.length > 1 || note.tasks.length > 3;
@@ -2294,6 +2684,17 @@
     }
 
     document.getElementById("btnExpandDetail").onclick = () => { detailExpanded = !detailExpanded; renderDetailModal(); };
+    document.getElementById("detailProject").onchange = async (e) => {
+      const note = state.notes.find((n) => n.id === activeDetailId);
+      if (!note) return;
+      note.project = e.target.value.trim().slice(0, 120);
+      await saveState();
+      renderNotes();
+      document.getElementById("detailMeta").textContent = `${discLabel(note.discipline)} • ${ctxLabel(note.context)}${note.project ? " • " + note.project : ""} • ${fmtDateTime(note.createdAt)}`;
+      if (note.project) showToast(t("proj.saved", { p: note.project }));
+    };
+    let rawOpen = false;
+    document.getElementById("btnToggleRaw").onclick = () => { rawOpen = !rawOpen; renderDetailModal(); };
     document.getElementById("btnTogglePin").onclick = async () => {
       const note = state.notes.find((n) => n.id === activeDetailId);
       if (!note) return;
@@ -2348,6 +2749,8 @@
       section(t("rep.steps"), note.steps.map((st) => `${st.order}. **${st.title}:** ${st.detail}`));
       section(t("rep.tasks"), note.tasks.map((tk) => `- [${tk.done ? "x" : " "}] ${tk.title}`));
       section(t("rep.refs", { date: KB_LAST_REVIEWED }), note.references.map((r) => `- ${r}`));
+      if (window.labForms) out.push(...window.labForms.markdownExtra(note));
+      if (note.rawText) section(t("detail.raw") + (note.sourceFiles.length ? ` (${note.sourceFiles.join(", ")})` : ""), ["", note.rawText]);
       return out.join("\n");
     }
 
@@ -2356,26 +2759,41 @@
       .print-section{margin-bottom:14px;}
       .print-section h3{margin:0 0 6px;font-size:14px;text-transform:uppercase;border-bottom:1px solid #d1d5db;padding-bottom:4px;}
       .print-photos{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;}
-      .print-photos img{width:180px;height:135px;object-fit:cover;border:1px solid #d1d5db;border-radius:6px;}
-      ul{margin:0;padding-left:20px;}`;
+      .print-photos img{width:48%;height:auto;max-height:360px;object-fit:contain;border:1px solid #d1d5db;border-radius:6px;break-inside:avoid;}
+      ul{margin:0;padding-left:20px;}
+      .rep-org{display:flex;align-items:center;gap:12px;margin-bottom:10px;}.rep-org img{height:48px;max-width:160px;object-fit:contain;}.rep-org-name{font-weight:700;font-size:14px;}.rep-org-line{font-size:11px;color:#4b5563;}.rep-heading{text-align:center;font-size:16px;font-weight:800;letter-spacing:0.3px;margin:8px 0 12px;}.rep-table{width:100%;border-collapse:collapse;font-size:12px;}.rep-table th,.rep-table td{border:1px solid #d1d5db;padding:5px 7px;text-align:left;vertical-align:top;}.rep-table th{background:#f3f4f6;width:34%;font-weight:600;}.rep-grid th{width:auto;}.rep-sign{display:flex;gap:12px;justify-content:space-between;margin-top:26px;break-inside:avoid;}.rep-sign>div{flex:1;text-align:center;min-height:110px;font-size:12px;}.rep-sign-note{font-style:italic;color:#4b5563;font-size:11px;}`;
     function buildReportBody(note) {
-      const photosHtml = note.photos.filter((p) => safeImageDataUrl(p.dataUrl)).map((p) => `<img src="${escapeHtml(p.dataUrl)}" alt="" />`).join("");
+      const photosHtml = note.photos.filter((p) => photoShownUrl(p)).map((p) => `<img src="${escapeHtml(photoShownUrl(p))}" alt="" />`).join("");
       let n = 0;
       const sec = (title, inner) => { if (!inner) return ""; n++; return `<div class="print-section"><h3>${n}. ${escapeHtml(title)}</h3>${inner}</div>`; };
       const ul = (arr) => arr.length ? `<ul>${arr.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>` : "";
+      const F = window.labForms;
+      const org = state.org || {};
+      const orgHtml = (org.name || org.line || org.logo) ? `
+        <div class="rep-org">
+          ${safeImageDataUrl(org.logo) ? `<img src="${escapeHtml(org.logo)}" alt="" />` : ""}
+          <div><div class="rep-org-name">${escapeHtml(org.name || "")}</div><div class="rep-org-line">${escapeHtml(org.line || "")}</div></div>
+        </div>` : "";
+      const heading = F ? F.reportHeading(note) : "";
       return `
+        ${orgHtml}
+        ${heading ? `<div class="rep-heading">${escapeHtml(heading)}</div>` : ""}
         <div class="print-header">
           <div style="font-size:11px; text-transform:uppercase; color:#4b5563;">${escapeHtml(t("rep.header"))}</div>
           <h2 style="margin:4px 0 6px; font-size:18px;">${escapeHtml(note.title)}</h2>
           <div><strong>${escapeHtml(t("rep.project"))}:</strong> ${escapeHtml(note.project || "N/A")} | <strong>${escapeHtml(t("rep.discipline"))}:</strong> ${escapeHtml(discLabel(note.discipline))} | <strong>${escapeHtml(t("rep.context"))}:</strong> ${escapeHtml(ctxLabel(note.context))} | <strong>${escapeHtml(t("rep.time"))}:</strong> ${escapeHtml(fmtDateTime(note.createdAt))}</div>
         </div>
+        ${F && note.template && note.template !== "punch" ? sec(t("tpl.formTitle"), F.reportFormHtml(note)) : ""}
         ${sec(t("rep.summary"), ul(note.summary))}
         ${sec(t("rep.decisions"), ul(note.decisions))}
         ${sec(t("rep.blockers"), ul(note.blockers))}
         ${sec(t("rep.steps"), ul(note.steps.map((st) => `${st.order}. ${st.title}: ${st.detail}`)))}
         ${sec(t("rep.tasks"), ul(note.tasks.map((tk) => `[${tk.done ? "✓" : " "}] ${tk.title}`)))}
         ${sec(t("rep.refs", { date: KB_LAST_REVIEWED }), ul(note.references))}
+        ${F && (note.punch || []).length ? sec(t("pu.title"), F.reportPunchHtml(note)) : ""}
         ${photosHtml ? sec(t("rep.photos"), `<div class="print-photos">${photosHtml}</div>`) : ""}
+        ${note.rawText ? sec(t("detail.raw") + (note.sourceFiles.length ? ` (${note.sourceFiles.join(", ")})` : ""), `<div style="white-space:pre-wrap; font-size:11.5px;">${escapeHtml(note.rawText)}</div>`) : ""}
+        ${F ? F.reportSignHtml(note) : ""}
       `;
     }
 
@@ -2680,6 +3098,9 @@
       document.getElementById("setDefaultDisc").value = state.defaultDiscipline;
       document.getElementById("setApiKey").value = state.apiKey || "";
       document.getElementById("setProxyUrl").value = state.proxyUrl || "";
+      document.getElementById("orgName").value = state.org.name || "";
+      document.getElementById("orgLine").value = state.org.line || "";
+      renderOrgLogo();
       if (!IS_IOS_APP) {
         document.getElementById("sponsorSectorSelect").value = state.sponsor.sector;
         document.getElementById("sponsorNameInput").value = state.sponsor.name;
@@ -2700,6 +3121,47 @@
         document.getElementById("btnToggleSponsorAdmin").textContent = state.sponsorAdminUnlocked ? t("set.lockAdmin") : t("set.unlockAdmin");
       }
     }
+
+    function renderOrgLogo() {
+      const img = document.getElementById("orgLogoPreview");
+      const has = !!safeImageDataUrl(state.org.logo);
+      img.hidden = !has;
+      if (has) img.src = state.org.logo; else img.removeAttribute("src");
+      document.getElementById("btnOrgLogoRemove").hidden = !has;
+    }
+    document.getElementById("orgName").onchange = async (e) => { state.org.name = e.target.value.trim().slice(0, 120); await saveState(); };
+    document.getElementById("orgLine").onchange = async (e) => { state.org.line = e.target.value.trim().slice(0, 200); await saveState(); };
+    document.getElementById("btnOrgLogoRemove").onclick = async () => { state.org.logo = null; await saveState(); renderOrgLogo(); };
+    document.getElementById("orgLogoInput").onchange = async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      // Logo nhỏ (≤ 360 px), nền trắng để in đẹp.
+      const url = await new Promise((resolve) => {
+        const fr = new FileReader();
+        fr.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const k = Math.min(1, 360 / Math.max(img.width, img.height));
+            const c = document.createElement("canvas");
+            c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+            const ctx = c.getContext("2d");
+            ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL("image/jpeg", 0.9));
+          };
+          img.onerror = () => resolve(null);
+          img.src = fr.result;
+        };
+        fr.onerror = () => resolve(null);
+        fr.readAsDataURL(file);
+      });
+      if (!safeImageDataUrl(url)) return;
+      state.org.logo = url;
+      await saveState();
+      renderOrgLogo();
+      showToast(t("org.logoSaved"));
+    };
 
     document.getElementById("setApiKey").onchange = async (e) => { state.apiKey = e.target.value.trim(); await saveState(); };
     document.getElementById("setProxyUrl").onchange = async (e) => { state.proxyUrl = e.target.value.trim(); await saveState(); };
@@ -2753,14 +3215,16 @@
       renderNotes();
       updateSlopeCalc();
       updateClearanceCalc();
+      if (window.labCalcRefresh) window.labCalcRefresh();
       updatePhotoQuotaLabel();
+      if (isOpen("createModal")) setDraftTpl(draftTpl);
       setVoiceLabel();
       setWhisperLabel();
       if (!isAnalyzing) document.getElementById("btnSubmitNote").textContent = t("create.submit");
       renderPaywall();
       refreshSettingsText();
       if (isOpen("detailModal")) renderDetailModal();
-      if (isOpen("aiModal")) renderAiModal();
+      if (isOpen("aiModal")) { renderAiModal(); renderLookupSeg(); }
       if (isOpen("authModal")) renderAuthModal();
     }
     document.getElementById("setLang").onchange = async (e) => {
@@ -2829,6 +3293,7 @@
       state = normalizeState(saved);
       await saveState();
 
+      if (window.labCalcInit) window.labCalcInit();
       refreshAllText();
 
       document.getElementById("searchInput").oninput = renderNotes;

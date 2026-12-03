@@ -1,6 +1,6 @@
 /* Plumbiqo service worker — cache vỏ app để chạy ngoại tuyến.
    Đổi CACHE_VERSION mỗi lần phát hành để người dùng nhận bản mới. */
-const CACHE_VERSION = "plumbiqo-v6.4.0-web1";
+const CACHE_VERSION = "plumbiqo-v6.4.0-web2";
 const SHELL = [
   "./",
   "./index.html",
@@ -12,6 +12,13 @@ const SHELL = [
   "./terms.html",
   "./privacy-en.html",
   "./terms-en.html",
+  "./lab/calc.js",
+  "./lab/import.js",
+  "./lab/tools.js",
+  "./lab/annotate.js",
+  "./lab/library.js",
+  "./lab/forms.js",
+  // web/lab/vendor/* (pdf.js, mammoth, SheetJS ~3 MB) được cache khi dùng lần đầu qua fetch bên dưới.
 ];
 
 self.addEventListener("install", (event) => {
