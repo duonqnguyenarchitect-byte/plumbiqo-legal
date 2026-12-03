@@ -1,0 +1,169 @@
+/* Plumbiqo — "Tra nhanh": các con số anh em hay hỏi, mỗi mục ghi rõ văn bản, điều khoản và ngày rà soát.
+   Nạp TRƯỚC script chính. Dữ liệu song ngữ [vi, en]. Chỉ đưa vào số liệu đã đối chiếu với văn bản gốc
+   (công báo, datafiles.chinhphu.vn, moc.gov.vn) tại ngày QUICK_REVIEWED; không có trong văn bản thì không ghi.
+   Người dùng vẫn phải đối chiếu bản gốc khi dùng cho hồ sơ chính thức. */
+(function () {
+  const QUICK_REVIEWED = "03/12/2026";
+  const L = (window.LAB_I18N = window.LAB_I18N || { vi: {}, en: {} });
+  Object.assign(L.vi, {
+    "qk.title": "Tra nhanh",
+    "qk.hint": "Chạm một mục để xem con số và điều khoản.",
+    "qk.src": "Nguồn",
+    "qk.reviewed": "rà soát",
+    "qk.related": "Văn bản liên quan:",
+    "qk.none": "Chưa có mục tra nhanh hay văn bản nào khớp với câu hỏi. Thử từ khóa cụ thể hơn (vd: \"lan can chung cư\", \"ram dốc\", \"hoạt tải sàn\", \"thang máy\"), hoặc mở danh sách Tra nhanh bên trên.",
+    "qk.check": "Số liệu trích từ văn bản gốc, rà soát {date}. Đối chiếu bản gốc trước khi dùng cho hồ sơ chính thức."
+  });
+  Object.assign(L.en, {
+    "qk.title": "Quick facts",
+    "qk.hint": "Tap an item to see the figures and the clause.",
+    "qk.src": "Source",
+    "qk.reviewed": "reviewed",
+    "qk.related": "Related documents:",
+    "qk.none": "No quick fact or document matches your question. Try more specific words (e.g. \"apartment balcony railing\", \"ramp\", \"floor live load\", \"lift\"), or open the Quick facts list above.",
+    "qk.check": "Figures taken from the original texts, reviewed {date}. Check the original before using them in official submissions."
+  });
+
+  const Q04 = "QCVN 04:2021/BXD Nhà chung cư (TT 03/2021/TT-BXD; Sửa đổi 01:2026 theo TT 31/2026/TT-BXD hiệu lực 15/12/2026, không đổi các số liệu này)";
+  const Q04en = "QCVN 04:2021/BXD Apartment buildings (Circular 03/2021/TT-BXD; Amendment 01:2026 by Circular 31/2026/TT-BXD effective 15/12/2026 does not change these figures)";
+  const Q10 = "QCVN 10:2024/BXD Tiếp cận sử dụng (TT 06/2024/TT-BXD, hiệu lực 01/02/2025)";
+  const Q10en = "QCVN 10:2024/BXD Accessibility (Circular 06/2024/TT-BXD, effective 01/02/2025)";
+  const T2737 = "TCVN 2737:2023 Tải trọng và tác động";
+  const T2737en = "TCVN 2737:2023 Loads and actions";
+
+  /* Mỗi mục: id, t (tiêu đề), kw (từ khóa — cụm cụ thể, không dấu cũng được), a (các dòng trả lời), s (nguồn + điều khoản). */
+  const QUICK = [
+    { id: "railing-apt", kw: ["lan can", "ban cong", "lo gia", "lan can chung cu", "chieu cao lan can", "railing", "balcony", "loggia", "guardrail", "balustrade"],
+      t: ["Chiều cao lan can ban công, lô gia (chung cư)", "Balcony / loggia railing height (apartment buildings)"],
+      a: [["Chung cư: chiều cao bảo vệ của rào, lan can ban công, lô gia không nhỏ hơn 1,4 m tính từ mặt sàn.", "Vị trí khác và các yêu cầu an toàn chung: theo QCXDVN 05:2008/BXD."],
+          ["Apartment buildings: guard height of balcony/loggia railings not less than 1.4 m above the floor.", "Other locations and general safety requirements: QCXDVN 05:2008/BXD."]],
+      s: [Q04 + ", mục 2.2.12", Q04en + ", cl. 2.2.12"] },
+    { id: "window-apt", kw: ["cua so chung cu", "cua so", "cuu nan", "600x600", "window", "rescue opening"],
+      t: ["Cửa sổ căn hộ chung cư", "Apartment windows"],
+      a: [["Cửa sổ chỉ được làm cửa trượt hoặc cửa lật có cữ an toàn khi mở.", "Căn hộ không có ban công/lô gia: tối thiểu 1 cửa sổ ở tường ngoài, lỗ thông thủy không nhỏ hơn 600 × 600 mm để cứu nạn, cứu hộ."],
+          ["Windows must be sliding or tilt windows with a safety restrictor.", "Apartments without a balcony/loggia: at least one window in an external wall with a clear opening of at least 600 × 600 mm for rescue."]],
+      s: [Q04 + ", mục 2.2.11", Q04en + ", cl. 2.2.11"] },
+    { id: "clear-height-apt", kw: ["thong thuy", "chieu cao thong thuy", "chieu cao tang", "tran", "clear height", "ceiling height", "headroom"],
+      t: ["Chiều cao thông thủy phòng (chung cư)", "Clear room heights (apartment buildings)"],
+      a: [["Phòng ở: ≥ 2,6 m.", "Bếp, vệ sinh: ≥ 2,3 m.", "Tầng hầm, tầng nửa hầm, tầng kỹ thuật: ≥ 2,0 m.", "Gác mái dốc làm phòng ngủ/sinh hoạt: ≥ 2,1 m trên ít nhất 1/2 diện tích.", "Phòng khác: theo nhiệm vụ thiết kế."],
+          ["Habitable rooms: ≥ 2.6 m.", "Kitchens, toilets: ≥ 2.3 m.", "Basement, semi-basement, plant floors: ≥ 2.0 m.", "Sloping attic used as a bedroom/living room: ≥ 2.1 m over at least half the area.", "Other rooms: per the design brief."]],
+      s: [Q04 + ", mục 2.2.10", Q04en + ", cl. 2.2.10"] },
+    { id: "area-apt", kw: ["dien tich can ho", "can ho toi thieu", "phong ngu", "25 m2", "apartment size", "minimum apartment", "bedroom area"],
+      t: ["Diện tích tối thiểu căn hộ, phòng ngủ", "Minimum apartment and bedroom area"],
+      a: [["Diện tích sử dụng căn hộ: không nhỏ hơn 25 m².", "Phòng ngủ: không nhỏ hơn 9 m².", "Nhà ở thương mại: căn dưới 45 m² không quá 25% tổng số căn."],
+          ["Apartment usable area: not less than 25 m².", "Bedroom: not less than 9 m².", "Commercial housing: units under 45 m² ≤ 25% of all units."]],
+      s: [Q04 + ", mục 2.2.4.1, 2.2.4.2, 2.2.4.4", Q04en + ", cl. 2.2.4.1, 2.2.4.2, 2.2.4.4"] },
+    { id: "lift-apt", kw: ["thang may", "so thang may", "bang ca", "thang may chua chay", "lift", "elevator", "stretcher"],
+      t: ["Thang máy chung cư", "Lifts in apartment buildings"],
+      a: [["Từ 5 tầng trở lên: tối thiểu 1 thang máy. Từ 10 tầng trở lên: tối thiểu 2 thang máy, trong đó 1 thang có cabin chở được băng ca cấp cứu.", "Số lượng: 1 thang cho 200 người (không kể tầng 1) hoặc 70 căn hộ. Tải trọng ≥ 450 kg; nếu chỉ có 1 thang thì ≥ 630 kg.", "Chiều cao PCCC trên 50 m hoặc tầng hầm sâu trên 9 m: mỗi khoang cháy có tối thiểu 1 thang máy chữa cháy."],
+          ["5 storeys or more: at least 1 lift. 10 storeys or more: at least 2 lifts, one with a cabin that takes an emergency stretcher.", "Number: 1 lift per 200 people (excluding ground floor) or 70 apartments. Load ≥ 450 kg; ≥ 630 kg if there is only one lift.", "Fire-safety height over 50 m or basement deeper than 9 m: at least 1 firefighting lift per fire compartment."]],
+      s: [Q04 + ", mục 2.4.1 – 2.4.3", Q04en + ", cl. 2.4.1 – 2.4.3"] },
+    { id: "parking-apt", kw: ["cho de xe", "do xe", "bai xe", "tang ham de xe", "xe may", "parking", "car park"],
+      t: ["Chỗ để xe chung cư", "Parking in apartment buildings"],
+      a: [["Ô tô: tối thiểu 25 m² cho 4 căn hộ, nhưng không nhỏ hơn 20 m² cho 100 m² diện tích sử dụng căn hộ.", "Xe máy, xe đạp: tối thiểu 6 m² cho mỗi căn hộ.", "Nhà ở xã hội, tái định cư: 60% mức trên, nhưng xe máy/xe đạp vẫn ≥ 6 m²/căn.", "Gara cơ khí: 12 m² cho 100 m² diện tích sử dụng.", "Chỗ đỗ cho người khuyết tật: theo QCVN 10:2024/BXD."],
+          ["Cars: at least 25 m² per 4 apartments, and not less than 20 m² per 100 m² of apartment usable area.", "Motorbikes, bicycles: at least 6 m² per apartment.", "Social housing, resettlement: 60% of the above, but still ≥ 6 m²/apartment for motorbikes/bicycles.", "Mechanical car parks: 12 m² per 100 m² usable area.", "Accessible parking: per QCVN 10:2024/BXD."]],
+      s: [Q04 + ", mục 2.2.17.1", Q04en + ", cl. 2.2.17.1"] },
+    { id: "ramp", kw: ["ram doc", "duong doc", "doc xe lan", "nguoi khuyet tat", "ramp", "wheelchair ramp"],
+      t: ["Đường dốc (ram dốc) tiếp cận", "Accessible ramps"],
+      a: [["Độ dốc không lớn hơn 1/12 (8,3%).", "Chiều rộng thông thủy không nhỏ hơn 1 200 mm.", "Mỗi đoạn dốc dài không quá 9 000 mm, sau đó phải có chiếu nghỉ dài không nhỏ hơn 1 400 mm.", "Đầu và cuối đường dốc có khoảng trống không nhỏ hơn 1 400 × 1 400 mm."],
+          ["Slope not steeper than 1/12 (8.3%).", "Clear width not less than 1,200 mm.", "Each run no longer than 9,000 mm, then a landing at least 1,400 mm long.", "A clear space of at least 1,400 × 1,400 mm at the top and bottom."]],
+      s: [Q10 + ", mục 2.2.3", Q10en + ", cl. 2.2.3"] },
+    { id: "handrail", kw: ["tay vin", "handrail", "grab rail"],
+      t: ["Tay vịn đường dốc, bậc thang tiếp cận", "Handrails on accessible ramps and steps"],
+      a: [["Cao 900 mm tính từ mặt hoàn thiện; nếu làm 2 tầng tay vịn thì tay vịn dưới cao 700 mm.", "Kéo dài ở đầu và cuối không nhỏ hơn 300 mm.", "Khoảng cách tới tường không nhỏ hơn 40 mm."],
+          ["900 mm above the finished surface; with a double rail, the lower rail at 700 mm.", "Extend at least 300 mm at the top and bottom.", "Clearance to the wall at least 40 mm."]],
+      s: [Q10 + ", mục 2.2.4", Q10en + ", cl. 2.2.4"] },
+    { id: "steps-acc", kw: ["bac thang tiep can", "chieu cao bac", "be rong bac", "bac tam cap", "accessible steps", "riser", "tread"],
+      t: ["Bậc thang tiếp cận", "Accessible steps"],
+      a: [["Chiều cao bậc h ≤ 150 mm; chiều rộng mặt bậc b ≥ 300 mm.", "Quy tắc bước chân thông dụng (kinh nghiệm, không phải quy chuẩn): 2h + b = 600–640 mm."],
+          ["Riser h ≤ 150 mm; tread b ≥ 300 mm.", "Common stride rule (practice, not a code requirement): 2h + b = 600–640 mm."]],
+      s: [Q10 + ", mục 2.2.5", Q10en + ", cl. 2.2.5"] },
+    { id: "door-acc", kw: ["cua di tiep can", "chieu rong cua", "cua ra vao", "door width", "clear door width", "accessible door"],
+      t: ["Chiều rộng cửa tiếp cận", "Accessible door widths"],
+      a: [["Cửa ra vào công trình: thông thủy không nhỏ hơn 900 mm.", "Cửa các phòng chức năng: không nhỏ hơn 800 mm.", "Trước và sau cửa có khoảng trống không nhỏ hơn 1 400 × 1 400 mm."],
+          ["Building entrance doors: clear width not less than 900 mm.", "Doors to functional rooms: not less than 800 mm.", "A clear space of at least 1,400 × 1,400 mm on both sides of the door."]],
+      s: [Q10 + ", mục 2.3.1, 2.3.2", Q10en + ", cl. 2.3.1, 2.3.2"] },
+    { id: "wc-acc", kw: ["ve sinh nguoi khuyet tat", "wc tiep can", "phong ve sinh tiep can", "accessible toilet", "accessible wc"],
+      t: ["Phòng vệ sinh tiếp cận", "Accessible toilets"],
+      a: [["Công trình công cộng: tối thiểu 1 phòng và không dưới 5% tổng số phòng vệ sinh.", "Không gian quanh bệ xí không nhỏ hơn 1 400 × 1 400 mm.", "Cửa thông thủy không nhỏ hơn 800 mm."],
+          ["Public buildings: at least 1 room and not less than 5% of all toilets.", "Clear space around the WC not less than 1,400 × 1,400 mm.", "Clear door width not less than 800 mm."]],
+      s: [Q10 + ", mục 2.5.5", Q10en + ", cl. 2.5.5"] },
+    { id: "parking-acc", kw: ["cho do xe nguoi khuyet tat", "do xe khuyet tat", "accessible parking", "disabled parking"],
+      t: ["Chỗ đỗ xe cho người khuyết tật", "Accessible parking spaces"],
+      a: [["Bãi 5–50 chỗ: 1; 51–100: 2; 101–150: 3; 151–200: 4; trên 200: 5 + 1 cho mỗi 100 chỗ tăng thêm. Bãi không quá 5 chỗ: không bắt buộc.", "Lối bên cạnh ô đỗ: ≥ 1 200 mm (bãi dưới 24 chỗ), ≥ 2 500 mm (bãi trên 24 chỗ)."],
+          ["5–50 spaces: 1; 51–100: 2; 101–150: 3; 151–200: 4; over 200: 5 + 1 per extra 100. Car parks with ≤ 5 spaces: not required.", "Access aisle beside the space: ≥ 1,200 mm (under 24 spaces), ≥ 2,500 mm (over 24 spaces)."]],
+      s: [Q10 + ", mục 2.1.1, Bảng 1", Q10en + ", cl. 2.1.1, Table 1"] },
+    { id: "lift-acc", kw: ["thang may tiep can", "cabin thang may", "accessible lift", "lift car size"],
+      t: ["Thang máy tiếp cận", "Accessible lifts"],
+      a: [["Cửa thang thông thủy ≥ 900 mm; cabin ≥ 1 100 × 1 400 mm; sảnh chờ ≥ 1 400 × 1 400 mm."],
+          ["Lift door clear width ≥ 900 mm; car ≥ 1,100 × 1,400 mm; lobby ≥ 1,400 × 1,400 mm."]],
+      s: [Q10 + ", mục 2.4.1, 2.4.2", Q10en + ", cl. 2.4.1, 2.4.2"] },
+    { id: "live-load", kw: ["hoat tai", "tai trong san", "tai trong phan bo", "kpa", "live load", "imposed load", "floor load"],
+      t: ["Hoạt tải sàn thường gặp", "Common floor live loads"],
+      a: [["Căn hộ (phòng ở, ngủ, bếp, vệ sinh): 1,5 kPa; ban công, lô gia nhà ở: 2,0 kPa.", "Văn phòng: 2,0 kPa; ban công văn phòng: 2,5 kPa.", "Sảnh, hành lang, cầu thang bộ thông với căn hộ: 3,0 kPa.", "Mái không sử dụng (chỉ đi lại sửa chữa): 0,3 kPa.", "Hệ số độ tin cậy γf cho tải phân bố đều trên sàn: 1,3 (mục 8.3.5)."],
+          ["Dwellings (living, bedrooms, kitchen, toilet): 1.5 kPa; residential balconies/loggias: 2.0 kPa.", "Offices: 2.0 kPa; office balconies: 2.5 kPa.", "Lobbies, corridors, stairs serving dwellings: 3.0 kPa.", "Non-accessible roofs (maintenance only): 0.3 kPa.", "Partial factor γf for uniformly distributed floor loads: 1.3 (cl. 8.3.5)."]],
+      s: [T2737 + ", Bảng 4 (mục 8.3.1), mục 8.3.5", T2737en + ", Table 4 (cl. 8.3.1), cl. 8.3.5"] },
+    { id: "dead-load-factor", kw: ["he so vuot tai", "he so do tin cay", "tinh tai", "gamma f", "dead load", "load factor", "partial factor"],
+      t: ["Hệ số độ tin cậy γf cho tĩnh tải", "Partial factors γf for self-weight"],
+      a: [["Kết cấu kim loại: 1,05.", "Bê tông > 1 600 kg/m³, bê tông cốt thép, khối xây, gỗ: 1,1.", "Bê tông ≤ 1 600 kg/m³, lớp ngăn cách, lớp hoàn thiện (kể cả lớp láng): 1,2 nếu sản xuất tại nhà máy, 1,3 nếu làm tại công trường.", "Đất nguyên thổ 1,1; đất đắp 1,15.", "Khi trọng lượng nhỏ đi làm bất lợi hơn (kiểm tra lật): 0,9."],
+          ["Metal structures: 1.05.", "Concrete > 1,600 kg/m³, reinforced concrete, masonry, timber: 1.1.", "Concrete ≤ 1,600 kg/m³, insulation, finishes (incl. screeds): 1.2 if factory-made, 1.3 if made on site.", "Natural soil 1.1; fill 1.15.", "Where less weight is unfavourable (overturning checks): 0.9."]],
+      s: [T2737 + ", Bảng 1 (mục 7.2, 7.3)", T2737en + ", Table 1 (cl. 7.2, 7.3)"] },
+    { id: "pccc-height", kw: ["chieu cao pccc", "chieu cao phong chay", "fire safety height", "fire height"],
+      t: ["Cách đo chiều cao PCCC", "How fire-safety height is measured"],
+      a: [["Là khoảng cách lớn nhất từ mặt đường cho xe chữa cháy tới mép dưới lỗ cửa (cửa sổ) trên tường ngoài của tầng trên cùng, không tính tầng kỹ thuật trên cùng.", "Không có lỗ cửa: lấy bằng 1/2 tổng khoảng cách từ mặt đường tới mặt sàn và tới trần của tầng trên cùng.", "Kích thước thoát nạn (rộng, cao của lối ra, hành lang, thang) được phép sai số thi công ± 5% (mục 1.5.5)."],
+          ["The greatest distance from the fire-appliance access road to the bottom of the openings (windows) in the external wall of the top storey, excluding a top plant floor.", "Without openings: half the sum of the distances from the road to the floor and to the ceiling of the top storey.", "Escape dimensions (widths, heights of exits, corridors, stairs) allow a ± 5% construction tolerance (cl. 1.5.5)."]],
+      s: ["QCVN 06:2022/BXD + Sửa đổi 1:2023 (VBHN 92/2026/VBHN-BXD), mục 1.4.9, 1.5.5", "QCVN 06:2022/BXD + Amendment 1:2023 (consolidated 92/2026/VBHN-BXD), cl. 1.4.9, 1.5.5"] },
+    { id: "coverage", kw: ["mat do xay dung", "mat do", "he so su dung dat", "nha o rieng le", "nha pho", "site coverage", "plot ratio", "coverage"],
+      t: ["Mật độ xây dựng thuần nhà ở riêng lẻ", "Net site coverage for individual houses"],
+      a: [["Lô ≤ 90 m²: 100%; 100 m²: 90%; 200 m²: 70%; 300 m²: 60%; 500 m²: 50%; ≥ 1 000 m²: 40%. Giữa các mốc thì nội suy.", "Hệ số sử dụng đất không quá 7 lần.", "Quy hoạch chi tiết được duyệt của khu đất được ưu tiên áp dụng.", "QCVN 01:2026/BXD (TT 46/2026/TT-BXD) thay thế từ 01/01/2027."],
+          ["Plot ≤ 90 m²: 100%; 100 m²: 90%; 200 m²: 70%; 300 m²: 60%; 500 m²: 50%; ≥ 1,000 m²: 40%. Interpolate between steps.", "Floor area ratio not more than 7.", "The approved detailed plan for the site prevails.", "QCVN 01:2026/BXD (Circular 46/2026/TT-BXD) replaces it from 01/01/2027."]],
+      s: ["QCVN 01:2021/BXD Quy hoạch xây dựng, mục 2.6", "QCVN 01:2021/BXD Construction planning, cl. 2.6"] },
+    { id: "water-tank", kw: ["be chua nuoc sach", "be chua", "cong suat tram cap nuoc", "water storage tank", "clear water tank"],
+      t: ["Bể chứa nước sạch của công trình cấp nước", "Clear-water storage of water-supply works"],
+      a: [["Sửa đổi 1:2025: dung tích bể chứa nước sạch tối thiểu 20% công suất (QCVN 07-1:2023/BXD, mục 2.5.9.1); mạng cấp nước được đặt trong hào/tuy nen kỹ thuật (mục 2.6.2.1)."],
+          ["Amendment 1:2025: clear-water tank volume at least 20% of plant capacity (QCVN 07-1:2023/BXD, cl. 2.5.9.1); supply mains may run in utility trenches/tunnels (cl. 2.6.2.1)."]],
+      s: ["QCVN 07:2023/BXD + Sửa đổi 1:2025 (TT 42/2025/TT-BXD, hiệu lực 23/01/2026)", "QCVN 07:2023/BXD + Amendment 1:2025 (Circular 42/2025/TT-BXD, effective 23/01/2026)"] },
+    { id: "law-2025", kw: ["luat xay dung", "luat xay dung 2025", "135/2025", "giay phep xay dung", "khoi cong", "construction law", "building permit"],
+      t: ["Luật Xây dựng mới và các nghị định từ 01/7/2026", "New Construction Law and decrees from 01/07/2026"],
+      a: [["Luật Xây dựng số 135/2025/QH15 có hiệu lực từ 01/7/2026, thay Luật Xây dựng 2014 (đã sửa đổi 2020).", "Nghị định 217/2026/NĐ-CP: quản lý hoạt động xây dựng, cấp giấy phép xây dựng.", "Nghị định 207/2026/NĐ-CP: quản lý chất lượng, thi công và bảo trì (thay Nghị định 06/2021/NĐ-CP).", "Nghị định 206/2026 (chi phí), 209/2026 (vật liệu), 210/2026 (hợp đồng), 212/2026 (điều kiện năng lực). Các nghị định có hiệu lực từ 01/7/2026."],
+          ["Construction Law No. 135/2025/QH15 is in force from 01/07/2026, replacing the 2014 Law (amended 2020).", "Decree 217/2026/ND-CP: construction activity management, building permits.", "Decree 207/2026/ND-CP: quality management, construction and maintenance (replaces Decree 06/2021/ND-CP).", "Decrees 206/2026 (costs), 209/2026 (materials), 210/2026 (contracts), 212/2026 (capability). In force from 01/07/2026."]],
+      s: ["Luật 135/2025/QH15; tin Chính phủ (hatinh.gov.vn, 22/6/2026); moc.gov.vn", "Law 135/2025/QH15; government news (hatinh.gov.vn, 22/06/2026); moc.gov.vn"] },
+    { id: "norms-2026", kw: ["dinh muc", "dinh muc xay dung", "du toan", "chi phi dau tu", "don gia", "38/2026", "construction norms", "cost estimate"],
+      t: ["Định mức và chi phí xây dựng đang áp dụng", "Current construction norms and cost rules"],
+      a: [["Thông tư 38/2026/TT-BXD: ban hành định mức xây dựng (thay Thông tư 12/2021/TT-BXD).", "Thông tư 36/2026/TT-BXD: xác định và quản lý chi phí đầu tư xây dựng (bãi bỏ Thông tư 11/2021/TT-BXD).", "Thông tư 37/2026/TT-BXD: phương pháp xác định định mức dự toán (thay Thông tư 13/2021/TT-BXD).", "Cả ba ký 26/6/2026, hiệu lực 01/7/2026."],
+          ["Circular 38/2026/TT-BXD: construction norms (replaces Circular 12/2021/TT-BXD).", "Circular 36/2026/TT-BXD: determining and managing construction investment costs (repeals Circular 11/2021/TT-BXD).", "Circular 37/2026/TT-BXD: methods for estimating norms (replaces Circular 13/2021/TT-BXD).", "All signed 26/06/2026, in force 01/07/2026."]],
+      s: ["datafiles.chinhphu.vn (bản ký số TT 36, 37, 38/2026/TT-BXD)", "datafiles.chinhphu.vn (signed Circulars 36, 37, 38/2026/TT-BXD)"] },
+    { id: "upcoming", kw: ["sap co hieu luc", "van ban moi", "qcvn moi", "thay the", "new regulation", "upcoming"],
+      t: ["Quy chuẩn sắp có hiệu lực", "Regulations coming into force"],
+      a: [["15/12/2026: Sửa đổi 01:2026 QCVN 04:2021/BXD Nhà chung cư (TT 31/2026/TT-BXD) — thêm yêu cầu về sạc xe điện, đổi pin.", "01/01/2027: QCVN 01:2026/BXD Quy hoạch đô thị và nông thôn (TT 46/2026/TT-BXD) thay QCVN 01:2021/BXD.", "01/02/2027: QCVN 04-3:2026/BXD (TT 61/2026/TT-BXD) thay QCVN 09:2017/BXD về sử dụng năng lượng hiệu quả."],
+          ["15/12/2026: Amendment 01:2026 to QCVN 04:2021/BXD Apartment buildings (Circular 31/2026/TT-BXD) — adds EV charging and battery-swap requirements.", "01/01/2027: QCVN 01:2026/BXD Urban and rural planning (Circular 46/2026/TT-BXD) replaces QCVN 01:2021/BXD.", "01/02/2027: QCVN 04-3:2026/BXD (Circular 61/2026/TT-BXD) replaces QCVN 09:2017/BXD on energy efficiency."]],
+      s: ["datafiles.chinhphu.vn (VBHN 95/2026, TT 46/2026, TT 61/2026)", "datafiles.chinhphu.vn (consolidated 95/2026, Circulars 46/2026, 61/2026)"] }
+  ];
+
+  function fold(x) { return String(x || "").toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+  function hit(q, kw) {
+    let i = q.indexOf(kw);
+    while (i !== -1) {
+      const a = i === 0 ? " " : q[i - 1], b = q[i + kw.length] || " ";
+      if (!/[a-z0-9]/.test(a) && !/[a-z0-9]/.test(b)) return true;
+      i = q.indexOf(kw, i + 1);
+    }
+    return false;
+  }
+  const IDX = QUICK.map((x) => ({ x, kws: x.kw.map(fold), title: fold(x.t[0] + " " + x.t[1]) }));
+  /* Trả về tối đa `max` mục khớp, xếp theo số từ khóa khớp (cụm dài được cộng thêm). */
+  function search(text, max = 2) {
+    const q = fold(text);
+    return IDX.map((r) => {
+      let s = 0;
+      r.kws.forEach((k) => { if (hit(q, k)) s += 2 + (k.includes(" ") ? 1 : 0); });
+      return { x: r.x, s };
+    }).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).slice(0, max).map((r) => r.x);
+  }
+  function format(x, lang) {
+    const i = lang === "en" ? 1 : 0;
+    const T = (k) => (L[lang === "en" ? "en" : "vi"][k]);
+    return `📌 ${x.t[i]}\n${x.a[i].map((l) => "• " + l).join("\n")}\n${T("qk.src")}: ${x.s[i]} — ${T("qk.reviewed")} ${QUICK_REVIEWED}`;
+  }
+  window.LAB_QUICK = { list: QUICK, search, format, reviewed: QUICK_REVIEWED };
+})();

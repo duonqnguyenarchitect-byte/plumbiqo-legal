@@ -303,17 +303,17 @@
       const opts = ["pct", "permil", "deg", "ratio"].map((u) => `<option value="${u}" ${u === slopeAs ? "selected" : ""}>${escapeHtml(t("cv.u." + u))}</option>`).join("");
       body = `
         <div class="grid-2">
-          <div class="field"><label for="cvSlopeVal">${escapeHtml(t("cv.value"))}</label><input class="input" id="cvSlopeVal" type="number" step="any" inputmode="decimal" value="${escapeHtml(slopeVal)}" /></div>
+          <div class="field"><label for="cvSlopeVal">${escapeHtml(t("cv.value"))}</label><input class="input" id="cvSlopeVal" type="text" inputmode="decimal" autocomplete="off" value="${escapeHtml(slopeVal)}" /></div>
           <div class="field"><label for="cvSlopeAs">${escapeHtml(t("cv.slopeAs"))}</label><select id="cvSlopeAs">${opts}</select></div>
         </div>
-        <div class="field"><label for="cvSlopeLen">${escapeHtml(t("cv.len"))}</label><input class="input" id="cvSlopeLen" type="number" step="any" inputmode="decimal" value="${escapeHtml(slopeLen)}" /></div>
+        <div class="field"><label for="cvSlopeLen">${escapeHtml(t("cv.len"))}</label><input class="input" id="cvSlopeLen" type="text" inputmode="decimal" autocomplete="off" value="${escapeHtml(slopeLen)}" /></div>
         <div id="cvOut"></div>`;
     } else {
       const g = CONVERT[cvKind];
       const opts = g.units.map(([u]) => `<option value="${escapeHtml(u)}" ${u === cvFrom[cvKind] ? "selected" : ""}>${escapeHtml(unitLabel(u))}</option>`).join("");
       body = `
         <div class="grid-2">
-          <div class="field"><label for="cvValue">${escapeHtml(t("cv.value"))}</label><input class="input" id="cvValue" type="number" step="any" inputmode="decimal" value="${escapeHtml(cvValue)}" /></div>
+          <div class="field"><label for="cvValue">${escapeHtml(t("cv.value"))}</label><input class="input" id="cvValue" type="text" inputmode="decimal" autocomplete="off" value="${escapeHtml(cvValue)}" /></div>
           <div class="field"><label for="cvFrom">${escapeHtml(t("cv.from"))}</label><select id="cvFrom">${opts}</select></div>
         </div>
         <div id="cvOut"></div>`;

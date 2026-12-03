@@ -54,6 +54,14 @@
 
   const num = (v) => { const x = Number(v); return Number.isFinite(x) ? x : NaN; };
   const pick = (list, need) => list.find((x) => x >= need);
+  // Một dòng tọa độ "x y". Có khoảng trắng hoặc ";" ngăn cách → dấu phẩy là phẩy thập phân ("2,5 3,4" = 2.5, 3.4);
+  // không có → dấu phẩy ngăn x và y như trước ("8,5" = 8, 5). Dấu "−" (U+2212) coi như dấu trừ.
+  function polyLine(ln) {
+    const s = String(ln).trim().replace(/\u2212/g, "-");
+    const parts = s.split(/[\s;]+/).filter((x) => x && !/^,+$/.test(x));
+    if (parts.length >= 2) return parts.map((x) => Number(x.replace(/,/g, ".")));
+    return s.split(/,+/).filter(Boolean).map(Number);
+  }
 
   /* ---------- Định nghĩa công cụ ---------- */
   // field: { k, l:[vi,en], u: đơn vị, d: mặc định, opts: [[giá trị,[vi,en]]], show(v), min }
@@ -127,7 +135,7 @@
       id: "slabload", tab: "struct",
       title: ["Tải trọng sàn sơ bộ", "Preliminary floor load"],
       sub: ["Tĩnh tải + hoạt tải theo công năng", "Dead + live load by occupancy"],
-      ref: ["TCVN 2737:2023 Tải trọng và tác động: hoạt tải Bảng 4 (kho: Bảng 2), γf BTCT 1,1, lớp hoàn thiện tại công trường 1,3 (Bảng 1), hoạt tải 1,3", "TCVN 2737:2023 Loads and actions: live loads Table 4 (storage: Table 2), γf RC 1.1, on-site finishes 1.3 (Table 1), live load 1.3"],
+      ref: ["TCVN 2737:2023 Tải trọng và tác động: hoạt tải Bảng 4 (kho: Bảng 2), γf BTCT 1,1, lớp hoàn thiện tại công trường 1,3 (Bảng 1), hoạt tải 1,3 cho mọi tải phân bố đều trên sàn (mục 8.3.5; khác TCVN 2737:1995 dùng 1,2 khi ≥ 2 kPa)", "TCVN 2737:2023 Loads and actions: live loads Table 4 (storage: Table 2), γf RC 1.1, on-site finishes 1.3 (Table 1), live load 1.3 for all uniformly distributed floor loads (cl. 8.3.5; unlike TCVN 2737:1995, which used 1.2 at ≥ 2 kPa)"],
       fields: [
         { k: "use", l: ["Công năng", "Occupancy"], d: "1.5", opts: [["1.5", ["Căn hộ, phòng ở, phòng ngủ KS (1,5 kPa)", "Dwelling, hotel bedroom (1.5 kPa)"]], ["2.0", ["Văn phòng, lớp học, ban công (2,0 kPa)", "Office, classroom, balcony (2.0 kPa)"]], ["3.0", ["Nhà hàng, sảnh, hành lang, cầu thang (3,0 kPa)", "Restaurant, lobby, corridor, stair (3.0 kPa)"]], ["0.3", ["Mái không sử dụng (0,3 kPa)", "Roof, maintenance only (0.3 kPa)"]], ["5.0", ["Kho thương mại (≥ 5,0 kPa)", "Commercial storage (≥ 5.0 kPa)"]]] },
         { k: "t", l: ["Chiều dày sàn BTCT", "RC slab thickness"], u: "mm", d: "120" },
@@ -431,10 +439,10 @@
       id: "poly", tab: "arch",
       title: ["Diện tích & chu vi hình phức tạp", "Area & perimeter of complex shapes"],
       sub: ["Nhập tọa độ các góc theo thứ tự (mặt bằng chữ L, U, đa giác bất kỳ)", "Enter corner coordinates in order (L, U or any polygon)"],
-      ref: ["Công thức Gauss (shoelace). Mỗi dòng một góc: x y (m), đi vòng theo một chiều.", "Shoelace formula. One corner per line: x y (m), going round in one direction."],
+      ref: ["Công thức Gauss (shoelace). Mỗi dòng một góc: x y (m), cách nhau bằng dấu cách, đi vòng theo một chiều. Dùng phẩy hay chấm thập phân đều được (2,5 = 2.5).", "Shoelace formula. One corner per line: x y (m), separated by a space, going round in one direction. Decimal comma or point both work (2,5 = 2.5)."],
       fields: [{ k: "pts", l: ["Tọa độ góc x y (m), mỗi dòng 1 góc", "Corner x y (m), one per line"], d: "0 0\n8 0\n8 5\n3 5\n3 9\n0 9", area: true }],
       calc(v) {
-        const pts = String(v.pts || "").split(/\n+/).map((ln) => ln.trim().replace(/[;,]/g, " ").split(/\s+/).map(Number)).filter((p) => p.length >= 2 && p.every(Number.isFinite)).map((p) => [p[0], p[1]]);
+        const pts = String(v.pts || "").split(/\n+/).map(polyLine).filter((p) => p.length >= 2 && p.every(Number.isFinite)).map((p) => [p[0], p[1]]);
         if (pts.length < 3) return { rows: [], status: ["bad", ["Cần ít nhất 3 góc.", "Need at least 3 corners."]] };
         let s = 0, P = 0;
         const sides = [];
@@ -637,9 +645,13 @@
     const id = `tf-${tl.id}-${fd.k}`;
     const label = escapeHtml(tr(fd.l)) + (fd.u ? ` <span style="font-weight:500;">(${escapeHtml(fd.u === "l/người.ngày" && curLang() === "en" ? "l/person/day" : fd.u === "m²/lít/lớp" && curLang() === "en" ? "m²/L/coat" : fd.u)})</span>` : "");
     let ctl;
-    if (fd.opts) ctl = `<select id="${id}" data-k="${fd.k}">${fd.opts.map(([val, lab]) => `<option value="${escapeHtml(val)}" ${String(v[fd.k]) === String(val) ? "selected" : ""}>${escapeHtml(tr(lab))}</option>`).join("")}</select>`;
+    // Ô chọn: chữ của lựa chọn hiện tại hiện ở .sel-face (xuống dòng được, không bị cắt); select trong suốt phủ lên trên.
+    if (fd.opts) {
+      const cur = fd.opts.find(([val]) => String(v[fd.k]) === String(val)) || fd.opts[0];
+      ctl = `<div class="sel-box"><select id="${id}" data-k="${fd.k}">${fd.opts.map(([val, lab]) => `<option value="${escapeHtml(val)}" ${String(v[fd.k]) === String(val) ? "selected" : ""}>${escapeHtml(tr(lab))}</option>`).join("")}</select><div class="sel-face" aria-hidden="true">${escapeHtml(tr(cur[1]))}</div></div>`;
+    }
     else if (fd.area) ctl = `<textarea id="${id}" data-k="${fd.k}" style="min-height:120px; font-variant-numeric:tabular-nums;" spellcheck="false">${escapeHtml(v[fd.k])}</textarea>`;
-    else ctl = `<input class="input" id="${id}" data-k="${fd.k}" type="number" step="any" inputmode="decimal" value="${escapeHtml(v[fd.k])}" />`;
+    else ctl = `<input class="input" id="${id}" data-k="${fd.k}" type="text" inputmode="decimal" autocomplete="off" value="${escapeHtml(v[fd.k])}" />`;
     const wide = fd.opts || fd.area;
     return `<div class="field" data-fk="${fd.k}" style="${wide ? "grid-column:1 / -1;" : ""}"><label for="${id}">${label}</label>${ctl}</div>`;
   }
@@ -685,7 +697,11 @@
         const bindCopy = () => out.querySelectorAll("[data-copy]").forEach((b) => { b.onclick = () => window.labCopyText(b.dataset.copy.replace(/ /g, " ")); });
         bindCopy();
         card.querySelectorAll("[data-k]").forEach((el) => {
-          const h = () => { vals[tl.id][el.dataset.k] = el.value; updateVisibility(tl, card); out.innerHTML = resultHtml(tl); bindCopy(); };
+          const h = () => {
+            vals[tl.id][el.dataset.k] = el.value;
+            if (el.tagName === "SELECT" && el.nextElementSibling && el.selectedIndex >= 0) el.nextElementSibling.textContent = el.options[el.selectedIndex].text;
+            updateVisibility(tl, card); out.innerHTML = resultHtml(tl); bindCopy();
+          };
           el.addEventListener(el.tagName === "SELECT" ? "change" : "input", h);
         });
         card.querySelector('[data-act="copy"]').onclick = () => window.labCopyText(summaryText(tl).join("\n"));
