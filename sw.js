@@ -1,6 +1,6 @@
 /* Plumbiqo service worker — cache vỏ app để chạy ngoại tuyến.
    Đổi CACHE_VERSION mỗi lần phát hành để người dùng nhận bản mới. */
-const CACHE_VERSION = "plumbiqo-v6.4.0-web4";
+const CACHE_VERSION = "plumbiqo-v6.4.0-web5";
 const SHELL = [
   "./",
   "./index.html",

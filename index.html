@@ -1105,7 +1105,7 @@
         "auth.account": "Dữ liệu",
         "hdr.theme": "Giao diện Sáng / Tối",
         "hdr.settings": "Cài đặt",
-        "search.ph": "Tìm dự án, bộ môn, biên bản, quy chuẩn...",
+        "search.ph": "Tìm dự án, ghi chú, quy chuẩn...",
         "fab.calc": "Tính toán",
         "fab.lookup": "Tra cứu",
         "look.kb": "Quy chuẩn & hỏi đáp",
@@ -2877,9 +2877,9 @@
 
     /* Tách biên bản bằng từ khóa (không phải AI) — dùng khi không có AI hoặc AI lỗi.
        Nhận từ khóa cả tiếng Việt lẫn tiếng Anh, không phụ thuộc ngôn ngữ giao diện. */
-    const KW_DECISION = ["chốt", "thống nhất", "quyết định", "duyệt", "decision", "decided", "agreed", "approved", "resolved"];
-    const KW_BLOCKER = ["vướng", "lỗi", "chậm", "va chạm", "thiếu", "issue", "problem", "blocked", "blocker", "delay", "clash", "missing", "risk"];
-    const KW_ACTION = ["hạn", "gửi", "kiểm tra", "triển khai", "hoàn thành", "due", "deadline", "send", "submit", "check", "complete", "follow up", "action"];
+    const KW_DECISION = ["chốt", "thống nhất", "quyết định", "kết luận", "duyệt", "decision", "decided", "agreed", "approved", "resolved"];
+    const KW_BLOCKER = ["vướng", "lỗi", "chậm", "trễ", "rủi ro", "nứt", "thấm", "hư hỏng", "sự cố", "không đạt", "va chạm", "thiếu", "issue", "problem", "blocked", "blocker", "delay", "clash", "missing", "risk"];
+    const KW_ACTION = ["hạn", "gửi", "kiểm tra", "triển khai", "hoàn thành", "cần", "phải", "cập nhật", "xử lý", "bổ sung", "chịu trách nhiệm", "yêu cầu", "liên hệ", "trước ngày", "due", "deadline", "send", "submit", "check", "complete", "follow up", "action"];
     function parseMeetingAndNotesLocal(discipline, context, project, rawText, matchedRules) {
       const effectiveText = rawText || (attachedAudioFile ? t("parse.audioNote", { f: attachedAudioFile.name }) : `${ctxLabel(context)} — ${discLabel(discipline)}`);
       const lines = effectiveText.split(/\n+|[.;](?=\s|$)/).map((s) => s.trim()).filter((s) => s.length > 2);
@@ -2899,7 +2899,8 @@
       ];
       // Chỉ thêm bước đối chiếu khi nội dung thật sự nhắc tới văn bản đó (xem matchVNStandards); không tự thêm việc cần làm.
       if (matchedRules.length) steps.push({ order: 2, title: t("parse.step2", { date: KB_LAST_REVIEWED }), detail: matchedRules.map((r) => kbField(r, "check")).join(" ") });
-      const taskSource = actionLines.length ? actionLines : (lines.length ? lines.slice(0, 3) : [title]);
+      // Không có câu nào mang tính việc cần làm thì để trống danh sách việc, không lấy bừa dòng đầu (tiêu đề) làm việc.
+      const taskSource = actionLines;
       const tasks = taskSource.slice(0, 4).map((tk, idx) => ({ id: "task-" + Date.now() + "-" + idx, title: tk.charAt(0).toUpperCase() + tk.slice(1), done: false }));
       return { title, summary: summary.length ? summary : [title], decisions, blockers, steps, tasks };
     }
@@ -3869,7 +3870,9 @@
     function backupFileName() { return `${curLang() === "en" ? "Plumbiqo-backup" : "Plumbiqo-sao-luu"}-${localDateStr(new Date())}.json`; }
     async function doBackup() {
       const now = Date.now();
-      const json = JSON.stringify({ ...state, lastBackupAt: now, backupSnoozeUntil: null, backupFormat: 2, exportedAt: new Date(now).toISOString(), appVersion: APP_VERSION });
+      // Không ghi khóa OpenAI / địa chỉ proxy / mở khóa quản trị vào tệp sao lưu: tệp này hay được gửi qua Zalo, email, iCloud.
+      const { apiKey: _k, proxyUrl: _p, sponsorAdminUnlocked: _a, ...safeState } = state;
+      const json = JSON.stringify({ ...safeState, lastBackupAt: now, backupSnoozeUntil: null, backupFormat: 2, exportedAt: new Date(now).toISOString(), appVersion: APP_VERSION });
       const name = backupFileName();
       const via = saveTextFile(name, json, "application/json");
       state.lastBackupAt = now;
@@ -3924,7 +3927,12 @@
           if (imported && Array.isArray(imported.notes)) {
             // Giữ ngôn ngữ đang dùng; trạng thái Pro trên iOS do App Store quyết định, không lấy từ tệp.
             const keepPro = state.isPro;
-            state = normalizeState({ ...imported, lang: curLang(), voiceLang: imported.voiceLang || state.voiceLang });
+            // Giữ khóa AI/proxy đang dùng (tệp sao lưu không chứa chúng). Gộp ghi chú: ghi chú trong tệp ghi đè ghi chú cùng mã,
+            // ghi chú đang có trên máy mà tệp không có vẫn được giữ, nên khôi phục không bao giờ làm mất ghi chú mới.
+            const keep = { apiKey: state.apiKey, proxyUrl: state.proxyUrl, sponsorAdminUnlocked: state.sponsorAdminUnlocked };
+            const inFile = new Set(imported.notes.map((n) => n && n.id));
+            const extra = (state.notes || []).filter((n) => n && !inFile.has(n.id) && n.id !== "note-init-1");
+            state = normalizeState({ ...imported, ...keep, notes: imported.notes.concat(extra), lang: curLang(), voiceLang: imported.voiceLang || state.voiceLang });
             if (IS_IOS_APP) state.isPro = keepPro;
             // Dữ liệu trên máy giờ trùng với một tệp sao lưu → tính lại mốc nhắc sao lưu từ bây giờ.
             state.lastBackupAt = Date.now();
