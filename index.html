@@ -1412,7 +1412,7 @@
         "pw.perYear": "{price} / năm",
         "pw.yearlyTrial": "Pro Năm · Miễn phí {d} ngày",
         "pw.trialTerms": "Gói năm: dùng thử miễn phí {d} ngày, sau đó tự động tính {price}/năm (tiết kiệm {p}% so với trả theo tháng). Hủy trong Cài đặt → Apple ID → Đăng ký ít nhất 24 giờ trước khi hết thời gian dùng thử thì không bị tính phí.",
-        "pw.fallbackMonthly": "39.000 đ",
+        "pw.fallbackMonthly": "29.000 đ",
         "pw.fallbackYearly": "249.000 đ",
         "pw.restore": "Khôi phục giao dịch",
         "pw.legal": "Thuê bao tự động gia hạn qua Apple ID trừ khi hủy ít nhất 24 giờ trước khi kết thúc chu kỳ. Xem <a class=\"legal-terms\" href=\"./terms.html\" target=\"_blank\">Điều khoản Sử dụng (EULA)</a> và <a class=\"legal-privacy\" href=\"./privacy.html\" target=\"_blank\">Chính sách Quyền riêng tư</a>.",
@@ -1760,7 +1760,7 @@
         "pw.perYear": "{price} / year",
         "pw.yearlyTrial": "Pro Yearly · {d}-day free trial",
         "pw.trialTerms": "Yearly plan: free for {d} days, then {price}/year charged automatically (save {p}% versus paying monthly). Cancel in Settings → your name → Subscriptions at least 24 hours before the trial ends and you won't be charged.",
-        "pw.fallbackMonthly": "₫39,000",
+        "pw.fallbackMonthly": "₫29,000",
         "pw.fallbackYearly": "₫249,000",
         "pw.restore": "Restore Purchases",
         "pw.legal": "Subscriptions renew automatically through your Apple ID unless cancelled at least 24 hours before the end of the current period. See the <a class=\"legal-terms\" href=\"./terms-en.html\" target=\"_blank\">Terms of Use (EULA)</a> and <a class=\"legal-privacy\" href=\"./privacy-en.html\" target=\"_blank\">Privacy Policy</a>.",
@@ -3637,7 +3637,7 @@
       }
       const m = (lastPrices && lastPrices.monthly) || t("pw.fallbackMonthly");
       const y = (lastPrices && lastPrices.yearly) || t("pw.fallbackYearly");
-      const save = lastPrices ? lastPrices.save : 47;
+      const save = lastPrices ? lastPrices.save : 28;
       const trial = lastPrices ? lastPrices.trialDays : null;
       document.getElementById("priceMonthly").textContent = t("pw.perMonth", { price: m });
       document.getElementById("priceYearly").textContent = t("pw.perYear", { price: y });
