@@ -975,6 +975,13 @@
           <input class="input" type="url" id="setProxyUrl" placeholder="https://your-proxy.example.com/v1" autocomplete="off" spellcheck="false" />
         </div>
         <div class="disclaimer" style="margin-top:0;" data-i18n="set.aiNote"></div>
+        <div class="switch-row" style="margin-top:10px;">
+          <div class="sw-text">
+            <div class="sw-title" id="setAiConsentLabel" data-i18n="aic.switch"></div>
+            <div class="sw-desc" data-i18n="aic.switchDesc"></div>
+          </div>
+          <button class="switch" id="setAiConsent" type="button" role="switch" aria-checked="false" aria-labelledby="setAiConsentLabel"></button>
+        </div>
       </div>
 
       <!-- Chỉ có ở bản Web/PWA — ẩn trên bản iOS (applyThemeAndAccent). -->
@@ -1075,6 +1082,28 @@
         <button class="secondary-btn" id="btnRestorePurchases" style="width:100%;" data-i18n="pw.restore"></button>
       </div>
       <div class="disclaimer" id="paywallLegal"></div>
+    </div>
+  </div>
+  <!-- Xin phép trước khi gửi nội dung tới dịch vụ AI bên thứ ba (Guideline 5.1.1(i) / 5.1.2(i)) -->
+  <div class="backdrop" id="aiConsentModal" style="z-index:120;">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="aiConsentTitle">
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="aiConsentTitle" data-i18n="aic.title"></h2>
+      </div>
+      <div class="box" style="font-size:13.5px; line-height:1.55;">
+        <div data-i18n="aic.body1"></div>
+        <ul style="margin:6px 0; padding-left:18px;">
+          <li data-i18n="aic.li1"></li>
+          <li data-i18n="aic.li2"></li>
+          <li data-i18n="aic.li3"></li>
+        </ul>
+        <div id="aiConsentRecipient" style="font-weight:600;"></div>
+        <div style="margin-top:6px; color:var(--text-muted);" data-i18n="aic.body2"></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="primary-btn" id="btnAiConsentYes" type="button" style="width:100%; min-height:46px;" data-i18n="aic.yes"></button>
+        <button class="secondary-btn" id="btnAiConsentNo" type="button" style="width:100%; min-height:46px;" data-i18n="aic.no"></button>
+      </div>
     </div>
   </div>
   <div id="printReportArea"></div>
@@ -1370,6 +1399,22 @@
         "set.ai": "Trợ lý AI (tùy chọn — dùng API key của bạn)",
         "set.apiKey": "OpenAI API Key (hoặc mã truy cập proxy nếu đã điền Proxy URL)",
         "set.proxy": "Proxy URL (tùy chọn)",
+        "aic.title": "Cho phép gửi nội dung tới AI?",
+        "aic.body1": "Để dùng tính năng AI, Plumbiqo cần gửi những nội dung sau ra khỏi máy, mỗi lần bạn dùng:",
+        "aic.li1": "Câu hỏi bạn gõ trong Tra cứu (kèm vài câu hỏi trước đó)",
+        "aic.li2": "Văn bản ghi chú khi bấm Tóm tắt & Lập kế hoạch",
+        "aic.li3": "Tệp ghi âm khi bấm Bóc băng",
+        "aic.toOpenAI": "Nơi nhận: OpenAI (api.openai.com), dùng khóa API của bạn.",
+        "aic.toProxy": "Nơi nhận: máy chủ proxy bạn đã nhập ({host}).",
+        "aic.body2": "Nhà phát triển Plumbiqo không nhận nội dung này. Bạn có thể tắt quyền này bất cứ lúc nào trong Cài đặt → Trợ lý AI. Nếu không đồng ý, app vẫn trả lời bằng dữ liệu có sẵn trên máy.",
+        "aic.yes": "Đồng ý gửi",
+        "aic.no": "Không, chỉ dùng trên máy",
+        "aic.switch": "Cho phép gửi nội dung tới AI",
+        "aic.switchDesc": "Câu hỏi, văn bản ghi chú và ghi âm chỉ được gửi tới OpenAI (hoặc proxy của bạn) khi bật mục này. Tắt thì mọi thứ ở lại trên máy.",
+        "aic.declined": "Đã giữ nội dung trên máy, không gửi tới AI.",
+        "aic.revoked": "Đã tắt quyền gửi nội dung tới AI.",
+        "aic.granted": "Đã cho phép gửi nội dung tới AI.",
+        "aic.needKey": "Nhập OpenAI API Key (hoặc Proxy URL) ở trên trước.",
         "set.aiNote": "Không có Proxy URL: API Key được gửi thẳng từ ứng dụng tới OpenAI mỗi lần dùng (chỉ nên dùng key cá nhân của chính bạn). Có Proxy URL: ứng dụng gửi yêu cầu tới máy chủ proxy đó thay vì OpenAI; khi đó không cần key OpenAI, ô trên chỉ dùng cho mã truy cập (nếu proxy yêu cầu).",
         "set.webTitle": "Công cụ bản Web",
         "set.webToggleDesc": "Chuyển Free/Pro thủ công để thử nghiệm (không phải giao dịch thật)",
@@ -1718,6 +1763,22 @@
         "set.ai": "AI assistant (optional — uses your own API key)",
         "set.apiKey": "OpenAI API key (or proxy access code if a Proxy URL is set)",
         "set.proxy": "Proxy URL (optional)",
+        "aic.title": "Allow sending content to AI?",
+        "aic.body1": "To use the AI features, Plumbiqo needs to send the following off your device each time you use them:",
+        "aic.li1": "The question you type in Look up (with a few previous questions)",
+        "aic.li2": "Your note text when you tap Summarise & Plan",
+        "aic.li3": "Audio files when you tap Transcribe",
+        "aic.toOpenAI": "Recipient: OpenAI (api.openai.com), using your API key.",
+        "aic.toProxy": "Recipient: the proxy server you entered ({host}).",
+        "aic.body2": "The Plumbiqo developer never receives this content. You can turn this off at any time in Settings → AI assistant. If you decline, the app still answers from the data built into the app.",
+        "aic.yes": "Allow",
+        "aic.no": "No, keep it on my device",
+        "aic.switch": "Allow sending content to AI",
+        "aic.switchDesc": "Questions, note text and recordings are sent to OpenAI (or your proxy) only while this is on. Off means everything stays on your device.",
+        "aic.declined": "Kept on your device; nothing was sent to the AI.",
+        "aic.revoked": "Sending content to the AI is now off.",
+        "aic.granted": "Sending content to the AI is now allowed.",
+        "aic.needKey": "Enter an OpenAI API key (or a Proxy URL) above first.",
         "set.aiNote": "Without a Proxy URL, your API key is sent directly from the app to OpenAI on each request (use only your own personal key). With a Proxy URL, requests go to that proxy server instead; no OpenAI key is needed and the field above is only for an access code (if the proxy requires one).",
         "set.webTitle": "Web version tools",
         "set.webToggleDesc": "Switch Free/Pro manually for testing (not a real purchase)",
@@ -2201,6 +2262,7 @@
       defaultDiscipline: "Tổng hợp dự án",
       apiKey: "",
       proxyUrl: "",
+      aiConsent: false,  // người dùng đã đồng ý gửi nội dung tới OpenAI/proxy (5.1.2(i)); tắt được trong Cài đặt
       user: null,
       sponsorAdminUnlocked: false,
       sponsor: null,
@@ -2246,6 +2308,7 @@
       if (!["charcoal", "cobalt", "forest", "terracotta"].includes(s.accent)) s.accent = "charcoal";
       if (!["light", "dark"].includes(s.theme)) s.theme = "light";
       s.siteMode = s.siteMode === true;
+      s.aiConsent = s.aiConsent === true;
       s.siteHintDone = s.siteHintDone === true;
       s.notes = s.notes.filter((n) => n && typeof n === "object").map((n) => ({
         ...n,
@@ -2441,8 +2504,40 @@
       if (useProxy) return k ? { "X-Plumbiqo-Access": k } : {};
       return { "Authorization": "Bearer " + k };
     }
+    /* Chỉ gửi nội dung ra ngoài khi người dùng đã đồng ý rõ ràng (Guideline 5.1.1(i) / 5.1.2(i)):
+       nhập khóa thôi chưa đủ, phải bấm "Đồng ý gửi" trên màn hình nêu rõ gửi gì và gửi cho ai. */
+    function aiAllowed() { return aiConfigured() && state.aiConsent === true; }
+    let aiConsentWaiter = null;
+    function ensureAiConsent() {
+      if (!aiConfigured()) return Promise.resolve(false);
+      if (state.aiConsent === true) return Promise.resolve(true);
+      if (aiConsentWaiter) return aiConsentWaiter.promise;
+      let host = "";
+      try { host = effProxy() ? new URL(effProxy()).host : ""; } catch { host = effProxy(); }
+      document.getElementById("aiConsentRecipient").textContent = effProxy() ? t("aic.toProxy", { host }) : t("aic.toOpenAI");
+      const w = {};
+      w.promise = new Promise((resolve) => { w.resolve = resolve; });
+      aiConsentWaiter = w;
+      openModal("aiConsentModal");
+      return w.promise;
+    }
+    async function finishAiConsent(ok) {
+      const w = aiConsentWaiter;
+      aiConsentWaiter = null;
+      closeModal("aiConsentModal");
+      state.aiConsent = !!ok;
+      await saveState();
+      refreshAiConsentSwitch();
+      if (!ok) showToast(t("aic.declined"));
+      if (w) w.resolve(!!ok);
+    }
+    function refreshAiConsentSwitch() {
+      const sw = document.getElementById("setAiConsent");
+      if (sw) sw.setAttribute("aria-checked", aiAllowed() ? "true" : "false");
+    }
     async function callOpenAiChat(messages, { json = false } = {}) {
       if (!aiConfigured()) throw new Error("NO_API_KEY");
+      if (!aiAllowed()) throw new Error("NO_CONSENT");
       const headers = { "Content-Type": "application/json", ...aiAuthHeaders() };
       const body = { model: AI_MODEL, messages, temperature: 0.2 };
       if (json) body.response_format = { type: "json_object" };
@@ -2638,7 +2733,11 @@
     function isOpen(id) { const el = document.getElementById(id); return !!(el && el.classList.contains("open")); }
     document.querySelectorAll("[data-close]").forEach((btn) => { btn.onclick = () => closeModal(btn.dataset.close); });
     // Chạm ra vùng tối bên ngoài để đóng
-    document.querySelectorAll(".backdrop").forEach((bd) => { bd.addEventListener("click", (e) => { if (e.target === bd) closeModal(bd.id); }); });
+    document.querySelectorAll(".backdrop").forEach((bd) => { bd.addEventListener("click", (e) => {
+      if (e.target !== bd) return;
+      if (bd.id === "aiConsentModal") { finishAiConsent(false); return; } // chạm ra ngoài = không đồng ý
+      closeModal(bd.id);
+    }); });
 
     function fillSelectOptions() {
       const discOpts = DISCIPLINES.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(discLabel(d))}</option>`).join("");
@@ -2842,6 +2941,7 @@
     btnWhisper.onclick = async () => {
       if (!attachedAudioFile) { showToast(t("create.needAudio")); return; }
       if (!aiConfigured()) { showToast(t("create.needKey")); return; }
+      if (!(await ensureAiConsent())) return;
       isTranscribing = true; btnWhisper.disabled = true; setWhisperLabel();
       try {
         const fd = new FormData();
@@ -2921,7 +3021,7 @@
        luôn lấy từ cơ sở dữ liệu bằng code, không để AI tự nêu số hiệu văn bản. */
     async function parseMeetingAndNotesSmart(discipline, context, project, rawText, matchedRules) {
       const local = parseMeetingAndNotesLocal(discipline, context, project, rawText, matchedRules);
-      if (!aiConfigured() || !rawText) return local;
+      if (!rawText || !aiAllowed()) return local;
       try {
         const sys = "You are a construction engineering assistant. Read the meeting/site notes and return ONLY a JSON object (no other text) with these keys: title (short string, max 80 characters), summary (array of 2-4 key points), decisions (array of decisions that were agreed, may be empty), blockers (array of open issues, may be empty), tasks (array of concrete action items, including deadlines if mentioned). Write every value in the same language as the notes.";
         const usr = `Discipline: ${discLabel(discipline)}\nType: ${ctxLabel(context)}\nProject: ${project || "N/A"}\nNotes:\n${rawText}`;
@@ -2974,7 +3074,7 @@
       if (!rawText && !draftPhotos.length && !attachedAudioFile) { showToast(t("create.empty")); return; }
       const matchedRules = matchVNStandards(rawText, discipline);
       const btn = document.getElementById("btnSubmitNote");
-      const usingAi = !!(aiConfigured() && rawText);
+      const usingAi = !!(rawText && aiConfigured() && await ensureAiConsent());
       if (usingAi) { isAnalyzing = true; btn.disabled = true; btn.textContent = t("create.analyzing"); }
       const parsed = await parseMeetingAndNotesSmart(discipline, context, project, rawText, matchedRules);
       if (usingAi) { isAnalyzing = false; btn.disabled = false; btn.textContent = t("create.submit"); }
@@ -3486,7 +3586,7 @@
         : t("qk.none");
       /* Chế độ hỏi đáp kỹ thuật tự do: AI trả lời mọi câu hỏi xây dựng/kiến trúc; các văn bản khớp trong CSDL
          được đưa vào làm tài liệu tham chiếu ưu tiên. Số hiệu ngoài CSDL phải bị gắn cảnh báo "chưa kiểm chứng". */
-      if (aiConfigured()) {
+      if (aiConfigured() && await ensureAiConsent()) {
         try {
           const context = (quickText ? quickText + "\n" : "") + matched.map((r) => `- [${kbCatLabel(r.category)}] ${kbField(r, "code")} (${kbField(r, "effective")}) [${r.verified ? t("kb.ctxVerified") : t("kb.ctxUnverified")}]: ${kbField(r, "check")}`).join("\n");
           const sys = "You are a technical assistant for architects, engineers and site supervisors working in Vietnam (architecture, structure, MEP, fire safety, site works, Vietnamese construction law and QCVN/TCVN standards). Answer the user's technical question directly and practically. " +
@@ -3683,6 +3783,7 @@
       document.getElementById("setAccent").value = state.accent;
       document.getElementById("setDefaultDisc").value = state.defaultDiscipline;
       document.getElementById("setApiKey").value = state.apiKey || "";
+      refreshAiConsentSwitch();
       document.getElementById("setProxyUrl").value = state.proxyUrl || "";
       document.getElementById("orgName").value = state.org.name || "";
       document.getElementById("orgLine").value = state.org.line || "";
@@ -3749,8 +3850,22 @@
       showToast(t("org.logoSaved"));
     };
 
-    document.getElementById("setApiKey").onchange = async (e) => { state.apiKey = e.target.value.trim(); await saveState(); };
-    document.getElementById("setProxyUrl").onchange = async (e) => { state.proxyUrl = e.target.value.trim(); await saveState(); };
+    document.getElementById("setApiKey").onchange = async (e) => { state.apiKey = e.target.value.trim(); await saveState(); refreshAiConsentSwitch(); };
+    document.getElementById("setProxyUrl").onchange = async (e) => {
+      const v = e.target.value.trim();
+      // Đổi nơi nhận (OpenAI ↔ proxy, hoặc proxy khác) → hỏi lại quyền trước lần gửi kế tiếp.
+      if (v !== (state.proxyUrl || "")) state.aiConsent = false;
+      state.proxyUrl = v;
+      await saveState();
+      refreshAiConsentSwitch();
+    };
+    document.getElementById("setAiConsent").onclick = async () => {
+      if (aiAllowed()) { state.aiConsent = false; await saveState(); refreshAiConsentSwitch(); showToast(t("aic.revoked")); return; }
+      if (!aiConfigured()) { showToast(t("aic.needKey")); return; }
+      if (await ensureAiConsent()) showToast(t("aic.granted"));
+    };
+    document.getElementById("btnAiConsentYes").onclick = () => finishAiConsent(true);
+    document.getElementById("btnAiConsentNo").onclick = () => finishAiConsent(false);
 
     if (!IS_IOS_APP) {
       document.getElementById("planBadge").onclick = () => showToast(t("set.planWeb"));
@@ -3897,7 +4012,7 @@
     async function doBackup() {
       const now = Date.now();
       // Không ghi khóa OpenAI / địa chỉ proxy / mở khóa quản trị vào tệp sao lưu: tệp này hay được gửi qua Zalo, email, iCloud.
-      const { apiKey: _k, proxyUrl: _p, sponsorAdminUnlocked: _a, ...safeState } = state;
+      const { apiKey: _k, proxyUrl: _p, sponsorAdminUnlocked: _a, aiConsent: _c, ...safeState } = state;
       const json = JSON.stringify({ ...safeState, lastBackupAt: now, backupSnoozeUntil: null, backupFormat: 2, exportedAt: new Date(now).toISOString(), appVersion: APP_VERSION });
       const name = backupFileName();
       const via = saveTextFile(name, json, "application/json");
@@ -3955,7 +4070,7 @@
             const keepPro = state.isPro;
             // Giữ khóa AI/proxy đang dùng (tệp sao lưu không chứa chúng). Gộp ghi chú: ghi chú trong tệp ghi đè ghi chú cùng mã,
             // ghi chú đang có trên máy mà tệp không có vẫn được giữ, nên khôi phục không bao giờ làm mất ghi chú mới.
-            const keep = { apiKey: state.apiKey, proxyUrl: state.proxyUrl, sponsorAdminUnlocked: state.sponsorAdminUnlocked };
+            const keep = { apiKey: state.apiKey, proxyUrl: state.proxyUrl, sponsorAdminUnlocked: state.sponsorAdminUnlocked, aiConsent: state.aiConsent };
             const inFile = new Set(imported.notes.map((n) => n && n.id));
             const extra = (state.notes || []).filter((n) => n && !inFile.has(n.id) && n.id !== "note-init-1");
             state = normalizeState({ ...imported, ...keep, notes: imported.notes.concat(extra), lang: curLang(), voiceLang: imported.voiceLang || state.voiceLang });
