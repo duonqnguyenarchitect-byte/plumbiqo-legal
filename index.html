@@ -537,6 +537,14 @@
       <div style="flex:1; font-size:13px; line-height:1.5;"><b data-i18n="ins.title"></b><br /><span data-i18n="ins.body"></span><br /><b style="color:var(--warn);" data-i18n="ins.warn"></b></div>
       <button class="pill-btn" id="btnInstallHintClose" data-i18n="common.close"></button>
     </div>
+    <!-- Máy mới: có bản sao lưu trên iCloud (renderICloudHint) -->
+    <div class="box" id="icloudHint" hidden>
+      <div style="font-size:13.5px; line-height:1.5;"><b id="icloudHintText"></b></div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="primary-btn" id="btnICloudHintRestore" style="flex:1;" data-i18n="ic.restoreShort"></button>
+        <button class="secondary-btn" id="btnICloudHintClose" data-i18n="ic.skip"></button>
+      </div>
+    </div>
     <!-- Nhắc sao lưu (renderBackupBanner) -->
     <div class="box" id="backupBanner" hidden style="border-color:color-mix(in srgb, var(--warn) 45%, var(--border));">
       <div style="font-size:13.5px; line-height:1.5;"><b id="backupBannerText"></b></div>
@@ -874,6 +882,22 @@
             <span data-i18n="bk.restore"></span>
             <input type="file" id="restoreFileInputData" accept=".json,application/json" hidden />
           </label>
+        </div>
+      </div>
+      <!-- Tự sao lưu iCloud (chỉ app iOS): vào iCloud Drive của chính người dùng, không cần đăng nhập trong app. -->
+      <div class="box" id="icloudBox" hidden>
+        <div class="box-title" data-i18n="ic.title"></div>
+        <div class="switch-row">
+          <div class="sw-text">
+            <div class="sw-title" id="icloudAutoLabel" data-i18n="ic.auto"></div>
+            <div class="sw-desc" data-i18n="ic.autoDesc"></div>
+          </div>
+          <button class="switch" id="icloudAuto" type="button" role="switch" aria-checked="false" aria-labelledby="icloudAutoLabel"></button>
+        </div>
+        <div style="font-size:12.5px; line-height:1.45; color:var(--text-muted); margin:8px 0 10px;" id="icloudStatusText"></div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button class="secondary-btn" id="btnICloudBackup" style="width:100%;" data-i18n="ic.backupNow"></button>
+          <button class="secondary-btn" id="btnICloudRestore" style="width:100%;" data-i18n="ic.restore"></button>
         </div>
       </div>
       <div style="display:flex; flex-direction:column; gap:10px;">
@@ -1381,6 +1405,28 @@
         "bk.title": "Sao lưu & khôi phục",
         "bk.now": "Sao lưu ngay",
         "bk.later": "Để sau",
+        "ic.title": "iCloud",
+        "ic.auto": "Tự sao lưu lên iCloud",
+        "ic.autoDesc": "Lưu bản sao ghi chú và ảnh vào iCloud Drive của bạn mỗi khi bạn rời app. Không cần đăng nhập; nhà phát triển không xem được.",
+        "ic.backupNow": "Sao lưu lên iCloud ngay",
+        "ic.restore": "Khôi phục từ iCloud",
+        "ic.restoreShort": "Khôi phục",
+        "ic.skip": "Bỏ qua",
+        "ic.unavailable": "iCloud chưa bật cho app. Vào Cài đặt iPhone → tên của bạn → iCloud → bật iCloud Drive, rồi mở lại mục này.",
+        "ic.checking": "Đang kiểm tra iCloud…",
+        "ic.remoteNone": "Chưa có bản sao lưu nào trên iCloud.",
+        "ic.remote": "Bản trên iCloud: {when}, {n} ghi chú.",
+        "ic.otherDevice": "Bản trên iCloud mới hơn, có thể từ máy khác. Tự sao lưu tạm dừng để không ghi đè; hãy Khôi phục hoặc bấm Sao lưu lên iCloud ngay.",
+        "ic.saving": "Đang sao lưu lên iCloud…",
+        "ic.saved": "Đã sao lưu lên iCloud.",
+        "ic.loading": "Đang tải bản sao lưu từ iCloud…",
+        "ic.found": "Có bản sao lưu trên iCloud ({when}, {n} ghi chú). Khôi phục về máy này?",
+        "ic.whereAuto": "Đang tự sao lưu lên iCloud. Có thể xuất thêm tệp .json để giữ ở nơi khác.",
+        "native.icloud_unavailable": "iCloud chưa bật. Vào Cài đặt iPhone → tên của bạn → iCloud → bật iCloud Drive.",
+        "native.icloud_write_failed": "Không ghi được lên iCloud. Kiểm tra dung lượng iCloud rồi thử lại.",
+        "native.icloud_not_found": "Chưa có bản sao lưu nào trên iCloud.",
+        "native.icloud_read_failed": "Không đọc được bản sao lưu trên iCloud.",
+        "native.icloud_timeout": "iCloud tải chậm. Kiểm tra mạng rồi thử lại sau ít phút.",
         "bk.restore": "Khôi phục từ tệp sao lưu",
         "bk.bannerDays": "Đã {d} ngày chưa sao lưu. Nếu mất hoặc đổi máy, ghi chú và ảnh sẽ mất theo.",
         "bk.bannerNever.one": "Bạn chưa sao lưu lần nào. Nếu mất hoặc đổi máy, {n} ghi chú và ảnh sẽ mất theo.",
@@ -1745,6 +1791,28 @@
         "bk.title": "Backup & restore",
         "bk.now": "Back up now",
         "bk.later": "Later",
+        "ic.title": "iCloud",
+        "ic.auto": "Back up to iCloud automatically",
+        "ic.autoDesc": "Saves a copy of your notes and photos to your own iCloud Drive whenever you leave the app. No sign-in needed; the developer can't see it.",
+        "ic.backupNow": "Back up to iCloud now",
+        "ic.restore": "Restore from iCloud",
+        "ic.restoreShort": "Restore",
+        "ic.skip": "Skip",
+        "ic.unavailable": "iCloud is off for this app. Open iPhone Settings → your name → iCloud → turn on iCloud Drive, then come back here.",
+        "ic.checking": "Checking iCloud…",
+        "ic.remoteNone": "No backup on iCloud yet.",
+        "ic.remote": "Backup on iCloud: {when}, {n} notes.",
+        "ic.otherDevice": "The iCloud backup is newer, maybe from another device. Automatic backup is paused so it isn't overwritten; tap Restore or Back up to iCloud now.",
+        "ic.saving": "Backing up to iCloud…",
+        "ic.saved": "Backed up to iCloud.",
+        "ic.loading": "Loading the backup from iCloud…",
+        "ic.found": "A backup is on iCloud ({when}, {n} notes). Restore it to this phone?",
+        "ic.whereAuto": "Backing up to iCloud automatically. You can also export a .json file to keep elsewhere.",
+        "native.icloud_unavailable": "iCloud is off. Open iPhone Settings → your name → iCloud → turn on iCloud Drive.",
+        "native.icloud_write_failed": "Couldn't write to iCloud. Check your iCloud storage and try again.",
+        "native.icloud_not_found": "No backup on iCloud yet.",
+        "native.icloud_read_failed": "Couldn't read the iCloud backup.",
+        "native.icloud_timeout": "iCloud is slow to respond. Check your connection and try again in a few minutes.",
         "bk.restore": "Restore from a backup file",
         "bk.bannerDays": "No backup for {d} days. If your phone is lost or replaced, your notes and photos go with it.",
         "bk.bannerNever.one": "You haven't backed up yet. If your phone is lost or replaced, {n} note and its photos go with it.",
@@ -2270,7 +2338,9 @@
       org: { name: "", line: "", logo: null }, // đơn vị hiện ở đầu biên bản PDF
       aiMessages: [],
       lastBackupAt: null,      // thời điểm (ms) xuất tệp sao lưu gần nhất
-      backupSnoozeUntil: null  // "Để sau" trên nhắc sao lưu: ẩn đến thời điểm này (ms)
+      backupSnoozeUntil: null, // "Để sau" trên nhắc sao lưu: ẩn đến thời điểm này (ms)
+      icloudAuto: true,        // app iOS: tự sao lưu vào iCloud Drive của người dùng khi rời app
+      icloudBackupAt: null     // thời điểm (ms) máy này sao lưu lên iCloud gần nhất
     };
     const LEGACY_GREETING_VI = "Chọn nhóm văn bản bên trên (Luật, Nghị định, Thông tư, Quyết định, QCVN, TCVN) hoặc nhập từ khóa kỹ thuật để tra cứu.";
 
@@ -2299,6 +2369,8 @@
       const okTime = (v) => (typeof v === "number" && isFinite(v) && v > 0) ? v : null;
       s.lastBackupAt = okTime(s.lastBackupAt);
       s.backupSnoozeUntil = okTime(s.backupSnoozeUntil);
+      s.icloudAuto = s.icloudAuto !== false;
+      s.icloudBackupAt = okTime(s.icloudBackupAt);
       delete s.backupFormat; delete s.exportedAt; delete s.appVersion; // trường chỉ có trong tệp sao lưu
       // Bản web (dùng thử qua trình duyệt / Thêm vào MH chính): không có StoreKit → mở Pro miễn phí, tắt công cụ quản trị.
       if (!IS_IOS_APP) { s.isPro = true; s.sponsorAdminUnlocked = false; }
@@ -2468,7 +2540,9 @@
     /* Các lần lưu chạy nối tiếp; gọi dồn dập khi đang lưu thì gộp thành một lần lưu kế tiếp. */
     let saveChain = Promise.resolve();
     let saveNext = null;
+    let icloudSkipDirty = false;
     function saveState() {
+      if (!icloudSkipDirty) markICloudDirty();
       if (saveNext) return saveNext;
       const p = saveChain.then(() => { saveNext = null; return persistState(); })
         .catch((e) => { console.warn("saveState failed", e); reportSaveFail(); })
@@ -3631,6 +3705,8 @@
       document.getElementById("deleteConfirmBox").hidden = true;
       document.getElementById("authStatusBox").innerHTML = `<div>${escapeHtml(t("auth.offline"))}</div><div style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">${escapeHtml(t("auth.localData"))}</div>`;
       renderBackupStatus();
+      renderICloudBox();
+      if (IS_IOS_APP) icloudRequestStatus();
     }
 
     /* Mua hàng TRUNG THỰC: JS chỉ gửi yêu cầu sang native và chờ native gọi lại
@@ -3661,6 +3737,47 @@
         }
       },
       onShareFailed: (errorCode) => { showToast(nativeMsg(errorCode, "native.share_failed")); },
+      /* iCloud: available = máy đăng nhập iCloud và bật iCloud Drive cho app; savedAt/notes = bản đang có trên iCloud. */
+      onICloudStatus: (available, savedAt, notes) => {
+        icloudAvailable = !!available;
+        if (typeof savedAt === "number" && savedAt > 0) icloudRemote = { savedAt, notes: Number(notes) || 0 };
+        else if (available) icloudRemote = null;
+        if (!window.__plumbiqoReady) return;
+        renderICloudBox(); renderICloudHint(); renderBackupStatus();
+        icloudBackupNow(true);
+      },
+      onICloudBackupResult: async (ok, savedAt, errorCode) => {
+        icloudBusy = false;
+        if (ok) {
+          icloudAvailable = true;
+          icloudRemote = { savedAt, notes: state.notes.length };
+          state.icloudBackupAt = savedAt;
+          state.lastBackupAt = savedAt;
+          state.backupSnoozeUntil = null;
+          icloudSkipDirty = true;
+          try { saveState(); } finally { icloudSkipDirty = false; }
+          if (!icloudSilent) showToast(t("ic.saved"));
+        } else {
+          markICloudDirty();
+          if (errorCode === "icloud_unavailable") icloudAvailable = false;
+          if (!icloudSilent) showToast(nativeMsg(errorCode, "native.icloud_write_failed"));
+        }
+        renderICloudBox(); renderICloudHint();
+        if (isOpen("authModal")) renderBackupStatus();
+      },
+      onICloudRestoreData: async (content, errorCode) => {
+        icloudBusy = false;
+        if (content) {
+          if (await applyBackupText(content)) {
+            // Máy này giờ khớp với bản trên iCloud → từ nay được tự sao lưu tiếp.
+            if (icloudRemote) state.icloudBackupAt = icloudRemote.savedAt;
+            icloudSkipDirty = true;
+            try { await saveState(); } finally { icloudSkipDirty = false; }
+            try { localStorage.setItem(ICLOUD_DIRTY_KEY, "0"); } catch {}
+          }
+        } else showToast(nativeMsg(errorCode, "native.icloud_read_failed"));
+        renderICloudBox(); renderICloudHint();
+      },
       /* Giá THẬT theo storefront (StoreKit). Apple yêu cầu giá hiển thị khớp App Store (3.1.2). */
       /* trialDays: số ngày dùng thử miễn phí của gói năm, chỉ có khi Apple ID còn đủ điều kiện; ngược lại null. */
       onPricesLoaded: (monthlyPrice, yearlyPrice, savePercent, trialDays) => {
@@ -4009,11 +4126,14 @@
     const BACKUP_REMIND_DAYS = 7, BACKUP_SNOOZE_DAYS = 3, DAY_MS = 86400000;
     function localDateStr(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
     function backupFileName() { return `${curLang() === "en" ? "Plumbiqo-backup" : "Plumbiqo-sao-luu"}-${localDateStr(new Date())}.json`; }
+    function buildBackupJSON(now) {
+      // Không ghi khóa OpenAI / địa chỉ proxy / mở khóa quản trị vào tệp sao lưu: tệp này hay được gửi qua Zalo, email, iCloud.
+      const { apiKey: _k, proxyUrl: _p, sponsorAdminUnlocked: _a, aiConsent: _c, icloudAuto: _ia, icloudBackupAt: _ib, ...safeState } = state;
+      return JSON.stringify({ ...safeState, lastBackupAt: now, backupSnoozeUntil: null, backupFormat: 2, exportedAt: new Date(now).toISOString(), appVersion: APP_VERSION });
+    }
     async function doBackup() {
       const now = Date.now();
-      // Không ghi khóa OpenAI / địa chỉ proxy / mở khóa quản trị vào tệp sao lưu: tệp này hay được gửi qua Zalo, email, iCloud.
-      const { apiKey: _k, proxyUrl: _p, sponsorAdminUnlocked: _a, aiConsent: _c, ...safeState } = state;
-      const json = JSON.stringify({ ...safeState, lastBackupAt: now, backupSnoozeUntil: null, backupFormat: 2, exportedAt: new Date(now).toISOString(), appVersion: APP_VERSION });
+      const json = buildBackupJSON(now);
       const name = backupFileName();
       const via = saveTextFile(name, json, "application/json");
       state.lastBackupAt = now;
@@ -4048,7 +4168,7 @@
       const days = Math.floor((Date.now() - state.lastBackupAt) / DAY_MS);
       const when = fmtDateTime(new Date(state.lastBackupAt).toISOString());
       el.textContent = days < 1 ? t("bk.statusToday", { when }) : t("bk.statusDays", { d: days, when });
-      document.getElementById("backupWhereText").textContent = IS_IOS_APP ? t("bk.whereIos") : t("bk.whereWeb");
+      document.getElementById("backupWhereText").textContent = IS_IOS_APP ? (icloudAutoActive() ? t("ic.whereAuto") : t("bk.whereIos")) : t("bk.whereWeb");
     }
     document.getElementById("btnBackupAll").onclick = doBackup;
     document.getElementById("btnBackupNow").onclick = doBackup;
@@ -4058,19 +4178,16 @@
       await saveState();
     };
 
-    function onRestoreFileChosen(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async (ev) => {
+    /* Khôi phục từ nội dung tệp sao lưu (tệp chọn tay hoặc bản trên iCloud). */
+    async function applyBackupText(text) {
         try {
-          const imported = JSON.parse(ev.target.result);
+          const imported = JSON.parse(text);
           if (imported && Array.isArray(imported.notes)) {
             // Giữ ngôn ngữ đang dùng; trạng thái Pro trên iOS do App Store quyết định, không lấy từ tệp.
             const keepPro = state.isPro;
             // Giữ khóa AI/proxy đang dùng (tệp sao lưu không chứa chúng). Gộp ghi chú: ghi chú trong tệp ghi đè ghi chú cùng mã,
             // ghi chú đang có trên máy mà tệp không có vẫn được giữ, nên khôi phục không bao giờ làm mất ghi chú mới.
-            const keep = { apiKey: state.apiKey, proxyUrl: state.proxyUrl, sponsorAdminUnlocked: state.sponsorAdminUnlocked, aiConsent: state.aiConsent };
+            const keep = { apiKey: state.apiKey, proxyUrl: state.proxyUrl, sponsorAdminUnlocked: state.sponsorAdminUnlocked, aiConsent: state.aiConsent, icloudAuto: state.icloudAuto, icloudBackupAt: state.icloudBackupAt };
             const inFile = new Set(imported.notes.map((n) => n && n.id));
             const extra = (state.notes || []).filter((n) => n && !inFile.has(n.id) && n.id !== "note-init-1");
             state = normalizeState({ ...imported, ...keep, notes: imported.notes.concat(extra), lang: curLang(), voiceLang: imported.voiceLang || state.voiceLang });
@@ -4083,11 +4200,103 @@
             if (isOpen("settingsModal")) openSettingsModal();
             if (isOpen("authModal")) renderAuthModal();
             showToast(tn("set.restored", state.notes.length));
+            return true;
           } else showToast(t("set.restoreInvalid"));
         } catch { showToast(t("set.restoreUnreadable")); }
-      };
+        return false;
+    }
+    function onRestoreFileChosen(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => { applyBackupText(ev.target.result); };
       reader.readAsText(file);
       e.target.value = "";
+    }
+
+    /* ---------- Tự sao lưu iCloud (chỉ app iOS) ----------
+       Native ghi tệp vào iCloud Drive của chính người dùng (ICloudBackup.swift). Không tài khoản, không máy chủ.
+       An toàn khi đổi máy: máy CHƯA từng sao lưu lên iCloud mà iCloud đã có bản (của máy cũ) thì KHÔNG tự ghi đè,
+       chỉ ghi khi người dùng bấm "Sao lưu lên iCloud ngay"; native giữ thêm 1 bản trước đó (-prev). */
+    const ICLOUD_DIRTY_KEY = "plumbiqo_icloud_dirty";
+    let icloudAvailable = null;   // null = chưa biết, true/false theo native
+    let icloudRemote = null;      // { savedAt, notes } của bản trên iCloud, null nếu chưa có
+    let icloudBusy = false, icloudSilent = true, icloudHintClosed = false;
+    function markICloudDirty() { if (IS_IOS_APP) { try { localStorage.setItem("plumbiqo_icloud_dirty", "1"); } catch {} } }
+    function icloudDirty() { try { return localStorage.getItem(ICLOUD_DIRTY_KEY) !== "0"; } catch { return true; } }
+    function realNoteCount() { return (state.notes || []).filter((n) => n && n.id !== "note-init-1").length; }
+    // Bản trên iCloud mới hơn lần máy này ghi (máy khác, hoặc máy mới chưa khôi phục) → không tự ghi đè.
+    function icloudRemoteIsForeign() {
+      return !!(icloudRemote && (!state.icloudBackupAt || icloudRemote.savedAt > state.icloudBackupAt));
+    }
+    function icloudAutoActive() { return IS_IOS_APP && state && state.icloudAuto && icloudAvailable === true && !icloudRemoteIsForeign(); }
+    function icloudRequestStatus() { const b = nativeBridge(); if (b) b.postMessage({ action: "icloudStatus" }); }
+    function icloudBackupNow(silent) {
+      const b = nativeBridge();
+      if (!b || icloudBusy) return;
+      if (silent && !(icloudAutoActive() && icloudDirty() && realNoteCount() > 0)) return;
+      icloudBusy = true; icloudSilent = !!silent;
+      const now = Date.now();
+      if (!silent) { showToast(t("ic.saving")); renderICloudBox(); }
+      try { localStorage.setItem(ICLOUD_DIRTY_KEY, "0"); } catch {}
+      b.postMessage({ action: "icloudBackup", content: buildBackupJSON(now), savedAt: now, notes: state.notes.length, appVersion: APP_VERSION });
+    }
+    function icloudRestoreNow() {
+      const b = nativeBridge();
+      if (!b || icloudBusy) return;
+      icloudBusy = true;
+      showToast(t("ic.loading"));
+      renderICloudBox();
+      b.postMessage({ action: "icloudRestore" });
+    }
+    function renderICloudBox() {
+      const box = document.getElementById("icloudBox");
+      if (!box) return;
+      box.hidden = !IS_IOS_APP;
+      if (!IS_IOS_APP) return;
+      const sw = document.getElementById("icloudAuto");
+      sw.setAttribute("aria-checked", state.icloudAuto ? "true" : "false");
+      const st = document.getElementById("icloudStatusText");
+      let msg;
+      if (icloudAvailable === null) msg = t("ic.checking");
+      else if (!icloudAvailable) msg = t("ic.unavailable");
+      else if (!icloudRemote) msg = t("ic.remoteNone");
+      else {
+        msg = t("ic.remote", { when: fmtDateTime(new Date(icloudRemote.savedAt).toISOString()), n: icloudRemote.notes });
+        if (state.icloudAuto && icloudRemoteIsForeign()) msg += " " + t("ic.otherDevice");
+      }
+      st.textContent = msg;
+      document.getElementById("btnICloudBackup").disabled = icloudBusy || icloudAvailable !== true;
+      document.getElementById("btnICloudRestore").disabled = icloudBusy || icloudAvailable !== true || !icloudRemote;
+    }
+    function renderICloudHint() {
+      const box = document.getElementById("icloudHint");
+      if (!box) return;
+      const show = IS_IOS_APP && !icloudHintClosed && icloudAvailable === true && icloudRemote && icloudRemote.notes > 0
+        && !state.icloudBackupAt && realNoteCount() === 0;
+      box.hidden = !show;
+      if (show) document.getElementById("icloudHintText").textContent =
+        t("ic.found", { when: fmtDateTime(new Date(icloudRemote.savedAt).toISOString()), n: icloudRemote.notes });
+    }
+    document.getElementById("icloudAuto").onclick = async () => {
+      state.icloudAuto = !state.icloudAuto;
+      await saveState();
+      renderICloudBox();
+      renderBackupStatus();
+      if (state.icloudAuto) icloudBackupNow(true);
+    };
+    document.getElementById("btnICloudBackup").onclick = () => icloudBackupNow(false);
+    document.getElementById("btnICloudRestore").onclick = icloudRestoreNow;
+    document.getElementById("btnICloudHintRestore").onclick = () => { icloudHintClosed = true; renderICloudHint(); icloudRestoreNow(); };
+    document.getElementById("btnICloudHintClose").onclick = () => { icloudHintClosed = true; renderICloudHint(); };
+    if (IS_IOS_APP) {
+      // Rời app (về màn hình chính, khóa máy, chuyển app) → tự sao lưu nếu có thay đổi.
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") icloudBackupNow(true);
+        else icloudRequestStatus();
+      });
+      // Dùng lâu không rời app: 15 phút kiểm tra một lần.
+      setInterval(() => icloudBackupNow(true), 15 * 60 * 1000);
     }
     document.getElementById("restoreFileInput").onchange = onRestoreFileChosen;
     document.getElementById("restoreFileInputData").onchange = onRestoreFileChosen;
@@ -4156,6 +4365,7 @@
       }
       if (!IS_IOS_APP) setupWebInstall();
       try { renderBackupBanner(); } catch {}
+      if (IS_IOS_APP) icloudRequestStatus();
       setupSiteHint();
 
       // Sẵn sàng → áp dụng các thông báo native đã đến sớm.
