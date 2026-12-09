@@ -3614,7 +3614,7 @@
             const x = QK.list.find((y) => y.id === b.dataset.qk);
             if (!x) return;
             await appendAiMessage("user", x.t[curLang() === "en" ? 1 : 0]);
-            await appendAiMessage("bot", QK.format(x, curLang()) + "\n\n" + t("qk.check", { date: QK.reviewed }));
+            await appendAiMessage("bot", QK.format(x, curLang()) + "\n\n" + t("qk.check", { date: x.r || QK.reviewed }));
           };
         });
       }

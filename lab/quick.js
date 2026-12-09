@@ -31,7 +31,7 @@
   const T2737 = "TCVN 2737:2023 Tải trọng và tác động";
   const T2737en = "TCVN 2737:2023 Loads and actions";
 
-  /* Mỗi mục: id, t (tiêu đề), kw (từ khóa — cụm cụ thể, không dấu cũng được), a (các dòng trả lời), s (nguồn + điều khoản). */
+  /* Mỗi mục: id, r (ngày rà soát riêng, nếu khác QUICK_REVIEWED), t (tiêu đề), kw (từ khóa — cụm cụ thể, không dấu cũng được), a (các dòng trả lời), s (nguồn + điều khoản). */
   const QUICK = [
     { id: "railing-apt", kw: ["lan can", "ban cong", "lo gia", "lan can chung cu", "chieu cao lan can", "railing", "balcony", "loggia", "guardrail", "balustrade"],
       t: ["Chiều cao lan can ban công, lô gia (chung cư)", "Balcony / loggia railing height (apartment buildings)"],
@@ -153,7 +153,20 @@
       a: [["Khoảng cách thoát nạn giới hạn (Phụ lục G, Bảng G.1, G.2a…), số lối ra thoát nạn (3.2.5, 3.2.6), khoảng cách giữa hai lối ra (3.2.8), đo đường thoát nạn (3.3.2, 3.3.5) và bề rộng bản thang (3.4.1): chưa đưa vào vì Sửa đổi 1:2023 đã sửa các điều này (hoặc chưa đối chiếu được Phụ lục G với bản sửa đổi).", "Tra các nội dung trên trong Văn bản hợp nhất 92/2026/VBHN-BXD trước khi dùng cho hồ sơ.", "Các số liệu khác của QCVN 06 đã đối chiếu có trong ba mục: Lối ra thoát nạn, Đường thoát nạn, Thang bộ thoát nạn."],
           ["Limiting escape travel distances (Appendix G, Tables G.1, G.2a…), number of exits (3.2.5, 3.2.6), spacing of two exits (3.2.8), measuring escape routes (3.3.2, 3.3.5) and stair flight width (3.4.1): not included because Amendment 1:2023 changed these clauses (or Appendix G could not yet be checked against the amendment).", "Look these up in the consolidated text 92/2026/VBHN-BXD before using them in a submission.", "The other QCVN 06 figures that were checked are in three items: Escape exits, Escape routes and Escape stairs."]],
       s: ["QCVN 06:2022/BXD + Sửa đổi 1:2023; Văn bản hợp nhất 92/2026/VBHN-BXD (28/9/2026)", "QCVN 06:2022/BXD + Amendment 1:2023; consolidated text 92/2026/VBHN-BXD (28/09/2026)"] },
-    { id: "law-2025", kw: ["luat xay dung", "luat xay dung 2025", "135/2025", "giay phep xay dung", "khoi cong", "construction law", "building permit"],
+    { id: "permit-house", r: "09/12/2026", kw: ["giay phep xay dung", "giay phep xay dung nha o", "cap phep xay dung", "xin phep xay dung", "xin giay phep", "phai xin giay phep", "phai xin phep", "mien giay phep", "mien phep", "thong bao khoi cong", "nha o rieng le", "xay nha", "building permit", "permit exemption", "construction permit", "notice of commencement"],
+      t: ["Giấy phép xây dựng nhà ở riêng lẻ (từ 01/7/2026)", "Building permits for individual houses (from 01/07/2026)"],
+      a: [["Miễn giấy phép: nhà ở riêng lẻ dưới 7 tầng và tổng diện tích sàn dưới 500 m² (cùng công trình cấp IV), TRỪ khi nằm trong: khu chức năng, khu phát triển đô thị theo quy hoạch chung; khu dân cư nông thôn đã có quy hoạch; khu vực đã có quy chế quản lý kiến trúc; một số khu du lịch, khu kinh tế (Điều 43 khoản 2 điểm g).",
+           "Cũng miễn phép: sửa chữa, cải tạo bên trong, hoặc mặt ngoài không hướng ra đường đô thị có yêu cầu quản lý kiến trúc, nếu không ảnh hưởng công năng, an toàn kết cấu, PCCC, môi trường, đấu nối hạ tầng (điểm h).",
+           "Nhà ở riêng lẻ của hộ gia đình, cá nhân thuộc diện miễn phép: không phải gửi thông báo khởi công (Điều 43 khoản 3). Pháp luật không có thủ tục cấp phép cho nhà đã thuộc diện miễn (Bộ Xây dựng trả lời).",
+           "Phải xin phép (từ 7 tầng hoặc từ 500 m² sàn, hay nằm trong khu vực loại trừ): thời hạn cấp phép mới, điều chỉnh, sửa chữa, cải tạo, di dời, có thời hạn là 07 ngày làm việc kể từ khi nhận đủ hồ sơ hợp lệ (NĐ 217/2026/NĐ-CP, Điều 54 khoản 1 điểm b).",
+           "Lô đất có nằm trong khu vực loại trừ hay không: hỏi cơ quan quản lý xây dựng tại xã, phường nơi xây trước khi khởi công."],
+          ["Exempt: individual houses under 7 storeys with total floor area under 500 m² (and grade IV works), EXCEPT in: functional zones and urban development areas of a general plan; planned rural residential areas; areas with architectural management regulations; certain tourism and economic zones (Art. 43(2)(g)).",
+           "Also exempt: interior repairs/renovation, or exterior work not facing an urban road under architectural management, if use, structural safety, fire safety, environment and utility connections are unaffected (point h).",
+           "Exempt individual houses of households/individuals need no notice of commencement (Art. 43(3)). There is no procedure to obtain a permit for a house that is already exempt (Ministry of Construction reply).",
+           "Permit required (7 storeys or more, 500 m² floor area or more, or inside an excluded area): new, amended, repair/renovation, relocation and time-limited permits are issued within 7 working days of a complete application (Decree 217/2026/ND-CP, Art. 54(1)(b)).",
+           "Whether a plot is inside an excluded area: ask the commune/ward construction authority before starting work."]],
+      s: ["Luật Xây dựng 135/2025/QH15, Điều 43 (hiệu lực 01/7/2026); Nghị định 217/2026/NĐ-CP, Điều 54", "Construction Law 135/2025/QH15, Art. 43 (in force 01/07/2026); Decree 217/2026/ND-CP, Art. 54"] },
+    { id: "law-2025", kw: ["luat xay dung", "luat xay dung 2025", "135/2025", "khoi cong", "construction law"],
       t: ["Luật Xây dựng mới và các nghị định từ 01/7/2026", "New Construction Law and decrees from 01/07/2026"],
       a: [["Luật Xây dựng số 135/2025/QH15 có hiệu lực từ 01/7/2026, thay Luật Xây dựng 2014 (đã sửa đổi 2020).", "Nghị định 217/2026/NĐ-CP: quản lý hoạt động xây dựng, cấp giấy phép xây dựng.", "Nghị định 207/2026/NĐ-CP: quản lý chất lượng, thi công và bảo trì (thay Nghị định 06/2021/NĐ-CP).", "Nghị định 206/2026 (chi phí), 209/2026 (vật liệu), 210/2026 (hợp đồng), 212/2026 (điều kiện năng lực). Các nghị định có hiệu lực từ 01/7/2026."],
           ["Construction Law No. 135/2025/QH15 is in force from 01/07/2026, replacing the 2014 Law (amended 2020).", "Decree 217/2026/ND-CP: construction activity management, building permits.", "Decree 207/2026/ND-CP: quality management, construction and maintenance (replaces Decree 06/2021/ND-CP).", "Decrees 206/2026 (costs), 209/2026 (materials), 210/2026 (contracts), 212/2026 (capability). In force from 01/07/2026."]],
@@ -193,7 +206,7 @@
   function format(x, lang) {
     const i = lang === "en" ? 1 : 0;
     const T = (k) => (L[lang === "en" ? "en" : "vi"][k]);
-    return `📌 ${x.t[i]}\n${x.a[i].map((l) => "• " + l).join("\n")}\n${T("qk.src")}: ${x.s[i]} — ${T("qk.reviewed")} ${QUICK_REVIEWED}`;
+    return `📌 ${x.t[i]}\n${x.a[i].map((l) => "• " + l).join("\n")}\n${T("qk.src")}: ${x.s[i]} — ${T("qk.reviewed")} ${x.r || QUICK_REVIEWED}`;
   }
   window.LAB_QUICK = { list: QUICK, search, format, reviewed: QUICK_REVIEWED };
 })();
